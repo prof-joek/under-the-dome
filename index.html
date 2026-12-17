@@ -1281,6 +1281,9 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.20', when: '2026-12-17 11:20', title: 'Developer mode off by default; Tom', items: [
+    ['tune', 'Tom Mendoza is now just \u201cTom\u201d, a business leader who loves visiting Mendoza.'],
+    ['tune', 'Developer mode is off every time the game loads, even if you turned it on last time. Turn it on from the Menu (or add ?dev=1 to the address).'] ] },
   { v: '1.19', when: '2026-12-17 11:18', title: 'Cooler emotes', items: [
     ['tune', 'The green money-eyes face is gone; Prof. Reed and Prof. Ackermann show the cool sunglasses face instead.'] ] },
   { v: '1.18', when: '2026-12-17 11:15', title: 'Skin tone', items: [
@@ -1457,11 +1460,12 @@ function needsHTML(inPanel) {
   return `<div class="needs${inPanel ? ' inp' : ''}">` + Object.keys(DL.NEEDS).map(k => `<span class="${n[k] ? 'ok' : 'no'}" title="${n[k] ? 'Covered today' : esc(DL.NEEDS[k].miss)}">${n[k] ? '\u2713' : '\u2717'} ${DL.NEEDS[k].label}</span>`).join('') + '</div>';
 }
 // Developer mode: the tools for looking inside the game (Inspect, How it's built) stay out of the way until you want them.
-let devOn = false; try { devOn = localStorage.getItem('underTheDome.dev') === 'on'; } catch (e) {}
+// Developer mode starts off every time the game loads (add ?dev=1 to the address to start with it on).
+let devOn = /[?&]dev=1\b/.test(location.search);
 // The Menu dropdown: opens under its button, closes on a second click, an outside click, Esc, or after you pick something.
 function setMenu(open) { const p = $('menuPop'), b = $('menuBtn'); p.hidden = !open; b.setAttribute('aria-expanded', open); b.classList.toggle('open', open); b.textContent = open ? 'Close ▴' : 'Menu ▾'; if (open) (p.querySelector('button:not([hidden])') || b).focus({ preventScroll: true }); }
 document.addEventListener('click', e => { if ($('menuPop').hidden) return; const t = e.target.closest && e.target.closest('button'); if (e.target.closest && e.target.closest('#menuPop, #menuBtn')) { if (t && t.closest('#menuPop') && !['devBtn', 'musicBtn'].includes(t.id)) setTimeout(() => setMenu(false), 0); return; } setMenu(false); }, true);
-function setDev(on) { devOn = on; try { localStorage.setItem('underTheDome.dev', on ? 'on' : 'off'); } catch (e) {} $('devBtn').textContent = 'Developer mode: ' + (on ? 'on' : 'off'); for (const b of document.querySelectorAll('#menuPop .dev')) b.hidden = !on; if (!on) { $('inspect').hidden = true; $('how').hidden = true; } }
+function setDev(on) { devOn = on; $('devBtn').textContent = 'Developer mode: ' + (on ? 'on' : 'off'); for (const b of document.querySelectorAll('#menuPop .dev')) b.hidden = !on; if (!on) { $('inspect').hidden = true; $('how').hidden = true; } }
 setDev(devOn);
 function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');

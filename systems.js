@@ -48,7 +48,7 @@ const PLACES = {
       { id: 'class', label: 'Go to class', fx: { grades: 2, energy: -11, happiness: -3 } },
       { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 2, social: 5, energy: -28, happiness: -3 } },
       { id: 'tutor', label: 'Tutor a classmate in Excel', fx: { money: 15, grades: 4, energy: -18, happiness: -3 } },
-      { id: 'intern', label: 'Internship shift with Tom Mendoza\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
+      { id: 'intern', label: 'Internship shift with Tom\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
       { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 2, social: 1, happiness: -2, energy: -13 } },
     ] },
   m101: { name: 'Mendoza 101', blurb: 'A small office next to Mendoza: advisors, clubs and Maximizing Mendoza.',
@@ -222,7 +222,7 @@ const NPCS = {
       { line: 'Gratitude is a muscle. Name three good things from today.', choices: [
         { id: 'three', label: 'Name three good things', fx: { happiness: 9 }, reply: 'See? Now do it again tomorrow.' } ] },
     ] },
-  tommendoza: { name: 'Tom Mendoza', about: 'His name is on the building, and he still loves visiting it. Impress him with a sharp answer and his team might have a spot for you.', title: 'Visiting the college that bears his name', rare: true,
+  tommendoza: { name: 'Tom', about: 'A business leader who loves visiting Mendoza. Impress him with a sharp answer and his team might have a spot for you.', title: 'Business leader, visiting Mendoza', rare: true,
     spawn: { chance: 0.12, slots: [0, 1], spot: 'mendoza' },
     convos: [
       { line: 'Every time I walk past this building, I think about the people who make it work.', choices: [
@@ -1496,7 +1496,7 @@ const ECHOES = {
   'concern:study': { text: 'A sign goes up at Hesburgh: a floor now stays open all night. Someone raised it at Father Bob\u2019s lunch. That was you.', fx: { happiness: 4, grades: 2 } },
   'concern:lights': { text: 'New lights line the path by the lakes. Someone raised it at Father Bob\u2019s lunch. That was you.', fx: { happiness: 4, health: 2 } },
 };
-// Tom Mendoza's internship: what each of the five shifts feels like.
+// Tom's internship: what each of the five shifts feels like.
 const INTERNSHIP = { shifts: 5, finale: { money: 25, social: 10, happiness: 12 },
   days: ['Day 1 of your internship: the team introduces themselves, and someone saves you a seat at lunch.',
     'Day 2: you sit in on a client call and take the best notes in the room.',
@@ -1991,7 +1991,7 @@ class Game {
     this.echoes = save.echoes || [];                       // things you set in motion that come back later: [{ day, flag }]
     this.student.gained = save.gained || {};
     this.blessedUntil = save.blessedUntil || 0;            // hidden: a visit to the Grotto or the Basilica keeps bad luck away today and tomorrow
-    this.internShifts = save.internShifts || [];           // days you worked a shift of Tom Mendoza\u2019s internship
+    this.internShifts = save.internShifts || [];           // days you worked a shift of Tom\u2019s internship
     if (!save.stats) this.rollSpawns();   // a brand-new game
   }
 
@@ -2274,7 +2274,7 @@ class Game {
     }
     this.commitments = this.commitments.filter(c => !(c.def.studyGoal && c.done));
   }
-  // Tom Mendoza\u2019s internship: 5 shifts on days you choose, 2 actions each.
+  // Tom\u2019s internship: 5 shifts on days you choose, 2 actions each.
   get interning() { return this.flags.includes('intern:on') && !this.flags.includes('intern:done'); }
   internShift(action) {
     this.internShifts.push(this.day);
@@ -2320,7 +2320,7 @@ class Game {
     }
     if (id === 'internOffer') {
       const full = this.daysLeft >= INTERNSHIP.shifts;
-      this.prompt = { id, title: 'Tom Mendoza is impressed', who: 'tommendoza', default: 'later',
+      this.prompt = { id, title: 'Tom is impressed', who: 'tommendoza', default: 'later',
         text: full ? 'Sharp. My team has an internship spot this semester: five shifts at Mendoza, two actions each, on whatever days you choose. Interested?'
           : 'Sharp. There isn\u2019t enough semester left for my internship, but you could shadow the team for the rest of today. Paid.',
         choices: full ? [
@@ -2586,7 +2586,7 @@ class Game {
     if (concern) out.push({ dinner: 'Your idea at Father Bob\u2019s lunch changed the dinner line at South.', study: 'Your idea at Father Bob\u2019s lunch keeps a library floor open all night.', lights: 'Your idea at Father Bob\u2019s lunch put new lights along the lakes.' }[concern]);
     const ref = this.flags.find(x => x.startsWith('referral:'));
     if (ref && f('offer:freeman.guest')) { const [m, d] = ref.slice(9).split('@').map(Number), [nm, role] = NPCS.footballers.group[m].split(', '); out.push(`${nm} (${role}), who sent you to Rockne on ${this.weekdayOf(d)}, spotted you on the sideline and waved.`); }
-    if (f('intern:done')) out.push(`Tom Mendoza\u2019s team is still using ${INTERNSHIP.finaleText[['survey', 'data', 'event'].find(k => f('intern:' + k)) || 'survey']}.`);
+    if (f('intern:done')) out.push(`Tom\u2019s team is still using ${INTERNSHIP.finaleText[['survey', 'data', 'event'].find(k => f('intern:' + k)) || 'survey']}.`);
     if (f('aichallenge')) out.push('Prof. Ke is using your AI study notes as an example for next year\u2019s class.');
     const insta = ['dorm', 'project', 'gameday'].find(k => f('insta:' + k)); if (insta) out.push(`Your Instagram posts about ${{ dorm: 'dorm events', project: 'student projects', gameday: 'game day' }[insta]} were Mendoza\u2019s most-liked of the semester.`);
     const obs = ['dorm', 'project', 'gameday'].find(k => f('observer:' + k)); if (obs) out.push(`Your Observer story on ${{ dorm: 'a dorm tradition', project: 'a student research project', gameday: 'the student section' }[obs]} is pinned on your hall\u2019s bulletin board.`);

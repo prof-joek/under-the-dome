@@ -690,13 +690,13 @@ test('Prof. Ackermann: $10 today or $15 on Friday, if you find him', () => {
   assert.ok(h.flags.includes('ack:missed'), 'missing Friday forfeits it');
 });
 
-test('Tom Mendoza\u2019s internship opens after a right answer: 5 chosen days, 2 actions a shift, a day-3 decision', () => {
+test('Tom\u2019s internship opens after a right answer: 5 chosen days, 2 actions a shift, a day-3 decision', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 9 }); g.spawned.tommendoza = 'mendoza';
   assert.ok(!g.talkOptions('tommendoza').choices.some(c => c.id === 'intern'), 'locked before a right answer');
   g.flags.push('quiz:tommendoza'); assert.ok(g.talk('tommendoza', 'intern', 'mendoza').ok);
   assert.ok(!g.actionsAt('mendoza').some(a => a.id === 'tutor') && g.actionsAt('mendoza').length <= 4);
   for (let d = 0; d < 5; d++) { g.student.stats = { energy: 90, happiness: 90, health: 90, money: 50, social: 90, grades: 90 }; assert.ok(g.act('mendoza', 'intern').ok); assert.strictEqual(g.slot, 2); if (d === 2) { assert.strictEqual(g.currentStory.id, 'internDay3'); g.chooseStory('event'); } g.slot = DL.NIGHT; g.sleep('sleep7'); }
-  assert.ok(g.flags.includes('intern:done') && g.report().consequences.some(c => /Tom Mendoza/.test(c)));
+  assert.ok(g.flags.includes('intern:done') && g.report().consequences.some(c => /Tom\u2019s team/.test(c)));
   const late = new Game({ randomEvents: false, everyone: true, seed: 9 }); late.day = 12; late.flags.push('quiz:tommendoza');
   assert.deepStrictEqual(late.openOffers(DL.NPCS.tommendoza).map(o => o.id), ['shadow'], 'too late: a one-day shadow shift instead');
 });

@@ -2,6 +2,13 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.20 · Developer mode off by default; Tom
+
+_2026-12-17 11:20_
+
+- **Changed:** Tom Mendoza is now just “Tom”, a business leader who loves visiting Mendoza.
+- **Changed:** Developer mode is off every time the game loads, even if you turned it on last time. Turn it on from the Menu (or add ?dev=1 to the address).
+
 ## v1.19 · Cooler emotes
 
 _2026-12-17 11:18_
