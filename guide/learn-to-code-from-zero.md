@@ -574,7 +574,7 @@ Why bother? Because now **changing the balance of the game doesn't touch any log
 The real *Under the Dome* works the same way. Its file `systems.js` is mostly tables like this one, written in JavaScript instead of Python:
 
 ```text
-{ id: 'study', label: 'Study alone', fx: { grades: 7, energy: -9, happiness: -2 } },
+{ id: 'study', label: 'Study alone', fx: { grades: 8, energy: -9, happiness: -2 } },
 ```
 
 Same idea, slightly different punctuation. Once you can read one language, the next is mostly new spelling.
@@ -775,7 +775,7 @@ bucket hunter  survived 100.0%   average grade  43.6   average score    486
 
 A *lower* grade but a *higher* score. The hunter found that two quick bucket items are worth more points than the grades it gave up. Nobody told it to. It just followed the scoring rule.
 
-This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400. A determined bucket hunter still gets there in about 3 of 10 semesters: it rewards effort, but it's no longer a checklist.
+This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400. In the current version a determined bucket hunter gets there in about 1 semester in 20: it rewards effort, and it's no longer a checklist. (Notice that this number moved when *other* rules changed. A balance number is never finished; you re-run the report after every change.)
 
 There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a target, it stops being a good measure."* It's one of the most important ideas in business:
 
@@ -785,7 +785,9 @@ There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a 
 
 **Designing a scoring rule is designing behavior.** The only way to know what behavior you designed is to watch players (real or simulated) try to win.
 
-A second real example: after an update made chatting more rewarding, simulated players spent **44%** of their moves talking to people, and chats became the main source of happiness and friends. The designer wanted activities to be the core of the game, with chats as a bonus. Chat rewards were cut and the library made more social. Afterward, activities gave more total bar points per semester than chats (about 218 to 180 in the current version, where chats used to lead 230 to 204). The goal was in words; the check was in numbers.
+A second real example: after an update made chatting more rewarding, simulated players spent **44%** of their moves talking to people, and chats became the main source of happiness and friends. The designer wanted activities to be the core of the game, with chats as a bonus. Chat rewards were cut and the library made more social. Afterward, activities gave more total bar points per semester than chats (218 to 180, where chats used to lead 230 to 204). The goal was in words; the check was in numbers.
+
+A third real example, and the cleanest. A planner who never talked to anyone averaged a final grade of **78**; the same planner with two chats a day averaged **96**. The designer wanted chatting to be a small bonus, a few points at most. Measuring where the grade points came from (one line of code wrapped around each command) showed two causes: chats handed out Grades directly, and chats kept the other bars healthy, so the chatter had more time left to study. The fix had three parts: everyday chats no longer raise Grades at all (people matter through their offers: an internship, a referral, office hours), chat rewards shrank, and passing an exam became worth more. Result: **87** without chats, **94** with two. Bar points per semester now come mostly from activities (279) rather than chats (109). Notice the method: measure, find the cause, change the smallest thing, measure again.
 
 **Try it.** In `mini_dome.py`, change the bucket items to be worth 10 points instead of 25. Re-run the report. Does the hunter still beat the planner? What's the smallest value where it does?
 

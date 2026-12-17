@@ -1038,6 +1038,17 @@ class World {
       this.nextFlyby = 30 + Math.random() * 20;
     }
   }
+  // A gold map pin bobbing over a pinned place (from My offers).
+  drawPin(ctx, spot) {
+    const b = BUILDINGS.find(b => b.place === spot); if (!b) return;
+    const [sx, sy] = this.toScreen(b.door[0], b.door[1]), y = Math.round(sy - 46 + Math.sin(this.time * 3) * 3), x = Math.round(sx);
+    const inView = x > 6 && x < this.W - 6 && y > 6 && y < this.H - 6;
+    const px = inView ? x : Math.max(10, Math.min(this.W - 10, x)), py = inView ? y : Math.max(14, Math.min(this.H - 14, y));
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(px - 5, py + 13, 10, 2);
+    ctx.fillStyle = '#15171c'; ctx.fillRect(px - 6, py - 7, 12, 12); ctx.fillRect(px - 2, py + 5, 4, 6);
+    ctx.fillStyle = '#f2c230'; ctx.fillRect(px - 5, py - 6, 10, 10); ctx.fillRect(px - 1, py + 4, 2, 6);
+    ctx.fillStyle = '#15171c'; ctx.fillRect(px - 2, py - 3, 4, 4);
+  }
   drawPlanes(ctx) {
     const K = 2;   // everything about the flyover is drawn at double size, so it reads from far away
     for (const p of this.planes || []) {
@@ -1138,7 +1149,9 @@ class World {
         }
         const base = LOOKS[p.id] || LOOKS.roommate, look = group ? { ...base, skin: AVATAR_OPTIONS.skin[(m.i * 3 + 2) % 4], hair: AVATAR_OPTIONS.hair[m.i % 2 ? 0 : 1] } : base;
         const legendary = !!(npcs[p.id] && npcs[p.id].legendary);
-        a = this.actors[m.key] = { id: m.key, base: p.id, name: m.name, look, spot: p.spot, roam: p.spot === 'roam', node: startNode, x, y, home: [x, y], idleT: 2 + Math.random() * 6, ang: Math.PI / 2, step: 0, moving: false, legendary };
+        const lead = group && members[0].key !== m.key ? members[0].key : null, L = lead && this.actors[lead];
+        if (L && p.spot === 'roam') { x = L.x - 6 * (members.indexOf(m)); y = L.y + 4 * (members.indexOf(m)); }   // start beside the leader
+        a = this.actors[m.key] = { id: m.key, base: p.id, name: m.name, look, spot: p.spot, roam: p.spot === 'roam', node: startNode, x, y, home: [x, y], idleT: 2 + Math.random() * 6, ang: Math.PI / 2, step: 0, moving: false, legendary, follow: lead, slotK: members.indexOf(m) };
         if (!a.roam) this.poof(x, y, legendary ? '#ffd257' : look.ghost ? '#cfe6ff' : '#f2d24a');
         if (legendary) for (let k = 0; k < 3; k++) this.poof(x, y, ['#ffe9a0', '#ffc43a', '#fff6d8'][k]);
       }
@@ -1306,8 +1319,15 @@ class World {
     for (const id in this.actors) {
       const a = this.actors[id];
       if (a.roam) {
-        const close = Math.hypot(p.x - a.x, p.y - a.y) < 28;
+        const L = a.follow && this.actors[a.follow];
+        const close = Math.hypot(p.x - a.x, p.y - a.y) < 28 || (L && Math.hypot(p.x - L.x, p.y - L.y) < 28);
         if (close) { a.moving = false; a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
+        if (L) {   // walk a step behind and beside the leader, as a pack
+          const back = L.ang + Math.PI, side = a.slotK % 2 ? 1 : -1, gx = L.x + Math.cos(back) * 7 * a.slotK + Math.cos(L.ang + Math.PI / 2) * 5 * side, gy = L.y + Math.sin(back) * 7 * a.slotK + Math.sin(L.ang + Math.PI / 2) * 5 * side;
+          const dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy);
+          if (d > 1) { const v = Math.min(d, (d > 20 ? 60 : 34) * dt); a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); a.moving = true; a.step += dt * 5; } else { a.moving = L.moving; a.ang = L.ang; }
+          continue;
+        }
         this.stepRoute(a, 30, dt); a.moving = true;
         continue;
       }
@@ -1406,6 +1426,7 @@ class World {
     }
     this.drawSkyLife(ctx, W, H);
     if (game && !game.isNight) this.drawPlanes(ctx);
+    if (this.pin) this.drawPin(ctx, this.pin);
     for (const q of this.particles) { const [sx, sy] = this.toScreen(q.x, q.y); ctx.globalAlpha = clamp(q.life * 1.6, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(Math.round(sx), Math.round(sy - q.z), 1, 1); }
     ctx.globalAlpha = 1;
 

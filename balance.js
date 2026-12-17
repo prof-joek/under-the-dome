@@ -51,7 +51,7 @@ function bestTalk(g, st) {
       continue;
     }
     for (const c of convo.choices) {
-      if (c.trip || c.signup || g.choiceBlocked(c)) continue;
+      if (c.trip || c.signup || c.actions || g.choiceBlocked(c)) continue;   // offers that take time are activities, not chats
       if (c.job) { if (st.job === c.job && !g.job) return { id: p.id, spot: p.spot, choice: c.id, v: 1e9 }; continue; }
       const v = score(after(g.student.stats, c.fx));
       if (v > bv) { bv = v; best = { id: p.id, spot: p.spot, choice: c.id, v }; }
@@ -71,7 +71,7 @@ function semester(seed, st, usage) {
       const plan = st.night(g); if (usage) usage['sleep.' + plan] = (usage['sleep.' + plan] || 0) + 1; g.sleep(plan); continue;
     }
     // a story moment: pick the choice that leaves the bars in the best shape
-    if (g.story) { const S = DL.STORIES[g.story]; let best = S.choices[0], bv = -1e9; for (const c of S.choices) { const v = score(after(g.student.stats, c.fx)) + (c.study ? 0.15 * c.study : 0); if (v > bv) { bv = v; best = c; } } g.chooseStory(best.id); continue; }
+    if (g.currentStory) { const S = g.currentStory; let best = S.choices.find(c => !c.actions) || S.choices[0], bv = -1e9; for (const c of S.choices) { if (c.actions && g.freeActions() < c.actions) continue; const v = score(after(g.student.stats, c.fx)) + (c.study ? 0.15 * c.study : 0); if (v > bv) { bv = v; best = c; } } g.chooseStory(best.id); continue; }
     const o = options(g);
     // A trip a professor offers (Wendy Angst's consulting trip): go talk to her for it when the time is right.
     if (st.tripOffer && g.day >= st.tripDay && !g.trips.includes(st.tripOffer) && !g.tripConflict(st.tripOffer)) {
@@ -109,7 +109,7 @@ const PERSONAS = {
   'planner, 2 chats': persona({ talks: 2 }),
   '+ Fighting Irish Media': persona({ job: 'media' }),
   '+ SIBC': persona({ signup: 'sibc' }),
-  '+ Bengal Bouts': persona({ signup: 'bouts' }),
+  '+ varsity practice': persona({ signup: 'varsity' }),
   '+ football walk-on': persona({ signup: 'walkon' }),
   '+ marching band': persona({ signup: 'band' }),
   '+ fundraiser': persona({ project: 'fundraiser' }),
@@ -118,9 +118,9 @@ const PERSONAS = {
   '+ Maximizing Mendoza': persona({ signup: 'maxmendoza' }),
   '+ job, then prep book': persona({ job: 'media', shop: ['prepbook'] }),
   '+ UBAC': persona({ signup: 'ubac' }),
-  'involved: bouts+UBAC+job': persona({ signup: ['bouts', 'ubac'], job: 'media' }),
+  'involved: varsity+UBAC+job': persona({ signup: ['varsity', 'ubac'], job: 'media' }),
   'all in: 4 clubs + job': persona({ signup: ['walkon', 'band', 'sibc', 'ubac'], job: 'media' }),
-  'involved, never studies': persona({ signup: ['bouts', 'ubac'], job: 'media', noStudy: true }),
+  'involved, never studies': persona({ signup: ['varsity', 'ubac'], job: 'media', noStudy: true }),
   '+ Chicago day 6': persona({ trip: 'chicago', tripDay: 6 }),
   '+ home day 7': persona({ trip: 'home', tripDay: 7 }),
   '+ consulting day 5': persona({ tripOffer: 'consulting', tripDay: 5 }),
@@ -151,4 +151,4 @@ console.log('\nNever chosen: ' + never.join(', '));
 // Where people spend their time, by place (talks count where the person stands).
 const byPlace = u => { const o = {}; let t = 0; for (const k in u) { const p = k.startsWith('talk ') ? 'talk' : k.split('.')[0]; o[p] = (o[p] || 0) + u[k]; t += u[k]; } return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${Math.round(n / t * 100)}%`).join(', '); };
 console.log('\nPlaces, planner: ' + byPlace(usage));
-for (const n of ['involved: bouts+UBAC+job', 'all in: 4 clubs + job']) if (places[n]) console.log(`Places, ${n}: ` + byPlace(places[n]));
+for (const n of ['involved: varsity+UBAC+job', 'all in: 4 clubs + job']) if (places[n]) console.log(`Places, ${n}: ` + byPlace(places[n]));

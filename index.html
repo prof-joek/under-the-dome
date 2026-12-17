@@ -135,11 +135,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <button class="tool dark pix" id="inspectBtn">Inspect</button>
       <button class="tool dark pix" id="guideBtn">Guide</button>
       <button class="tool dark pix" id="peopleBtn">People</button>
+      <button class="tool dark pix" id="offersBtn" title="Offers you can take (O)">Offers</button>
       <button class="tool dark pix" id="eventsBtn">Events</button>
       <button class="tool dark pix" id="restartBtn">New semester</button>
       <button class="tool dark pix" id="howBtn">How it's built</button>
       <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
-      <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: on</button>
+      <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: off</button>
     </div>
     <div id="banner" hidden>Night · choose how long to sleep</div>
     <div id="toasts"></div>
@@ -150,7 +151,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div id="story"></div>
 
 <style>
-.sheet{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px 16px;touch-action:pan-y}
+.sheet{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:min(calc(100vh - var(--sb) - 120px),860px);overflow:auto;padding:14px 16px 16px;touch-action:pan-y}
 .sheet h2{font:900 34px/.9 var(--disp);text-transform:uppercase;margin:0;padding-right:66px}
 .sheet .sub{font-weight:600;color:#55585f;margin:4px 0 10px;padding-right:66px}
 .x{position:absolute;right:10px;top:10px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid currentColor;border-radius:4px;font:900 34px/0.8 var(--disp);cursor:pointer;z-index:2}
@@ -201,6 +202,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #log li.legendary span:first-of-type{color:var(--gold)}#log li.good span:first-of-type{color:var(--good)}#log li.rare span:first-of-type,#log li.luck span:first-of-type{color:var(--gold)}#log li.unlucky span:first-of-type,#log li.wrong span:first-of-type{color:var(--bad)}#log li.right span:first-of-type{color:var(--good)}#log li.bad span:first-of-type{color:var(--bad)}
 #log .fx span{background:rgba(70,217,138,.18);color:var(--good)}#log .fx span.neg{background:rgba(255,106,90,.16);color:var(--bad)}
 .drawer{z-index:6}.drawer.wide{width:min(560px,calc(100% - 24px))}
+#offerList{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.offer{background:var(--paper);color:#15171c;border-radius:3px;padding:9px 11px;border-left:6px solid #b8860b;display:flex;flex-direction:column;gap:4px}
+.offer.st-active{border-left-color:#2e7d32}.offer.st-done{opacity:.6;border-left-color:#888}.offer.st-missed{opacity:.55;border-left-color:#b3261e}.offer.st-later{border-left-color:#7a7f8a}
+.offer .oh{display:flex;gap:8px;align-items:baseline}.offer .oh .pix{font-size:8px;color:#55585f}.offer .oh b{font:800 16px/1 var(--disp);text-transform:uppercase}
+.offer .ol{font-weight:700;font-size:14px}.offer .om{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:#3a3d45}.offer .om .op{color:#2e7d32;font-weight:700}
+.offer .on{font-size:12.5px;color:#7a4b00}.offer .pinb{align-self:flex-start;margin-top:2px}.offer .pinb.on{background:var(--gold);color:#15171c}
+.omore{font-size:13px;opacity:.85;margin-top:8px}
+.act .cost{font:9px var(--pix);color:#55585f;text-transform:uppercase}.act .cost.time{color:#b5561d}
+.act .tagrow{display:flex;flex-wrap:wrap;gap:4px}.act .tg{font:700 11.5px/1.2 var(--body);background:#e7eef9;color:#0c2340;border-radius:2px;padding:2px 6px}.act .tg.ai{background:#efe3ff;color:#4a1d8a}.act .tg.att{background:#e3f3e6;color:#1d5c2a}
+.honors{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hon{font:700 13px/1.2 var(--body);padding:5px 9px;border-radius:3px;background:#eceae3;color:#55585f}.hon.on{background:#0c2340;color:#fff}.hon.on.gold{background:#f2c230;color:#15171c}
+.endmem{margin:10px 0 4px;padding:10px 12px;background:#fff8e1;border:2px solid #b8860b;border-radius:3px}.endmem b{font:800 16px/1 var(--disp);text-transform:uppercase}.endmem ul{margin:6px 0 0 18px;padding:0}.endmem li{margin:3px 0}
 .gtabs{display:flex;gap:6px;margin:2px 0 8px}.gtabs button{all:unset;cursor:pointer;font:800 15px/1 var(--disp);text-transform:uppercase;padding:7px 14px 8px;border-radius:3px;background:#2a2d36;color:var(--paper);border:1px solid var(--line)}.gtabs button[aria-selected=true]{background:var(--gold);color:#1a1400;border-color:var(--gold)}.gtabs button:focus-visible{outline:2px solid #fff}
 #guideBody{overflow:auto;flex:1;touch-action:pan-y;padding-right:4px}
 #guideBody h3{font:900 22px/1 var(--disp);text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
@@ -226,6 +238,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .layer span{font-size:14px;color:var(--mute)}
 </style>
   <section id="diary" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Diary</h2><p>Every change the game made, newest first. This is <code>game.log</code>.</p><ol id="log"></ol></section>
+  <section id="offers" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>My offers</h2><p>What people have offered you: where to go, what it costs, how far along you are and the last day to start. Pin one to mark it on the map.</p><div id="offerList"></div></section>
   <section id="inspect" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Game state</h2><p>Everything the systems layer is tracking. The whole picture you see is drawn from this data, and nothing else.</p><pre id="state"></pre></section>
   <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
   <section id="bucket" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Bucket list</h2><p id="bucketCount"></p><ol id="bucketList" class="bucket"></ol></section>
@@ -356,7 +369,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
             <li><b>Pass two exams.</b> <span id="howClass"></span></li>
             <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
           </ol>
-          <div class="trio"><button class="btn sm" id="guideBtn2">Full rules</button><button class="btn sm" id="fullBtn2">Play full screen</button><button class="btn sm" id="musicBtn2">Music: on</button></div>
+          <div class="trio"><button class="btn sm" id="guideBtn2">Full rules</button><button class="btn sm" id="fullBtn2">Play full screen</button><button class="btn sm" id="musicBtn2">Music: off</button></div>
         </div>
         <button class="btn go" id="startBtn">Start semester</button>
         <button class="btn" id="continueBtn" hidden>Continue</button>
@@ -402,7 +415,7 @@ window.CampusMusic = (() => {
   const N = name => { const m = name.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   let ctx = null, master = null, bus = null, timer = null, bar = 0, barTime = 0, loop = 0, on = false, track = 'campus', whistle = null, noise = null;
-  let wanted = true; try { wanted = localStorage.getItem('underTheDome.music') !== 'off'; } catch (e) {}
+  let wanted = false; try { wanted = localStorage.getItem('underTheDome.music') === 'on'; } catch (e) {}   // off until you turn it on
 
   function setup() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -583,12 +596,16 @@ const COLORS = { energy: '#e2b52a', happiness: '#e07a3f', health: '#2f9f55', mon
 // A sign-up's weekly rhythm as chip rows: which weekdays it meets, and what each night does.
 const dayList = days => days.join() === DL.MON_FRI.join() ? 'Mon–Fri' : days.map(d => d.slice(0, 3)).join(', ');
 function rhythmHTML(def) {
+  if (def.studyGoal) return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}</div><div class="sched"><span class="pix">All ${def.studyGoal.days} days</span>${fxChips(def.studyGoal.finale)}</div>`;
   if (def.classStreak) return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}</div><div class="sched"><span class="pix">Each class</span>${fxChips(def.classStreak.each)}</div><div class="sched"><span class="pix">All ${def.days}</span>${fxChips(def.classStreak.finale)}</div>`;
   if (!def.schedule) return `<div class="pix" style="color:#55585f">${def.days ? `Every night for ${def.days} nights, starting tonight` : 'Every night'}</div>${fxChips(def.daily)}`;
   const groups = {};
   for (const d of DL.WEEKDAYS) { const fx = def.schedule[d]; if (fx) (groups[JSON.stringify(fx)] = groups[JSON.stringify(fx)] || []).push(d); }
   return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}${def.days ? ` · ${def.days} nights` : ''}</div>` + Object.entries(groups).map(([k, days]) => `<div class="sched"><span class="pix">${dayList(days)}</span>${fxChips(JSON.parse(k))}</div>`).join('');
 }
+// What a choice costs, said plainly: Free, 5 Energy, or 2 actions (Morning + Afternoon).
+function priceHTML(o, chatEnergy) { const t = game.priceOf(o, chatEnergy || 0); return `<span class="cost${/^0 actions/.test(t) ? '' : ' time'}">${esc(t)}</span>`; }
+function tagsHTML(key) { const t = game.studyTags(key); return t.length ? `<div class="tagrow">${t.map(x => `<span class="tg${/^AI/.test(x) ? ' ai' : /^Attendance/.test(x) ? ' att' : ''}">${esc(x)}</span>`).join('')}</div>` : ''; }
 const fxText = fx => Object.entries(fx).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + DL.STAT_LABEL[k]).join(', ');
 function command(fn) {
   const before = { ...game.student.stats }, day = game.day, logLen = game.log.length;
@@ -605,7 +622,7 @@ function command(fn) {
     for (const k of DL.STATS) { const d = game.student.stats[k] - before[k]; if (d) toast(`${d > 0 ? '+' : ''}${d} ${DL.STAT_LABEL[k]}`, d > 0 ? 'up' : 'down'); }
   }
   if (game.day !== day && !game.over && mode !== 'travel') { closeAll(); world.warp('dorm'); showReport(); }
-  if (game.isNight && !game.over && mode === 'play') { closeAll(); openSleep(); }
+  if (game.isNight && !game.over && mode === 'play' && !game.currentStory) { closeAll(); openSleep(); }
   world.syncActors(game.npcsPresent(), DL.NPCS);
   // A legend appeared: announce it only if they're actually on screen right now.
   for (const e of fresh) if (e.kind === 'legendary') {
@@ -631,16 +648,21 @@ function hud() {
   const J = game.job && DL.JOBS[game.job.id], P = game.project && DL.PROJECTS[game.project.id], busyLines = [];
   if (J) { const n = game.shiftsLeft() + (game.blockAt(J.slot) && game.slot <= J.slot ? 1 : 0); busyLines.push(`Job: ${J.name.replace('Mendoza Instagram social media manager', 'Mendoza Instagram')} · ${game.day < game.job.startDay ? 'starts tomorrow' : n + ' shift' + (n === 1 ? '' : 's') + ' left'}`); }
   if (P) busyLines.push(`${P.name}: ${game.day < game.project.startDay ? 'starts tomorrow ' + DL.SLOTS[P.slot].toLowerCase() : `day ${Math.min(P.days, (game.project.done || 0) + (game.slot <= P.slot ? 1 : 0))} of ${P.days}`}`);
+  if (game.interning) busyLines.push(`Internship: ${game.internShifts.length}/${DL.INTERNSHIP.shifts} shifts${game.internShifts.includes(game.day) ? ' \u00b7 done today' : ''}`);
+  for (const c of game.commitments) if (c.def.studyGoal) busyLines.push(`${c.def.name}: ${c.progress.length}/${c.def.studyGoal.days} study days${c.progress.includes(game.day) ? ' \u00b7 today counts' : ''}`);
+  if (game.ackPayday() && game.ackPayday() >= game.day && !game.flags.includes('ack:collected')) busyLines.push(`Prof. Ackermann owes you $15 ${game.ackPayday() === game.day ? 'TODAY' : 'on Friday'}`);
   if (game.lostDay >= game.day) busyLines.push(`${DL.WEEKDAYS[(game.lostDay - 1) % 7].slice(0, 3)} (day ${game.lostDay}): promised to move boxes`);
   $('jobTxt').innerHTML = busyLines.map(esc).join('<br>');
   drawTip();
   drawBucketCard();
   const ex = game.nextExam;
-  $('examTxt').innerHTML = ex ? `${esc(ex.name)} · ${ex.day === game.day ? 'TONIGHT' : DL.WEEKDAYS[(ex.day - 1) % 7].slice(0, 3) + ' (day ' + ex.day + ')'}<br>studied <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${game.studyCount}/${ex.need}</b>` : 'Exams done';
+  const acts = game.isNight ? 0 : game.freeActions();
+  $('examTxt').innerHTML = (ex ? `${esc(ex.name)} on Day ${ex.day}${ex.day === game.day ? ' (TONIGHT)' : ''} \u00b7 Prep <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${Math.min(game.studyCount, ex.need)}/${ex.need}</b>` : 'Exams done') + `<br>${acts} action${acts === 1 ? '' : 's'} left today \u00b7 class ${new Set(game.classLog).size} day${new Set(game.classLog).size === 1 ? '' : 's'}`;
   $('pips').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < game.slot ? 'done' : i === game.slot ? 'on' : ''}${i < 3 && game.blockAt(i) ? ' job' : ''}"></i>`).join('');
   $('banner').hidden = !game.isNight || game.over;
   if (!$('diary').hidden) drawDiary();
   if (!$('inspect').hidden) drawState();
+  if (!$('offers').hidden) drawOffers();
   if (open && open.type === 'place' && !game.isNight) openPlace(open.id);
 }
 function toast(text, kind) {
@@ -708,8 +730,9 @@ function openPlace(id) {
       : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}${a.quick ? '<span class="note2">Quick: uses no time slot</span>' : ''}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="why">${Math.round(C.injuryChance * 100)}% injury risk each practice · injured: ${fxText(C.injuredDaily)} a night for ${C.injuryDays} nights</span>` : '')
       : T ? `<div class="pix" style="color:#55585f">${T.days} days away · nightly drift still applies${game.tripConflict(a.trip) ? ` · ${game.tripConflict(a.trip).name} falls during it!` : ''}</div>${fxChips(T.fx)}`
       : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
-      : fxChips(game.preview(a)) + (a.quick ? `<span class="note2">Quick: uses no time slot</span>` : '') + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note ? `<span class="note2">${esc(a.note)}</span>` : '');
-    return `<button class="act" data-act="${a.id}" ${why ? 'disabled' : ''}><b>${esc(a.label)}</b>${info}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
+      : priceHTML(a) + tagsHTML(a.key) + fxChips(game.preview(a)) + (a.quick ? `<span class="note2">Quick: uses no time slot</span>` : '') + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note ? `<span class="note2">${esc(a.note)}</span>` : '');
+    const price = (J || C || T || P) ? priceHTML(a) : '';
+    return `<button class="act" data-act="${a.id}" ${why ? 'disabled' : ''}><b>${esc(a.label)}</b>${price}${info}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
   }).join('') + '</div>';
   $('panel').hidden = false;
   if (fi >= 0) { const bs = [...$('panelBody').querySelectorAll('.act')]; (bs[fi] && !bs[fi].disabled ? bs[fi] : bs.find(b => !b.disabled))?.focus(); }
@@ -717,12 +740,12 @@ function openPlace(id) {
 
 // ---------- story moments: you must choose (the outcome is a surprise) ----------
 function openStory() {
-  const S = DL.STORIES[game.story]; if (!S) return;
-  closeAll2(); open = { type: 'story', id: game.story };
+  const S = game.currentStory; if (!S) return;
+  closeAll2(); open = { type: 'story', id: game.story || S.id };
   $('tName').textContent = S.title; $('tTitle').textContent = 'A moment in your semester'; $('tLine').textContent = S.text;
   const pc = $('portrait'); pc.hidden = !S.who; if (S.who) world.portrait(pc, S.who, LOOKS[S.who] || LOOKS.roommate, 0);
   $('talk').querySelector('.x').hidden = true;
-  $('tChoices').innerHTML = `<p class="note">What do you do?</p>` + S.choices.map(c => `<button class="act" data-story="${c.id}"><b>${esc(c.label)}</b></button>`).join('');
+  $('tChoices').innerHTML = `<p class="note">${game.story ? 'What do you do?' : 'Your call. Only choices marked with actions use time.'}</p>` + S.choices.map(c => { const n = c.actions || 0, no = n && (game.isNight || game.freeActions() < n); return `<button class="act${'correct' in c ? ' answer' : ''}" data-story="${c.id}"${no ? ' disabled' : ''}><b>${esc(c.label)}</b>${game.story || !n ? '' : priceHTML(c, 0)}${no ? '<span class="why">Not enough time left today.</span>' : ''}</button>`; }).join('');
   $('talk').hidden = false; $('tChoices').querySelector('.act').focus({ preventScroll: true });
 }
 
@@ -731,10 +754,11 @@ function openTalk(id, spot, actor) {
   const N = DL.NPCS[id], a = actor && world.actors[actor];
   open = { type: 'talk', id, spot, actor, look: a ? a.look : LOOKS[id] };
   $('tName').textContent = a && a.name ? a.name : N.name; $('tTitle').textContent = a && a.name ? N.name : N.title;
-  const convo = game.talkOptions(id), why = game.canTalk(id, spot);
+  const mem = actor && actor.includes('#') ? +actor.split('#')[1] : undefined; open.member = mem;
+  const convo = game.talkOptions(id, mem), why = game.canTalk(id, spot, mem);
   typeLine(convo.line);
-  const cc = -(game.chatCost().energy || 0);
-  const info = (cc ? `Chatting uses no time, but this chat costs ${cc} Energy (your free chat today is used).` : 'Chatting is free: no time, no energy.') + (convo.quiz ? ' It\u2019s a quiz: a right answer helps, a wrong one hurts. Or pick one of their other options below.' : ' You won\u2019t know how it goes until you answer.');
+  const cc = -(game.chatCost(id).energy || 0);
+  const info = (N.legendary ? 'A legend! This chat is free and doesn\u2019t count toward your 3 chats a day.' : cc ? `Chatting uses no time, but this chat costs ${cc} Energy (your free chat today is used).` : 'Chatting is free: no time, no energy.') + (convo.quiz ? ' It\u2019s a quiz: a right answer helps, a wrong one hurts. Or pick one of their other options below.' : ' You won\u2019t know how it goes until you answer.') + ' Gold offers say what they cost; time is only spent if you take one.';
   $('tChoices').innerHTML = `<p class="note">${esc(why || info)}</p>` + (why ? '' : convo.choices.map(c => {
     const cw = game.choiceBlocked(c), T = c.trip && DL.TRIPS[c.trip];
     // Outcomes are a surprise; only trips and sign-ups say what they commit you to.
@@ -742,9 +766,9 @@ function openTalk(id, spot, actor) {
     const chips = T ? `<div class="pix" style="color:#55585f">${T.days} days away</div>` + fxChips(T.fx) : c.signup ? (c.fx ? `<div class="sched"><span class="pix">Now</span>${fxChips(c.fx)}</div>` : '') + rhythmHTML(DL.COMMITMENTS[c.signup])
       : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}${P.academic ? ' · counts as studying' : ''}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
       : c.academic ? `<div class="pix" style="color:#55585f">Counts as studying today</div>${fxChips(c.fx)}` : J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>` : '';
-    const takes = c.slot && !game.isNight ? `<div class="pix" style="color:#b5561d">Takes your ${game.slotName.toLowerCase()}</div>` : '';
+    const takes = ('correct' in c || !c.key && !c.signup && !c.trip && !c.job && !c.project ? `<span class="cost">${cc ? cc + ' Energy to chat' : 'Free'} \u00b7 0 actions</span>` : priceHTML(c, cc)) + (c.key && !chips && c.fx && Object.keys(c.fx).length ? fxChips(c.fx) : '') + (c.key ? (() => { const nt = game.offerNote(c); return nt ? `<span class="note2">${esc(nt)}</span>` : ''; })() : '') + (c.academic ? tagsHTML(c.key) : '');
     // Three kinds of choice look different: answers to their question, offers (sign-ups, trips, jobs, projects), and plain conversation.
-    const kind = 'correct' in c ? 'answer' : (c.signup || c.trip || c.job || c.project) ? 'offer' : '';
+    const kind = 'correct' in c ? 'answer' : (c.signup || c.trip || c.job || c.project || c.key) ? 'offer' : '';
     const tag = kind ? `<span class="kind">${kind === 'answer' ? 'Answer' : 'Offer'}</span>` : '';
     return `<button class="act${kind ? ' ' + kind : ''}" data-say="${c.id}" ${cw ? 'disabled' : ''}>${tag}<b>${esc(c.label)}</b>${takes}${chips}${cw ? `<span class="why">${esc(cw)}</span>` : ''}</button>`;
   }).join('')) + `<button class="act" data-close><b>Goodbye</b></button>`;
@@ -850,8 +874,9 @@ function drawGuide(tab) {
       'Quick buys (iced coffee, The Shirt) take no time.']],
     ['Getting involved', [
       `Join up to ${DL.INVOLVEMENT.maxSignups} clubs or sports. Each meets on its own nights.`,
-      'Jobs are at the Main Building: a tour shift that pays now, or a job of 2 to 5 days.',
-      'Professors offer the big stuff: CPA study, a consulting trip, the AI challenge.',
+      'Jobs are at the Main Building: a tour shift that pays now, or a job of 2 or 3 days. Prof. Olsen hires for the Mendoza Instagram.',
+      'Everyone has a signature offer: an internship, a consulting trip, CPA study, the AI challenge, a lunch with Father Bob. Offers show in gold, with their cost.',
+      'An offer uses time only if you take it, and it says how many actions first. Press O for My offers: progress, deadlines and a map pin.',
       'Trips take days. If an exam falls during one, you\u2019re warned first.']],
     ['Safety nets', [
       'One safety net per semester: the first time any bar hits zero, you get rescued. The second time, it\u2019s over.',
@@ -868,8 +893,8 @@ function drawGuide(tab) {
 function toggleDrawer(id, tab) {
   // the Guide and People buttons share one drawer: switching tabs keeps it open
   const keepOpen = id === 'guide' && tab && tab !== guideTab && !$('guide').hidden;
-  for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
-  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
+  for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
+  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'offers') drawOffers(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
 }
 
 // ---------- title, avatar, end ----------
@@ -911,6 +936,7 @@ function showTitle() {
   ($('continueBtn').hidden ? $('startBtn') : $('continueBtn')).focus({ preventScroll: true });
 }
 function startGame(fresh) {
+  world.pin = null;
   if (fresh || !game) { game = new DL.Game({ dorm: look.dorm || 'keenan' }); game.write(`Welcome to ${game.dormInfo.name}${game.dormInfo.mascot ? `, home of the ${game.dormInfo.mascot}` : ''}. Keep every bar above zero for 14 days and finish with the best grade you can.`); world.warp('dorm'); }
   dressPlayer();
   world.setHall(game.dormInfo);   // a continued semester keeps its own hall's banners
@@ -938,12 +964,14 @@ const LOW_TIPS = {
 };
 function currentTip() {
   const s = game.student.stats, d = -DL.NIGHTLY_DRIFT.grades;
+  const w = game.nightWarning(); if (w) return { warn: true, text: w.text };
   const low = DL.STATS.filter(k => s[k] < (k === 'grades' ? 45 : k === 'energy' ? 20 : 25)).sort((a, b) => s[a] - s[b])[0];
   if (low) return { warn: true, text: LOW_TIPS[low] };
   const ex = game.nextExam;
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
   if (game.isNight) return { text: `Every bar drops ${d} tonight. More sleep means more Energy tomorrow.` };
-  if (!game.bucketDone.length && game.day >= 2) return { text: 'The bucket list is the biggest way to raise your score. Open it to pick a goal.' };
+  if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
+  if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: 'New: the bucket list (top right) is the biggest way to raise your score. 20 things a Domer does, +25 each. Open it to pick a goal.' };
   return { text: `Every bar drops ${d} each night. Sleep refills Energy.` };
 }
 function drawTip() {
@@ -954,6 +982,8 @@ function musicLabel() { for (const id of ['musicBtn', 'musicBtn2']) { const b = 
 function setTips(on) { tipsOn = on; try { localStorage.setItem('underTheDome.tips', on ? 'on' : 'off'); } catch (e) {} drawTip(); toast(on ? 'Tips on' : 'Tips off. Press T to turn them back on.', 'note'); }
 let bucketSeen = -1;
 function drawBucketCard() {
+  const card = $('bucketCard'), wasHidden = card.hidden; card.hidden = game.day < 2 && !game.bucketDone.length;   // introduced on Day 2
+  if (wasHidden && !card.hidden) { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
   const done = game.bucketDone, next = DL.BUCKET.find(b => !done.includes(b.id) && !['deans', 'midterms', 'pushups', 'legend', 'quiz', 'snow', 'observer'].includes(b.id));   // only things you can go do
   $('bucketNum').innerHTML = `${done.length}<span style="font-size:15px">/${DL.BUCKET.length}</span><small>+${DL.SCORE.perBucketItem} each</small>`;
   $('bucketNext').textContent = next ? `Biggest score boost. Next: ${next.text}` : 'All done! +' + DL.SCORE.fullBucket + ' bonus';
@@ -966,6 +996,21 @@ function fillHowTo() {
   $('howDrift').innerHTML = fxChips({ grades: d.grades, happiness: d.happiness, social: d.social, money: d.money, health: d.health }) + '<span style="display:block;margin-top:4px">The same every night. Sleep refills Energy.</span>';
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
   $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
+}
+// ---------- My offers: everything people have offered you, with progress and deadlines ----------
+const STATUS_TEXT = { active: 'In progress', open: 'Open now', later: 'Not today', done: 'Done', missed: 'Too late' };
+function drawOffers() {
+  const rows = game.offerBoard(), seen = rows.filter(r => !r.hidden), hidden = new Set(rows.filter(r => r.hidden).map(r => r.npc)).size;
+  const order = ['active', 'open', 'later', 'done', 'missed'];
+  seen.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  $('offerList').innerHTML = (seen.length ? seen.map(r => `<div class="offer st-${r.status}">
+      <div class="oh"><span class="pix">${esc(STATUS_TEXT[r.status])}</span><b>${esc(r.who)}</b></div>
+      <div class="ol">${esc(r.label)}</div>
+      <div class="om"><span>${esc(r.cost)}</span>${r.where ? `<span>At ${esc(DL.PLACES[r.where].name)}</span>` : ''}${r.progress ? `<span class="op">${esc(r.progress)}</span>` : ''}</div>
+      ${r.note && r.status !== 'done' ? `<div class="on">${esc(r.note)}</div>` : ''}
+      ${r.where && r.status !== 'done' && r.status !== 'missed' ? `<button class="btn sm pinb${world.pin === r.where ? ' on' : ''}" data-pin="${r.where}">${world.pin === r.where ? 'Unpin' : 'Pin on map'}</button>` : ''}
+    </div>`).join('') : '<p>No offers yet. Talk to people: most of them have something to offer.</p>')
+    + (hidden ? `<p class="omore">${hidden} more ${hidden === 1 ? 'person has' : 'people have'} an offer you haven\u2019t heard yet. Look for them in the People guide.</p>` : '');
 }
 function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');
@@ -1073,11 +1118,13 @@ function showEnd() {
     <div class="score"><div><span class="pix">Total score</span><b>${r.score.total.toLocaleString()}</b>${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1], next = [...DL.SCORE.ranks].reverse().find(([m]) => m > r.score.total); return `<span class="pix">${rank ? rank + ' rank' : 'No rank yet'}${next ? ` · ${next[1]} at ${next[0].toLocaleString()}` : ''}</span>`; })()}</div><ul>
       ${r.survived ? `<li><span>Grade ${r.grades} × ${DL.SCORE.perGradePoint}</span><b>${r.score.grade}</b></li>` : `<li><span>${r.daysCompleted} days lasted × ${DL.SCORE.perDayIfOut} (no grade points: a bar hit zero)</span><b>${r.score.days}</b></li>`}
       <li><span>Bucket list ${r.bucket} of ${r.bucketTotal} × ${DL.SCORE.perBucketItem}${r.bucket === r.bucketTotal ? ` + ${DL.SCORE.fullBucket} full-list bonus` : ''}</span><b>${r.score.bucket}</b></li></ul></div>
+    <div class="honors">${r.honors ? `<span class="hon on">Academic Honors \u00b7 final grade ${r.grades}</span>` : `<span class="hon">Academic Honors needs a final grade of ${DL.ACADEMIC_HONORS}+${r.survived ? ` (you had ${r.grades})` : ''}</span>`}${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1]; return rank === 'Golden Dome' ? '<span class="hon on gold">Golden Dome \u00b7 campus life</span>' : `<span class="hon">Golden Dome needs ${DL.SCORE.ranks[0][0].toLocaleString()} points (you had ${r.score.total.toLocaleString()})</span>`; })()}</div>
     <div class="lbend"><b>Class leaderboard</b>
       ${lbName() ? '' : `<div class="lbname"><label for="lbNameEnd">Your name on the leaderboard</label><div style="display:flex;gap:8px"><input id="lbNameEnd" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."><button class="btn sm" id="lbSendBtn">Send score</button></div></div>`}
       <p class="lbnote" id="lbEndMsg"></p><div id="lbEndList"></div>
       <button class="btn sm" id="scoresBtn2" style="width:100%">All high scores</button></div>
     <p class="verdict">${esc(verdict)}</p>
+    ${r.consequences && r.consequences.length ? `<div class="endmem"><b>This semester, remembered</b><ul>${r.consequences.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
     <div class="rows">${r.rows.map(x => `<div class="erow lv-${x.level.toLowerCase()}"><span class="pix">${x.label}</span><div class="bar"><i style="width:${x.value}%;background:${COLORS[x.stat]}"></i></div><b>${x.value}</b><em>${x.level}${x.note ? ' · ' + x.note : ''}</em></div>`).join('')}</div>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin:10px 0 4px;background:#fff;border:2px solid #15171c" role="img" aria-label="Stats over the semester">${DL.STATS.map(k => `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="3" points="${h.map((q, i) => `${X(i)},${Y(q[k])}`).join(' ')}"/>`).join('')}</svg>
     <p class="endtxt" style="font-size:14px">Each line is one bar from <code>game.history</code>, saved every night. Bucket list: ${r.bucket} of ${r.bucketTotal}. Trips taken: ${r.trips}. Rare moments: ${r.rare}.</p>
@@ -1091,7 +1138,7 @@ function showEnd() {
 // Every choice in the open sheet (not its × button), in order: W/S or the arrows move between them, Space or Enter picks.
 function sheetButtons() { const s = !$('talk').hidden ? $('talk') : !$('panel').hidden ? $('panel') : null; return s ? [...s.querySelectorAll('button')].filter(b => !b.classList.contains('x') && !b.hidden && b.offsetParent !== null) : []; }
 // Keyboard-only play outside the map: menus get a highlighted first choice; drawers scroll; screens move focus.
-const DRAWERS = ['diary', 'inspect', 'how', 'bucket', 'guide'];
+const DRAWERS = ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers'];
 const openDrawer = () => DRAWERS.map($).find(d => !d.hidden) || null;
 function scrollerOf(d) { return [...d.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) || d; }
 function moveFocus(list, d) { const on = list.filter(b => !b.disabled && b.offsetParent !== null), i = on.indexOf(document.activeElement); if (on.length) on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus(); }
@@ -1141,13 +1188,14 @@ addEventListener('keydown', e => {
   }
   if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
   if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
-  if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = true; return; }
+  if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers']) $(d).hidden = true; return; }
   if (open) return sheetKey(e);
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) { e.preventDefault(); interact(); }
   if (e.code === 'KeyL') toggleDrawer('diary');
   if (e.code === 'KeyI') toggleDrawer('inspect');
   if (e.code === 'KeyH') toggleDrawer('how');
   if (e.code === 'KeyB') toggleDrawer('bucket');
+  if (e.code === 'KeyO') toggleDrawer('offers');
   if (e.code === 'KeyR') askRestart();
   if (e.code === 'KeyG') toggleDrawer('guide', 'rules');
   if (e.code === 'KeyP') toggleDrawer('guide', 'people');
@@ -1181,11 +1229,11 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.act) { if (open.id === 'taxi') { const id = t.dataset.act; confirmTrip(id, () => takeTrip(id)); } else command(() => game.act(open.id, t.dataset.act)); }
   else if (t.id === 'tripGo') { const go = pendingTrip; pendingTrip = null; closeAll(); if (go) go(); }
-  else if (t.dataset.story) { const id = t.dataset.story, before = { ...game.student.stats }; command(() => game.chooseStory(id)); closeAll2(); const L = game.log[0], fx = {}; for (const k of DL.STATS) if (game.student.stats[k] !== before[k]) fx[k] = game.student.stats[k] - before[k]; story(L.text, 'story', fx); }
-  else if (t.dataset.say && (() => { const ch = game.talkOptions(open.id).choices.find(c => c.id === t.dataset.say), id = open.id, spot = open.spot, say = t.dataset.say; if (!ch || !ch.trip || !game.tripConflict(ch.trip)) return false; confirmTrip(ch.trip, () => command(() => game.talk(id, say, spot))); return true; })()) {}
+  else if (t.dataset.story) { const id = t.dataset.story, before = { ...game.student.stats }; command(() => game.chooseStory(id)); closeAll2(); if (game.isNight && !game.over && !game.currentStory) openSleep(); const L = game.log[0], fx = {}; for (const k of DL.STATS) if (game.student.stats[k] !== before[k]) fx[k] = game.student.stats[k] - before[k]; story(L.text, 'story', fx); }
+  else if (t.dataset.say && (() => { const ch = game.talkOptions(open.id, open.member).choices.find(c => c.id === t.dataset.say), id = open.id, spot = open.spot, say = t.dataset.say, mem = open.member; if (!ch || !ch.trip || !game.tripConflict(ch.trip)) return false; confirmTrip(ch.trip, () => command(() => game.talk(id, say, spot, mem))); return true; })()) {}
   else if (t.dataset.say) {
-    const r = command(() => game.talk(open.id, t.dataset.say, open.spot));
-    if (r.ok && open) { typeLine(r.reply); open.done = true; $('tChoices').innerHTML = `<button class="act" data-close><b>Goodbye</b></button>`; $('tChoices').querySelector('button').focus(); }
+    const r = command(() => game.talk(open.id, t.dataset.say, open.spot, open.member));
+    if (r.ok && open) { typeLine(r.reply); open.done = true; $('tChoices').innerHTML = `<button class="act" data-close><b>${game.currentStory ? 'Continue' : 'Goodbye'}</b></button>`; $('tChoices').querySelector('button').focus(); }
   }
   else if (t.dataset.drop) command(() => game.drop(t.dataset.drop));
   else if (t.dataset.look) { look[t.dataset.look] = Number(t.dataset.c); swatches(); }
@@ -1205,6 +1253,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'guideBtn' || t.id === 'guideBtn2') toggleDrawer('guide', 'rules');
   else if (t.id === 'peopleBtn') toggleDrawer('guide', 'people');
   else if (t.id === 'eventsBtn') toggleDrawer('guide', 'events');
+  else if (t.id === 'offersBtn') toggleDrawer('offers');
+  else if (t.dataset.pin !== undefined) { world.pin = world.pin === t.dataset.pin ? null : t.dataset.pin; drawOffers(); }
   else if (t.id === 'tipClose') setTips(false);
   else if (t.dataset && t.dataset.gtab) drawGuide(t.dataset.gtab);
   else if (t.id === 'restartYes') restart();
@@ -1238,7 +1288,7 @@ function followClock() {
 function frame(now) {
   followClock();
   focusFirstChoice();   // a menu that just opened gets its first choice highlighted, for keyboard play
-  if (mode === 'play' && game && game.story && !open && !story.busy && !game.over) openStory();   // a story moment waits for your choice
+  if (mode === 'play' && game && game.currentStory && !open && !story.busy && !game.over) openStory();   // a story moment waits for your choice
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (mode === 'title') { world.cam.target = world.cam.ang = world.cam.ang + dt * .08; world.cam.x += (500 - world.cam.x) * dt; world.cam.y += (330 - world.cam.y) * dt; }
   let ix = 0, iy = 0; for (const k in keys) if (KEYMAP[k]) { ix += KEYMAP[k][0]; iy += KEYMAP[k][1]; }
@@ -1259,7 +1309,7 @@ function frame(now) {
     const [sx, sy] = world.roofTop(b), name = b.place === 'dorm' && game ? game.dormInfo.name : DL.PLACES[b.place].name;
     label('b' + b.place, name, 'place' + (b.place === here ? ' here' : ''), sx, sy + 16, (playing || mode === 'travel') && (b.place === here || !underHud(sx, sy + 16)) && sx > -60 && sx < world.W + 60 && sy > -20 && sy < world.H + 60);
   }
-  for (const id in world.actors) { const a = world.actors[id], N = DL.NPCS[a.base], [sx, sy] = world.toScreen(a.x, a.y); const tier = DL.tierOf(N), target = n && n.actor === id; const met = !!game && game.talked.includes(a.base), nm = (a.name || N.name).split(',')[0]; label('n' + id, nm, 'npc ' + (tier === 'common' ? '' : tier) + (met ? ' met' : '') + (target ? ' target' : ''), sx, sy - 30, playing && (target || (sx > -40 && sx < world.W + 40 && sy > 0 && sy < world.H + 20 && !underHud(sx, sy - 30) && Math.hypot(a.x - p.x, a.y - p.y) < 240))); }
+  for (const id in world.actors) { const a = world.actors[id], N = DL.NPCS[a.base], [sx, sy] = world.toScreen(a.x, a.y); const tier = DL.tierOf(N), target = n && n.actor === id; const met = !!game && game.talked.includes(id), nm = (a.name || N.name).split(',')[0]; label('n' + id, nm, 'npc ' + (tier === 'common' ? '' : tier) + (met ? ' met' : '') + (target ? ' target' : ''), sx, sy - 30, playing && (target || (sx > -40 && sx < world.W + 40 && sy > 0 && sy < world.H + 20 && !underHud(sx, sy - 30) && Math.hypot(a.x - p.x, a.y - p.y) < 240))); }
   for (const l of LANDMARKS) { const [sx, sy] = world.toScreen(l.x, l.y); label('l' + l.name, l.name, 'place', sx, sy - 40, playing && Math.hypot(l.x - p.x, l.y - p.y) < 56); }
   const sleepy = playing && !open && game && game.isNight && !n;
   $('prompt').hidden = !n && !sleepy;

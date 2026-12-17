@@ -35,12 +35,12 @@ const PLACES = {
     actions: [
       { id: 'fundraiser', label: 'Organize a hall fundraiser', project: 'fundraiser', once: true },
       { id: 'nap', label: 'Take a nap', fx: { energy: 14, grades: -1, social: -2 } },
-      { id: 'observer', label: 'Write your first campus story for The Observer', after: 'Midterm', needs: { grades: 88, happiness: 70 }, once: true, fx: { social: 12, happiness: 4, energy: -15 }, note: 'Opens after the midterm (day 7), for students with an A− or better (88+ Grades) and high Happiness (70+).' },
+      { id: 'observer', label: 'Write your first campus story for The Observer', after: 'Midterm', needs: { grades: 88, happiness: 70 }, once: true, then: 'observer', fx: { social: 8, happiness: 3, energy: -15 }, note: 'Opens after the midterm (day 7), for students with an A− or better (88+ Grades) and high Happiness (70+). You pick what the story covers.' },
     ] },
   library: { name: 'Hesburgh Library', blurb: 'Fourteen floors of quiet. Mostly quiet.',
     actions: [
-      { id: 'study', label: 'Study alone', fx: { grades: 7, energy: -9, happiness: -2 } },
-      { id: 'group', label: 'Group study with friends', fx: { grades: 5, social: 8, happiness: 3, energy: -9 } },
+      { id: 'study', label: 'Study alone', fx: { grades: 8, energy: -9, happiness: -2 } },
+      { id: 'group', label: 'Group study with friends', fx: { grades: 6, social: 8, happiness: 3, energy: -9 } },
       { id: 'cram', label: 'Cram with your floor until they close', fx: { grades: 10, social: 4, energy: -28, health: -5, happiness: -3 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
@@ -48,11 +48,13 @@ const PLACES = {
       { id: 'class', label: 'Go to class', fx: { grades: 6, energy: -11, happiness: -3 } },
       { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 6, social: 5, energy: -28, happiness: -3 } },
       { id: 'tutor', label: 'Tutor a classmate in Excel', fx: { money: 15, grades: 4, energy: -18, happiness: -3 } },
+      { id: 'intern', label: 'Internship shift with Tom Mendoza\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
       { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 4, social: 1, happiness: -2, energy: -13 } },
     ] },
   m101: { name: 'Mendoza 101', blurb: 'A tiny office next to Mendoza: advisors, club sign-ups and Maximizing Mendoza.',
     actions: [
-      { id: 'maxmendoza', label: 'Take Maximizing Mendoza (a 7-day workshop)', signup: 'maxmendoza', once: true },
+      { id: 'advisor', label: 'See your advisor', special: 'advisor', fx: { grades: 3, happiness: 2, energy: -5 }, note: 'Your advisor looks at your week and tells you what matters most right now.' },
+      { id: 'maxmendoza', label: 'Enroll in Maximizing Mendoza (a 7-day workshop)', signup: 'maxmendoza', once: true, needsFlag: 'seat:maxmendoza', needsWhy: 'You need a seat first: ask Dean Wendelborn, outside Mendoza 101.' },
       { id: 'sibc', label: 'Join SIBC (Student International Business Council)', signup: 'sibc' },
       { id: 'ubac', label: 'Join UBAC (Undergraduate Business Analytics Club)', signup: 'ubac' },
     ] },
@@ -64,7 +66,7 @@ const PLACES = {
   dining: { name: 'South Dining Hall', blurb: 'Your meal plan: food is included here, and a real meal is the best way to refuel during the day.',
     actions: [
       { id: 'eat', label: 'A real meal on your meal plan', fx: { energy: 25, health: 2 } },
-      { id: 'friends', label: 'Eat at the long tables with friends', fx: { social: 5, happiness: 3, energy: 8 } },
+      { id: 'friends', label: 'Eat at the long tables with friends', fx: { social: 7, happiness: 4, energy: 8 } },
       { id: 'trivia', label: 'Wednesday trivia night with your section', weekday: 'Wednesday', slots: [2], fx: { happiness: 5, social: 7, grades: 1, energy: -8 } },
     ] },
   eddy: { name: 'Eddy Street Commons', blurb: 'Shops, coffee and pizza just south of campus. This is where your paycheck goes.',
@@ -79,7 +81,7 @@ const PLACES = {
     actions: [
       { id: 'workout', label: 'Work out', fx: { health: 11, happiness: 4, energy: -16 } },
       { id: 'peprally', label: 'Friday night pep rally', weekday: 'Friday', slots: [2], fx: { happiness: 7, social: 7, energy: -11 } },
-      { id: 'bouts', label: 'Sign up for Bengal/Baraka Bouts', signup: 'bouts' },
+      { id: 'varsity', label: 'Practice with a varsity team (Mon, Wed, Fri)', signup: 'varsity' },
       { id: 'walkon', label: 'Try out as a football walk-on', signup: 'walkon' },
     ] },
   stadium: { name: 'Notre Dame Stadium', blurb: 'Eighty thousand seats. Saturdays only.',
@@ -93,12 +95,12 @@ const PLACES = {
       { id: 'tourguide', label: 'Lead a campus tour for visiting families (one shift, paid now)', fx: { money: 15, social: 4, energy: -12 } },
       { id: 'media', label: 'Join the Fighting Irish Media crew (2 days)', job: 'media' },
       { id: 'manager', label: 'Be a sports team manager (3 days)', job: 'manager' },
-      { id: 'insta', label: 'Run the Mendoza Instagram (5 days)', job: 'insta' },
     ] },
   basilica: { name: 'Basilica of the Sacred Heart', blurb: 'Gold, blue and candlelight, right next to the Dome.',
     actions: [
       { id: 'mass', label: 'Sunday Mass', weekday: 'Sunday', slots: [0, 1, 2], fx: { happiness: 7, social: 4, health: 2, energy: -4 } },
       { id: 'quiet', label: 'Sit quietly for a while', fx: { happiness: 3, energy: 2 } },
+      { id: 'choir', label: 'Listen to the Basilica choir rehearse', slots: [1, 2], fx: { happiness: 8, health: 1, energy: -3 }, note: 'Afternoons and evenings. The loft fills the whole church with sound.' },
     ] },
   washington: { name: 'Washington Hall', blurb: 'The old theater on God Quad. Students swear it’s haunted.',
     actions: [
@@ -147,10 +149,7 @@ const FOOTBALL = { winChance: 0.7, win: { happiness: 20, social: 12, health: 3 }
 // question from their quiz bank instead.
 // Everything these characters say is fictional, written for this class game.
 const NPCS = {
-  joe: { faculty: true, name: 'Prof. Ke', title: 'Teaches Python and AI in Mendoza', about: 'Will ask if you can explain your own code. His office hours feel suspiciously like studying, and he\u2019s always recruiting for a week-long AI challenge.',
-    offers: [
-      { id: 'joeoh', label: 'Extra office hours with Prof. Ke', academic: true, slot: true, fx: { grades: 7, social: 2, happiness: 2, energy: -8 }, reply: 'Pull up a chair. Show me the error message first, then your theory.' },
-      { id: 'applyai', label: 'Learn how to use AI (7-day challenge: go to class every day)', signup: 'applyai', reply: 'Here’s the deal: starting tomorrow, come to class every day for a week and try one new way of using AI each time. Skip one day and the deal is off.' } ],
+  joe: { faculty: true, name: 'Prof. Ke', title: 'Teaches Python and AI in Mendoza', about: 'Will ask if you can explain your own code. Always recruiting for a challenge that lives in the library, and rewards the students who keep showing up there.',
     quiz: { chance: 0.6, right: { grades: 6, happiness: 2 }, wrong: { happiness: -4 },
       rightReply: 'Correct! See, you know more than you think.', wrongReply: a => `Not quite: it\u2019s ${a}. Run it in Python and see for yourself.`,
       bank: [
@@ -174,7 +173,7 @@ const NPCS = {
         { id: 'design', label: 'Ask what “design the system” means', fx: { grades: 3 }, reply: 'Write down the nouns, the numbers and the rules. If it works on paper, it will work on screen.' },
         { id: 'pm', label: 'Admit you’re Project Manager this week', fx: { social: 3, happiness: 2 }, reply: 'Then your job is to make everyone else successful. Start by listening.' } ] },
     ] },
-  ackermann: { faculty: true, name: 'Prof. Ackermann', about: 'Has a spreadsheet for his spreadsheets. Knows money inside out and loves a pop question; nail it and you\u2019ll walk away grinning.', title: 'Mendoza finance faculty',
+  ackermann: { faculty: true, name: 'Prof. Ackermann', about: 'Has a spreadsheet for his spreadsheets. Wanders campus early in the week with a little experiment about money and time. Patience, he says, is a skill.', title: 'Teaches finance; walks all over campus',
     quiz: { chance: 0.4, right: { grades: 4, happiness: 3 }, wrong: { happiness: -3 },
       rightReply: 'Exactly right.', wrongReply: a => `Close, but it\u2019s ${a}. Review chapter two.`,
       bank: [
@@ -182,7 +181,7 @@ const NPCS = {
         { q: 'A company\u2019s revenue minus its costs is its...', options: ['assets', 'profit', 'equity'], answer: 1 },
         { q: 'Higher expected return usually comes with...', options: ['lower risk', 'higher risk', 'no risk'], answer: 1 },
       ] },
-    schedule: ['mendoza', 'dome', null, null],
+    schedule: ['roam', 'roam', 'roam', null],   // out and about all day, anywhere on the map
     convos: [
       { line: 'Time value of money: a dollar today beats a dollar tomorrow.', choices: [
         { id: 'intern', label: 'Ask about summer internships', fx: { social: 3, grades: 1 }, reply: 'Start your resume now. Recruiters remember the students who show up early.' },
@@ -191,7 +190,7 @@ const NPCS = {
         { id: 'ethics', label: 'Ask why ethics matters in finance', fx: { grades: 2, happiness: 2 }, reply: 'Because trust is the asset that doesn’t show up on the balance sheet.' },
         { id: 'class', label: 'Ask what to take next semester', fx: { grades: 3 }, reply: 'Take the class that scares you a little. That’s the one you’ll remember.' } ] },
     ] },
-  freeman: { uncommon: 0.45, name: 'Coach Marcus Freeman', about: 'Gives pep talks at full volume, even indoors. Five minutes with him and you\u2019ll feel like running through a wall.', title: 'Head football coach',
+  freeman: { uncommon: 0.45, name: 'Coach Freeman', about: 'Gives pep talks at full volume, even indoors. If one of his players vouches for you, he\u2019ll find a helmet in your size.', title: 'Head football coach',
     schedule: ['gym', 'stadium', 'gym', null], Saturday: ['stadium', 'stadium', 'stadium', null],
     convos: [
       { line: 'Walk-on tryouts are open at the Rockne Memorial.', choices: [
@@ -201,7 +200,7 @@ const NPCS = {
         { id: 'bad', label: 'Ask how to bounce back from a bad week', fx: { happiness: 6, health: 2 }, reply: 'Next play. You can’t fix the last one, but you can win the next one.' },
         { id: 'loud', label: 'Promise the student section will be loud', fx: { social: 4, happiness: 3 }, reply: 'Hold you to it. The team hears every bit of it.' } ] },
     ] },
-  fatherbob: { uncommon: 0.5, name: 'Father Bob', about: 'Knows your name before you tell him. Somehow he turns up on the days you need a kind word most.', title: 'University president',
+  fatherbob: { uncommon: 0.5, name: 'Father Bob', about: 'Knows your name before you tell him. Has lunch with students and actually writes down what they say. Sometimes it comes true.', title: 'University president',
     schedule: ['dome', 'dome', 'grotto', null],
     convos: [
       { line: 'Take a moment. The semester will still be there.', choices: [
@@ -211,7 +210,7 @@ const NPCS = {
         { id: 'honest', label: 'Tell him honestly: it’s hard', fx: { happiness: 8 }, reply: 'Hard and good can be true at the same time. Keep going.' },
         { id: 'great', label: 'Say it’s going great', fx: { happiness: 4, social: 2 }, reply: 'Wonderful. Pass some of that on to someone who’s struggling.' } ] },
     ] },
-  fatherpete: { uncommon: 0.5, name: 'Father Pete', about: 'Calm in any storm, including finals week. Sit with him a few minutes and the world feels lighter.', title: 'Campus ministry',
+  fatherpete: { name: 'Father Pete', about: 'Calm in any storm, including finals week. On a hard day, his evenings at the Grotto are the surest way to feel like yourself again.', title: 'Campus ministry',
     schedule: [null, 'basilica', 'grotto', null], Sunday: ['basilica', 'basilica', 'basilica', null],
     convos: [
       { line: 'Good to see you! Coming to Mass on Sunday?', choices: [
@@ -223,7 +222,7 @@ const NPCS = {
       { line: 'Gratitude is a muscle. Name three good things from today.', choices: [
         { id: 'three', label: 'Name three good things', fx: { happiness: 9 }, reply: 'See? Now do it again tomorrow.' } ] },
     ] },
-  tommendoza: { name: 'Tom Mendoza', about: 'His name is on the building, and he still loves visiting it. Full of stories about careers and teams, if you\u2019re lucky enough to catch him.', title: 'Rare: visiting the college that bears his name', rare: true,
+  tommendoza: { name: 'Tom Mendoza', about: 'His name is on the building, and he still loves visiting it. Impress him with a sharp answer and his team might have a spot for you.', title: 'Rare: visiting the college that bears his name', rare: true,
     spawn: { chance: 0.12, slots: [0, 1], spot: 'mendoza' },
     convos: [
       { line: 'Every time I walk past this building, I think about the people who make it work.', choices: [
@@ -232,10 +231,9 @@ const NPCS = {
       { line: 'I hear you are leading a lab team this week.', choices: [
         { id: 'lead', label: 'Ask how to lead a team well', fx: { social: 5, grades: 2 }, reply: 'Make it safe to disagree, then decide together.' } ] },
     ] },
-  olsen: { faculty: true, name: 'Prof. Olsen', about: 'Can market anything, even 8 a.m. classes. Turns up anywhere on campus with a question that\u2019s secretly a lesson.', title: 'Teaches marketing; walks all over campus',
+  olsen: { faculty: true, name: 'Prof. Olsen', about: 'Can market anything, even 8 a.m. classes. Turns up anywhere on campus, and is always looking for someone to tell Mendoza\u2019s story.', title: 'Teaches marketing; walks all over campus',
     schedule: ['roam', 'roam', 'roam', null] },   // out and about all day, anywhere on the map
   reed: { faculty: true, name: 'Prof. Reed', title: 'Teaches investing in Mendoza', about: 'Thinks in compound interest. Ask about saving and he might talk you into letting your money work while you sleep.',
-    offers: [{ id: 'fund', label: 'Open a small index fund ($20)', signup: 'indexfund', fx: { money: -20 }, reply: 'Smart. It pays you back a little every day. Don’t touch it.' }],
     schedule: ['library', 'mendoza', 'mendoza', null],
     convos: [
       { line: 'The best time to start investing was yesterday. The second best is today.', choices: [
@@ -248,7 +246,7 @@ const NPCS = {
         { id: 'price', label: '\u201cThe stock price?\u201d', fx: { grades: 1 }, reply: 'Price alone tells you almost nothing. Ask what you\u2019re getting for it.' } ] },
     ] },
   angst: { faculty: true, name: 'Prof. Angst', about: 'Thinks best by the Grotto. Knows about a week on the road with a real client; students come back changed, and somehow caught up on class.',
-    offers: [{ id: 'go', label: 'Join the 5-day impact consulting trip (counts as class)', trip: 'consulting', reply: 'Pack tonight. Travel and meals are on us, and your professors know where you are.' }], title: 'Teaches impact consulting; Grotto in the morning, Mendoza in the afternoon',
+    title: 'Teaches impact consulting; Grotto in the morning, Mendoza in the afternoon',
     schedule: ['grotto', 'mendoza', null, null],
     convos: [
       { line: 'Impact consulting: real clients, real problems, five days on the ground. Want in?', choices: [
@@ -259,7 +257,6 @@ const NPCS = {
     ] },
   cdonovan: { faculty: true, name: 'Prof. Donovan', about: 'Everything must balance, including your schedule. Ask about the CPA and she\u2019ll tell you it\u2019s a marathon worth running.', title: 'Teaches accounting; usually outside the Main Building',
     schedule: ['dome', 'dome', null, null],
-    offers: [{ id: 'cpa', label: 'Start studying for the CPA (10 days)', project: 'cpa', reply: 'Ten afternoons. No shortcuts. You’ll thank me in May.' }],
     convos: [
       { line: 'Accounting is just telling the truth with numbers. Everything has to balance, including your schedule.', choices: [
         { id: 'balance', label: 'Ask how she balances it all', fx: { happiness: 4, grades: 2 }, reply: 'Calendar every block. Even the fun ones. Especially the fun ones.' } ] },
@@ -277,7 +274,7 @@ const NPCS = {
         { q: 'Spreading a building’s cost over its useful life is called...', options: ['Depreciation', 'Amortized vibes', 'Inflation'], answer: 0 },
         { q: 'Which statement shows a company’s profit over a period?', options: ['The income statement', 'The balance sheet', 'The class syllabus'], answer: 0 },
       ] } },
-  waddell: { faculty: true, uncommon: 0.35, fullRewards: true, name: 'Prof. Waddell', about: 'Sees a bell curve in everything, even lunch lines. Wanders campus with a question; get it right and her smile is contagious.', title: 'Stats questions, anywhere on campus',
+  waddell: { faculty: true, uncommon: 0.35, fullRewards: true, name: 'Prof. Waddell', about: 'Sees a bell curve in everything, even lunch lines. Her office hours happen wherever she\u2019s standing, and the best ones end with you teaching her.', title: 'Stats questions, anywhere on campus',
     schedule: ['roam', 'roam', 'roam', null],
     quiz: {
       right: { happiness: 4 }, wrong: { happiness: -2 },
@@ -292,7 +289,7 @@ const NPCS = {
         { q: 'You flip a fair coin and get 5 heads in a row. The next flip is heads with probability...', options: ['1/2', 'Less than 1/2, tails is due', '1/32'], answer: 0 },
         { q: 'A survey of only your friends is a problem because of...', options: ['Sampling bias', 'Too much data', 'Rounding'], answer: 0 },
       ] } },
-  wendelborn: { faculty: true, uncommon: 0.45, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Waits outside Mendoza 101 with questions that make you feel known.', title: 'Advising questions outside Mendoza 101',
+  wendelborn: { faculty: true, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Waits outside Mendoza 101, and somehow always has a seat saved for someone.', title: 'Advising questions outside Mendoza 101',
     schedule: ['m101', 'm101', null, null],
     quiz: {
       right: { social: 4 }, wrong: { happiness: -2 },
@@ -306,8 +303,8 @@ const NPCS = {
         { q: 'Picking a major mostly because your friends did is...', options: ['Risky: pick what fits your interests and goals', 'The safest choice', 'Required'], answer: 0 },
         { q: 'Credit hours measure...', options: ['How much a class counts toward your degree', 'How hard a class is', 'Your GPA'], answer: 0 },
       ] } },
-  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Battalio', about: 'Pop quizzes, anywhere near Mendoza. Word is the first student to get one right walks away a little richer.', title: 'Pop quizzes near Mendoza',
-    schedule: ['mendoza', 'mendoza', 'mendoza', null],
+  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Battalio', about: 'Pop quizzes, anywhere on campus. Word is the first student to get one right walks away a little richer.', title: 'Pop quizzes, anywhere on campus',
+    schedule: ['roam', 'roam', 'roam', null],
     quiz: {
       right: { happiness: 6 }, wrong: { happiness: -2 },
       firstRight: { money: 20 }, firstRightReply: 'Correct! Here’s $20 for knowing your stuff. First one’s on me.',
@@ -413,9 +410,9 @@ const NPCS = {
         { id: 'vent', label: 'Complain together', fx: { happiness: 3, social: 3 }, reply: 'It’s not just you. It’s never just you.' },
         { id: 'study', label: 'Suggest studying at the library', fx: { grades: 3, social: 2 }, reply: 'Fine. But we’re getting snacks after.' } ] },
     ] },
-  footballers: { uncommon: 0.5, name: 'Irish football players', about: 'One player at a time, always heading to a workout. Ask for a tip; you might get a selfie too.', title: 'Walking to class between practices', group: ['Liam, #58 linebacker', 'Andre, #21 running back', 'Kieran, #77 left tackle', 'Mateo, #9 safety'],
+  footballers: { uncommon: 0.5, name: 'Irish football players', about: 'They walk in packs of two or three. Know your Irish football and one of them might put in a word with Coach.', title: 'Walking to class between practices', group: ['Liam, #58 linebacker', 'Andre, #21 running back', 'Kieran, #77 left tackle', 'Mateo, #9 safety'],
     quiz: { chance: 0.6, right: { social: 6, happiness: 4 }, wrong: { social: -5, happiness: -4 },
-      rightReply: 'Respect. You know your Irish football.', wrongReply: a => `Bro. It\u2019s ${a}. Come to more games.`,
+      rightReply: 'Respect. You know your Irish football. Walk-on tryouts are at Rockne: tell Coach I sent you.', wrongReply: a => `Bro. It\u2019s ${a}. Come to more games.`,
       bank: [
         { q: 'Real Domer test: what do we tap on the way out to the field?', options: ['A horseshoe', 'The \u201cPlay Like a Champion Today\u201d sign', 'The Golden Dome'], answer: 1 },
         { q: 'How many Heisman Trophy winners has Notre Dame had?', options: ['3', '7', '12'], answer: 1 },
@@ -603,7 +600,7 @@ const MORE_TALK = {
       { line: 'Read widely. The best business ideas usually come from somewhere else.', choices: [
         { id: 'read', label: 'Ask for one book recommendation', fx: { grades: 4 }, reply: 'Anything that changes your mind. That’s the whole test.' } ] },
     ],
-    newQuiz: { chance: 0.3, right: { grades: 5, social: 2 }, wrong: { happiness: -2 },
+    newQuiz: { chance: 0.6, right: { grades: 5, social: 2 }, wrong: { happiness: -2 },
       rightReply: 'Exactly right. You’ll do well out there.', wrongReply: a => `Close, but it’s ${a}. Ask a classmate to walk you through it.`,
       bank: [
         { q: 'A company’s market capitalization is...', options: ['Share price × number of shares', 'Its total debt', 'Its yearly revenue'], answer: 0 },
@@ -1278,22 +1275,154 @@ for (const more of [MORE_TALK, MORE_TALK_2]) for (const id in more) {
   if (m.newQuiz) n.quiz = m.newQuiz;
 }
 
+// ---------------------------------------------------------------------
+// SIGNATURE EXPERIENCES: the one thing each person is known for.
+// An offer shows up as a gold "Offer" choice when you talk to them.
+//   actions: how many time slots it takes (0 or missing = none)
+//   once / daily: once a semester, or once a day
+//   when: g => true while the offer is open (g is the Game)
+//   then: a follow-up decision (see FOLLOW_UPS)
+//   grant: a flag it gives you (like a saved seat)
+//   where: the place where the work happens (for pinning on the map)
+//   lastDay: the last day you can still start it and finish in time
+//   academic: counts as studying for the next exam
+// ---------------------------------------------------------------------
+const SIGNATURES = {
+  joe: [
+    { id: 'applyai', label: 'Take the AI challenge: library study on 7 of the next 8 days', signup: 'applyai', lastDay: 6, when: g => g.day <= 6,
+      reply: 'Here\u2019s the deal: starting tomorrow, study at the library on seven of the next eight days, and try one new way of using AI each time. You get one day off. Class doesn\u2019t count; that\u2019s attendance.' },
+    { id: 'aisprint', label: 'Take the short AI challenge: library study on 3 of the next 4 days', signup: 'aisprint', lastDay: 10, when: g => g.day > 6 && g.day <= 10 && !g.flags.includes('joined:applyai'),
+      reply: 'Not enough semester left for the full seven. Three library days out of the next four, with AI, and I\u2019ll call it a win.' } ],
+  ackermann: [
+    { id: 'deal', label: 'Hear his one-time offer about money and time', once: true, then: 'ackDeal', when: g => ['Monday', 'Tuesday', 'Wednesday', 'Thursday'].includes(g.weekday) && g.day + (5 - (g.day - 1) % 7) <= DAYS_IN_GAME,
+      reply: 'I have a little experiment for you.' },
+    { id: 'collect', label: 'Collect your $15', fx: { money: 15 }, when: g => g.ackPayday() === g.day && !g.flags.includes('ack:collected'), grant: 'ack:collected',
+      reply: 'Fifteen dollars, as promised. You waited four days for five more dollars. That\u2019s a 50% return. Remember that feeling.' } ],
+  angst: [
+    { id: 'go', label: 'Join the 5-day impact consulting trip (counts as class)', trip: 'consulting', lastDay: 9, reply: 'Pack tonight. Travel and meals are on us, and your professors know where you are.' } ],
+  cdonovan: [
+    { id: 'cpa', label: 'Start studying for the CPA (10 afternoons)', project: 'cpa', lastDay: 4, when: g => g.day <= 4, reply: 'Ten afternoons. No shortcuts. You\u2019ll thank me in May.' },
+    { id: 'cpacrash', label: 'Take the CPA crash course (4 afternoons)', project: 'cpacrash', lastDay: 9, when: g => g.day > 4 && g.day <= 9 && !g.flags.includes('started:cpa'), reply: 'Too late for the full ten. Four afternoons of the basics, then. Debits on the left.' } ],
+  olsen: [
+    { id: 'insta', label: 'Run the Mendoza Instagram (5 days, Mon/Wed/Fri mornings)', job: 'insta', then: 'instaFocus', lastDay: 9, reply: 'You\u2019re hired. First question every marketer answers: who is this for, and what will they care about?' } ],
+  reed: [
+    { id: 'fund', label: 'Open a small index fund ($20)', signup: 'indexfund', fx: { money: -20 }, reply: 'Smart. It pays you back a little every day. Don\u2019t touch it.' } ],
+  waddell: [
+    { id: 'weird', label: 'Extra office hours: bring her your weirdest stats problem', actions: 1, optionalMore: 1, price: '1 action now \u00b7 optional second action today \u00b7 6 Energy', academic: true, fx: { grades: 6, social: 2, energy: -6 }, daily: true, then: 'weird',
+      reply: 'Ooh. Okay. Sit down. Let\u2019s make it weirder first.' } ],
+  wendelborn: [
+    { id: 'seat', label: 'Ask for a seat in Maximizing Mendoza', grant: 'seat:maxmendoza', where: 'm101', when: g => !g.did('m101.maxmendoza'),
+      reply: 'Done. Your seat is saved. Enroll at Mendoza 101 whenever you\u2019re ready.' } ],
+  tommendoza: [
+    { id: 'intern', label: 'Join his internship team at Mendoza', grant: 'intern:on', where: 'mendoza', lastDay: 10, price: '2 actions per shift \u00b7 5 separate days \u00b7 10 actions total \u00b7 16 Energy per shift \u00b7 any days you choose, by day 14',
+      when: g => g.flags.includes('quiz:tommendoza') && g.daysLeft >= 5 && !g.flags.includes('intern:on'),
+      reply: 'Welcome aboard. Come to Mendoza on any five days and give us two actions each time. You pick the days.' },
+    { id: 'shadow', label: 'Shadow his team for the rest of today (2 actions, paid)', actions: 2, once: true, fx: { money: 15, social: 6, happiness: 6, energy: -10 },
+      when: g => g.flags.includes('quiz:tommendoza') && g.daysLeft < 5 && !g.flags.includes('intern:on'),
+      reply: 'Not enough semester left for the full internship, so spend the day with us. We\u2019ll pay you for it.' } ],
+  fatherbob: [
+    { id: 'lunch', label: 'Student listening lunch with Father Bob', actions: 2, once: true, then: 'concern', fx: { happiness: 5, social: 6, energy: 6 },
+      reply: 'Sit, eat. Tell me one thing you\u2019d change about this place.' } ],
+  fatherpete: [
+    { id: 'reflect', label: 'Walk with him to a candlelight reflection at the Grotto', actions: 2, daily: true, fx: { happiness: 15, health: 4, social: 3, energy: -4 },
+      reply: 'Light one candle for something you\u2019re carrying, and one for someone else. Then just sit.' } ],
+  freeman: [
+    { id: 'guest', label: 'Guest practice with the team', actions: 1, once: true, fx: { health: 6, social: 8, happiness: 8, energy: -14 }, where: 'gym', when: g => g.referral() !== null,
+      reply: 'You know my guy? Grab a helmet. You\u2019re running with the scout team today.' } ],
+  bandmember: [
+    { id: 'cadence', label: 'Learn a drumline cadence', actions: 1, once: true, fx: { happiness: 6, social: 5, energy: -6 },
+      reply: 'Sticks up. Left, right, left-left. Again. Again! Okay, you\u2019re one of us now.' } ],
+  usher: [
+    { id: 'seat', label: 'Help him seat a visiting family', actions: 1, once: true, fx: { social: 6, happiness: 6, energy: -6 },
+      reply: 'Grandma\u2019s first game. Walk them to row 40 and tell them about the Gipper on the way.' } ],
+  ndpd: [
+    { id: 'walk', label: 'Join a campus safety walk', actions: 1, once: true, fx: { health: 4, social: 3, happiness: 3, energy: -6 },
+      reply: 'We check the lights on the paths every week. Tell me if you see a dark one.' } ],
+  servicedog: [
+    { id: 'train', label: 'Help with a training walk', actions: 1, daily: true, fx: { happiness: 8, health: 3, energy: -5 },
+      reply: 'Hold the leash loose. If she stops at a curb, praise her. That\u2019s the whole job.' } ],
+  uscfan: [
+    { id: 'tour', label: 'Show them around campus', actions: 1, once: true, fx: { social: 6, happiness: 5, energy: -6 },
+      reply: 'Okay, the Basilica is beautiful. Don\u2019t tell anyone in L.A. I said that.' } ],
+  miamifan: [
+    { id: 'grotto', label: 'Walk them to the Grotto', actions: 1, once: true, fx: { happiness: 5, social: 5, health: 2, energy: -5 },
+      reply: 'I\u2019ll light one for my abuela. And maybe one for our defense.' } ],
+  irishguard: [
+    { id: 'step', label: 'Learn the Guard\u2019s march step', actions: 1, once: true, fx: { happiness: 6, social: 4, health: 2, energy: -6 },
+      reply: 'Knees high. Chin higher. And never, ever smile on duty.' } ],
+  leprechaun: [
+    { id: 'cheer', label: 'Lead a cheer with him on the quad', actions: 1, once: true, fx: { happiness: 7, social: 6, energy: -7 },
+      reply: 'On three, ye loud and proud. One, two...' } ],
+  roommate: [
+    { id: 'movie', label: 'Movie night in your room', actions: 1, daily: true, fx: { happiness: 6, social: 5, energy: -2 }, when: g => g.slot === 2,
+      reply: 'I\u2019ve got popcorn and terrible taste in movies. Perfect.' } ],
+};
+for (const id in SIGNATURES) NPCS[id].offers = SIGNATURES[id].map(o => ({ ...o, npc: id, key: id + '.' + o.id }));
+
+// Follow-up decisions: a moment that comes right after you take an offer (or do something).
+// Each choice has fx, a result line, and optionally flags it sets or actions it uses.
+// Some are built on the spot (see Game.followUp), like Prof. Waddell's problem.
+const FOLLOW_UPS = {
+  ackDeal: { title: 'Prof. Ackermann\u2019s offer', who: 'ackermann', default: 'now',
+    text: 'Would you take $10 today, or $15 on Friday? If you wait, you have to come find me on Friday to collect. I walk all over campus.',
+    choices: [
+      { id: 'now', label: 'Take $10 today', fx: { money: 10 }, flags: ['ack:took'], result: 'A bird in the hand. He hands you a ten and writes something in a tiny notebook.' },
+      { id: 'wait', label: 'Wait for $15 on Friday', fx: {}, flags: ['ack:wait'], result: 'He nods. \u201cFriday, then. Find me.\u201d' } ] },
+  instaFocus: { title: 'What will your Instagram cover?', who: 'olsen', default: 'dorm',
+    text: 'Prof. Olsen: \u201cPick one story to tell all week. Who is it for?\u201d',
+    choices: [
+      { id: 'dorm', label: 'Dorm events: the people and the parties (builds Social)', fx: {}, flags: ['insta:dorm'], result: 'Every post tags a hall. Your DMs fill up.' },
+      { id: 'project', label: 'Student projects: what people are building (builds Grades)', fx: {}, flags: ['insta:project'], result: 'You interview teams about their work, and learn a lot doing it.' },
+      { id: 'gameday', label: 'Game day: the build-up and the student section (builds Happiness)', fx: {}, flags: ['insta:gameday'], result: 'Pure joy, every post. The comments are all exclamation points.' } ] },
+  observer: { title: 'What is your Observer story about?', default: 'dorm',
+    text: 'The editor wants 600 words by tonight. Pick your angle.',
+    choices: [
+      { id: 'dorm', label: 'A dorm tradition nobody has written about', fx: { social: 4 }, flags: ['observer:dorm'], result: 'Your whole hall shares it. Twice.' },
+      { id: 'project', label: 'A student research project', fx: { grades: 3 }, flags: ['observer:project'], result: 'The professor emails you to say you explained it better than she does.' },
+      { id: 'gameday', label: 'The student section on game day', fx: { happiness: 4 }, flags: ['observer:gameday'], result: 'It runs on the front page the Monday after a win.' } ] },
+  concern: { title: 'One thing you\u2019d change', who: 'fatherbob', default: 'dinner',
+    text: 'Father Bob puts down his fork and listens. What do you bring up?',
+    choices: [
+      { id: 'dinner', label: 'The dinner line at South is 30 minutes long', fx: {}, flags: ['concern:dinner'], result: 'He writes it down. \u201cLet me see what I can do.\u201d' },
+      { id: 'study', label: 'There\u2019s nowhere quiet to study after midnight', fx: {}, flags: ['concern:study'], result: 'He writes it down. \u201cLet me see what I can do.\u201d' },
+      { id: 'lights', label: 'The path by the lakes is dark at night', fx: {}, flags: ['concern:lights'], result: 'He writes it down. \u201cLet me see what I can do.\u201d' } ] },
+  internDay3: { title: 'Internship, day 3: your call', who: 'tommendoza', default: 'survey',
+    text: 'The team has three ideas and one week. Tom turns to you: \u201cYou\u2019re closest to our customers. Which one do we build?\u201d',
+    choices: [
+      { id: 'survey', label: 'Survey 200 students first (builds Social)', fx: { social: 5 }, flags: ['intern:survey'], result: 'You spend the afternoon talking to people. The data is gold.' },
+      { id: 'data', label: 'Dig through last year\u2019s sales data (builds Grades)', fx: { grades: 4 }, flags: ['intern:data'], result: 'You find a pattern nobody else saw.' },
+      { id: 'event', label: 'Pitch a launch event on campus (builds Happiness)', fx: { happiness: 5 }, flags: ['intern:event'], result: 'The team loves it. You\u2019re already picking the music.' } ] },
+};
+// What a raised concern turns into, two days later.
+const ECHOES = {
+  'concern:dinner': { text: 'At South Dining Hall, a second dinner line opens. Someone behind you says a student raised it at Father Bob\u2019s lunch. That was you.', fx: { happiness: 4, social: 2 } },
+  'concern:study': { text: 'A sign goes up at Hesburgh: a floor now stays open all night. Someone raised it at Father Bob\u2019s lunch. That was you.', fx: { happiness: 4, grades: 2 } },
+  'concern:lights': { text: 'New lights line the path by the lakes. Someone raised it at Father Bob\u2019s lunch. That was you.', fx: { happiness: 4, health: 2 } },
+};
+// Tom Mendoza's internship: what each of the five shifts feels like.
+const INTERNSHIP = { shifts: 5, finale: { money: 25, social: 10, happiness: 12 },
+  days: ['Day 1 of your internship: the team introduces themselves, and someone saves you a seat at lunch.',
+    'Day 2: you sit in on a client call and take the best notes in the room.',
+    null,   // day 3 is a decision (internDay3)
+    'Day 4: you build the deck. Someone asks if you\u2019ve done this before.'],
+  finaleText: { survey: 'what 200 students told you', data: 'the pattern you found in the sales data', event: 'your campus launch event' } };
+
 
 // Talking takes time: a conversation uses up one time slot, just like an activity
 // (at night it's free, since there is nothing else to do but sleep).
 // You can talk to each person once a day.
 // Saying hi is free: a chat uses no time slot, and your first chat each day
 // costs no energy. After that each chat costs a little energy. The real cost sits
-// on the choice: an offer like extra office hours (slot: true) takes a time slot.
+// on the choice: an offer like a stats session with Prof. Waddell (actions: 1) takes a time slot.
 const TALK_RULE = { usesSlot: false, freePerDay: 1, maxPerDay: 3, cost: { energy: -5 } };
 // Chats are small: the reward of an everyday chat or quiz answer is scaled by this.
-const CHAT_SCALE = 0.2;
+const CHAT_SCALE = 0.12;
 // Rare people's chats are bigger than everyday ones, but not free gifts either (legendary ones stay at full size).
-const RARE_CHAT_SCALE = 0.3;
+const RARE_CHAT_SCALE = 0.2;
 // Meeting someone for the first time this semester is worth a little extra.
-const FIRST_MEET = { happiness: 2, social: 2 };
+const FIRST_MEET = { happiness: 1, social: 1 };
 // Choices marked full (Joe’s AI tips, Angst’s chats) are trimmed less than everyday chats.
-const FULL_CHAT_SCALE = 0.5;
+const FULL_CHAT_SCALE = 0.3;
 
 // Dorms: picked at the start. Each has a mascot, a small nightly bonus
 // and a signature event at the dorm on one day of the week.
@@ -1376,8 +1505,10 @@ const JOBS = {
     daily: { money: 10, social: 5, energy: -14 } },
   manager: { name: 'Sports team manager', days: 3, slot: 1, weekdays: [...MON_FRI, 'Saturday'], rhythm: 'Afternoons, Monday to Saturday',
     daily: { money: 8, social: 4, health: 2, happiness: -2, energy: -10 } },
+  // Prof. Olsen hires you. You choose what your posts cover, and that decides what each shift builds.
   insta:   { name: 'Mendoza Instagram manager', days: 5, slot: 0, weekdays: ['Monday', 'Wednesday', 'Friday'], rhythm: 'Mornings, Monday, Wednesday and Friday',
-    daily: { money: 12, social: 3, grades: 1, happiness: -2, energy: -10 } },
+    daily: { money: 12, social: 3, grades: 1, happiness: -2, energy: -10 },
+    focus: { dorm: { money: 12, social: 6, happiness: 1, energy: -10 }, project: { money: 12, grades: 3, social: 1, energy: -10 }, gameday: { money: 12, happiness: 5, social: 2, energy: -10 } } },
 };
 
 // Projects: you sign up today and it takes one time slot a day for a few days,
@@ -1387,6 +1518,10 @@ const PROJECTS = {
   cpa: { name: 'CPA study', days: 10, slot: 1, academic: true, once: true, rhythm: 'Afternoons, 10 days in a row, starting tomorrow',
     daily: { energy: -10, happiness: -3, social: -2 }, finale: { grades: 30, happiness: 10, social: 6 },
     finaleText: 'Ten days of CPA prep pay off. Debits on the left, credits on the right, and your grades way up.' },
+  // Too late for the full ten days? Prof. Donovan offers a short version with a smaller payoff.
+  cpacrash: { name: 'CPA crash course', days: 4, slot: 1, academic: true, once: true, rhythm: 'Afternoons, 4 days in a row, starting tomorrow',
+    daily: { energy: -10, happiness: -3, social: -2 }, finale: { grades: 10, happiness: 4, social: 2 },
+    finaleText: 'Four afternoons of CPA basics. Not the whole marathon, but your accounting grade feels it.' },
   fundraiser: { name: 'Fundraiser', days: 5, slot: 2, rhythm: 'Evenings, 5 days in a row, starting tomorrow',
     daily: { energy: -10 }, finale: { social: 22, happiness: 18 },
     finaleText: 'Fundraiser night! The room is packed, the cause is funded, and everyone knows your name now.' },
@@ -1446,13 +1581,15 @@ const BUCKET = [
 const on = (days, fx) => Object.fromEntries(days.map(d => [d, fx]));
 const COMMITMENTS = {
   // involved: counts toward the sign-up cap (see INVOLVEMENT).
-  bouts:  { name: 'Bengal/Baraka Bouts', involved: true, rhythm: 'Training Monday to Friday',
-    schedule: on(MON_FRI, { health: 4, happiness: 2, social: 2, energy: -8 }), injuryChance: 0.05, injuryDays: 5, injuredDaily: { energy: -6, health: -1 } },
+  varsity: { name: 'Varsity practice', involved: true, rhythm: 'Practice Monday, Wednesday and Friday',
+    schedule: on(['Monday', 'Wednesday', 'Friday'], { health: 5, happiness: 3, social: 4, energy: -10 }), injuryChance: 0.04, injuryDays: 4, injuredDaily: { energy: -6, health: -1 } },
   walkon: { name: 'Football walk-on', involved: true, rhythm: 'Practice Monday to Friday, sideline on Saturday',
     schedule: { ...on(MON_FRI, { health: 3, social: 3, happiness: 2, energy: -9 }), Saturday: { happiness: 8, social: 5, energy: -5 } }, injuryChance: 0.05, injuryDays: 5, injuredDaily: { energy: -6, health: -1 } },
   indexfund: { name: 'Index fund', daily: { money: 3 }, injuryChance: 0 },
-  // classStreak: rewards going to class each day; the finale only if you never miss.
-  applyai: { name: 'Learning to use AI (class challenge)', days: 7, once: true, rhythm: 'Starts tomorrow. Go to class every one of the next 7 days. Miss one and it ends with no grade boost', classStreak: { each: { happiness: 1, energy: 2 }, finale: { grades: 12, happiness: 5, social: 3 } }, injuryChance: 0 },
+  // studyGoal: study on this many different days (any of AI_STUDY counts) before the semester ends.
+  // studyGoal: study at the library on `days` different days within a window of `within` days, starting tomorrow. One session a day counts.
+  applyai: { name: 'AI challenge', once: true, rhythm: 'Study at the library on 7 of the next 8 days, starting tomorrow (study, group study or cramming; one a day counts)', studyGoal: { days: 7, within: 8, finale: { grades: 12, happiness: 5, social: 3 } }, injuryChance: 0 },
+  aisprint: { name: 'AI mini-challenge', once: true, rhythm: 'Study at the library on 3 of the next 4 days, starting tomorrow', studyGoal: { days: 3, within: 4, finale: { grades: 5, happiness: 3, social: 1 } }, injuryChance: 0 },
   maxmendoza: { name: 'Maximizing Mendoza', days: 7, daily: { grades: 1, energy: -4 }, injuryChance: 0 },
   // A commitment with days ends by itself after that many nights.
   band:   { name: 'Marching band', involved: true, days: 7, rhythm: 'Rehearsal every night; Friday pep rally and Saturday game day are the big ones',
@@ -1560,6 +1697,8 @@ const CONDITIONS = {
 // at 60% of its grade gain, the 3rd and later at 30%. Steady beats cramming.
 const STUDY_FATIGUE = [1, 0.6, 0.3];
 const ACADEMIC = ['library.study', 'library.group', 'library.cram', 'mendoza.class', 'mendoza.office', 'mendoza.rehearse'];
+// What counts as studying for Prof. Ke\u2019s AI challenge (going to class is attendance, not studying).
+const AI_STUDY = ['library.study', 'library.group', 'library.cram'];
 
 // You can be in at most this many clubs, sports and programs at once.
 const INVOLVEMENT = { maxSignups: 4 };
@@ -1567,8 +1706,8 @@ const INVOLVEMENT = { maxSignups: 4 };
 // Exams: on the night of an exam day, did you go to class or study enough since the last one?
 // need: classes or study sessions since the last exam. Go to enough of them and you pass.
 const EXAMS = [
-  { day: 7, name: 'Midterm', need: 5, pass: { grades: 5, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
-  { day: 14, name: 'Final exam', need: 5, pass: { grades: 7, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
+  { day: 7, name: 'Midterm', need: 5, pass: { grades: 10, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
+  { day: 14, name: 'Final exam', need: 5, pass: { grades: 12, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
 ];
 
 
@@ -1596,6 +1735,8 @@ const ZERO_ENDINGS = {
 };
 
 // The final grade comes from the Grades bar.
+// Academic Honors: a final grade of 93 or more. Separate from the score ranks, which reward the whole campus life.
+const ACADEMIC_HONORS = 93;
 const GRADE_SCALE = [[93, 'A'], [88, 'A−'], [83, 'B+'], [78, 'B'], [73, 'B−'], [68, 'C+'], [63, 'C'], [55, 'D'], [0, 'F']];
 const LEVELS = [[70, 'Thriving'], [45, 'Okay'], [25, 'Struggling'], [0, 'Critical']];
 const LOW_NOTES = { energy: 'Exhausted', happiness: 'Close to burnout', health: 'Run down', money: 'Nearly broke', social: 'Lonely', grades: 'Falling behind' };
@@ -1615,6 +1756,8 @@ function minOther(s) { return Math.min(...STATS.filter(k => k !== 'grades').map(
 // ---------------------------------------------------------------------
 
 // Seeded random numbers: the same seed replays the same semester.
+// Talking to one member of a group (like the football players) is its own conversation.
+const talkKey = (id, member) => member == null ? id : id + '#' + member;
 function hashText(t) { let h = 2166136261; for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 class Random {
@@ -1644,7 +1787,7 @@ class Student {
 }
 
 class Commitment {
-  constructor(id, injuredDaysLeft = 0, nightsLeft, missed = false, startDay = null) { this.startDay = startDay;  this.id = id; this.def = COMMITMENTS[id]; this.injuredDaysLeft = injuredDaysLeft; this.nightsLeft = nightsLeft ?? this.def.days ?? null; this.missed = missed; }
+  constructor(id, injuredDaysLeft = 0, nightsLeft, missed = false, startDay = null, progress = []) { this.startDay = startDay; this.progress = progress;  this.id = id; this.def = COMMITMENTS[id]; this.injuredDaysLeft = injuredDaysLeft; this.nightsLeft = nightsLeft ?? this.def.days ?? null; this.missed = missed; }
   get done() { return this.nightsLeft !== null && this.nightsLeft <= 0; }
   get injured() { return this.injuredDaysLeft > 0; }
   // What one night does, on a given weekday; null when the group doesn't meet.
@@ -1666,7 +1809,7 @@ class Commitment {
     }
     return { text: `${this.def.name}.${this.nightsLeft === null ? '' : this.nightsLeft ? ` (${this.nightsLeft} more night${this.nightsLeft > 1 ? 's' : ''})` : ' Last night: all done!'}`, fx: student.apply(fxTonight) };
   }
-  toJSON() { return { id: this.id, injuredDaysLeft: this.injuredDaysLeft, nightsLeft: this.nightsLeft, missed: this.missed, startDay: this.startDay }; }
+  toJSON() { return { id: this.id, injuredDaysLeft: this.injuredDaysLeft, nightsLeft: this.nightsLeft, missed: this.missed, startDay: this.startDay, progress: [...this.progress] }; }
 }
 
 // Two names were misspelled in early versions; saves that used the old ids still load.
@@ -1686,7 +1829,7 @@ class Game {
     this.seed = save.seed ?? Math.floor(Math.random() * 1e9);
     this.rng = new Random(this.seed, save.rngState);
     this.student = new Student(save.stats);
-    this.commitments = (save.commitments || []).filter(c => COMMITMENTS[c.id]).map(c => new Commitment(c.id, c.injuredDaysLeft, c.nightsLeft, c.missed, c.startDay));   // skips anything retired since the save
+    this.commitments = (save.commitments || []).filter(c => COMMITMENTS[c.id]).map(c => new Commitment(c.id, c.injuredDaysLeft, c.nightsLeft, c.missed, c.startDay, c.progress || []));   // skips anything retired since the save
     this.day = save.day || 1;
     this.slot = save.slot || 0;
     this.spawned = save.spawned || {};     // rare NPC id -> spot, for this slot
@@ -1729,6 +1872,9 @@ class Game {
     this.storiesDone = save.storiesDone || [];
     this.storyChoices = save.storyChoices || {};   // which choice you made in each story moment
     this.story = save.story || null;                       // a story moment waiting for your choice
+    this.prompt = save.prompt || null;                     // a follow-up decision waiting for your choice (plain data)
+    this.echoes = save.echoes || [];                       // things you set in motion that come back later: [{ day, flag }]
+    this.internShifts = save.internShifts || [];           // days you worked a shift of Tom Mendoza\u2019s internship
     if (!save.stats) this.rollSpawns();   // a brand-new game
   }
 
@@ -1766,7 +1912,7 @@ class Game {
       if (b.kind === 'lost') { this.write(RESCUES.money.dayText, this.student.apply(RESCUES.money.dayFx), 'bad'); this.slot = NIGHT; return this.checkZero(); }
       if (b.kind === 'job') {
         const left = this.shiftsLeft();
-        this.write(`${SLOTS[this.slot]} shift: ${b.def.name}${left ? ` (${left} more)` : ' (last shift!)'}.`, this.student.apply(b.def.daily), 'job');
+        this.write(`${SLOTS[this.slot]} shift: ${b.def.name}${left ? ` (${left} more)` : ' (last shift!)'}.`, this.student.apply(this.jobDaily()), 'job');
       } else {
         this.project.done = (this.project.done || 0) + 1;
         const last = this.project.done >= b.def.days;
@@ -1785,6 +1931,8 @@ class Game {
     this.flags.push('started:' + id);
     this.write(`Started: ${P.name}. ${P.rhythm}.`, {}, 'event');
   }
+  // What one shift of your job does (Instagram depends on what you chose to cover).
+  jobDaily(id = this.job && this.job.id) { const J = JOBS[id]; if (!J) return {}; const f = J.focus && ['dorm', 'project', 'gameday'].find(k => this.flags.includes(id + ':' + k)); return f ? J.focus[f] : J.daily; }
   // Job shifts still to come after today's.
   shiftsLeft() { const J = JOBS[this.job.id]; let n = 0; for (let d = this.day + 1; d < this.job.startDay + J.days; d++) if (J.weekdays.includes(this.weekdayOf(d))) n++; return n; }
   // An exam that a trip leaving today would make you miss.
@@ -1798,32 +1946,38 @@ class Game {
   actionsAt(placeId) {
     const list = PLACES[placeId].actions;
     // Everything is listed, even what isn't open yet (like The Observer before the midterm), so students know it exists.
+    if (placeId === 'mendoza') return list.filter(a => a.internship ? this.interning : !(a.id === 'tutor' && this.interning));
     return placeId === 'dorm' ? [...list, { id: 'signature', key: 'dorm.signature', ...this.dormInfo.event }] : list;
   }
   // What someone says right now, and your choices. Each visit is a new conversation.
-  talkOptions(npcId) {
-    const n = NPCS[npcId], k = this.metCount[npcId] || 0;
+  // member: which one of a group (the football players) you're talking to.
+  talkOptions(npcId, member) {
+    const n = NPCS[npcId], who = talkKey(npcId, member), k = this.metCount[who] || 0;
     // Whether this visit is a quiz is decided by a hash of the game, the day and the visit,
     // so it stays the same while you look at it, but you can't predict it.
-    const roll = (hashText(npcId + ':' + this.seed + ':' + this.day + ':' + k) % 1000) / 1000;
+    const roll = (hashText(who + ':' + this.seed + ':' + this.day + ':' + k) % 1000) / 1000;
     if (n.quiz && (!n.convos || roll < (n.quiz.chance ?? 1))) {
       const Q = n.quiz.bank[(k + this.seed + this.day) % n.quiz.bank.length], ans = Q.options[Q.answer];
       const first = n.quiz.firstRight && !this.flags.includes('quiz:' + npcId);   // a one-time reward for the first right answer
       const answers = Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer,
         fx: i === Q.answer ? (first ? n.quiz.firstRight : n.quiz.right) : n.quiz.wrong, reply: i === Q.answer ? (first ? n.quiz.firstRightReply : n.quiz.rightReply) : n.quiz.wrongReply(ans) }));
       // Shuffle the answers for this visit (fixed while you look, different next time), so you learn the answer, not its position.
-      let h = hashText('order:' + npcId + ':' + this.seed + ':' + this.day + ':' + k);
+      let h = hashText('order:' + who + ':' + this.seed + ':' + this.day + ':' + k);
       for (let i = answers.length - 1; i > 0; i--) { const j = h % (i + 1); h = Math.floor(h / (i + 1)) + 7 * i; [answers[i], answers[j]] = [answers[j], answers[i]]; }
       return { line: Q.q, quiz: true, choices: [...answers, ...this.openOffers(n)] };
     }
-    const convo = n.convos[(k + this.seed) % n.convos.length];   // each semester starts somewhere different
+    const convo = n.convos[(k + this.seed + (member || 0) * 3) % n.convos.length];   // each semester starts somewhere different
     const offers = this.openOffers(n);
     return offers.length ? { ...convo, choices: [...convo.choices, ...offers] } : convo;
   }
   // A person's standing offers (a job, a fund, a trip, a project...) that you can still take.
   openOffers(n) {
     return (n.offers || []).filter(o => {
-      if (o.job) return !this.job;
+      if (o.when && !o.when(this)) return false;
+      if (o.once && this.flags.includes('offer:' + o.key)) return false;
+      if (o.daily && this.today.includes('offer:' + o.key)) return false;
+      if (o.grant && this.flags.includes(o.grant)) return false;
+      if (o.job) return !this.job && !this.flags.includes('offer:' + o.key);
       if (o.signup) return !this.commitments.some(c => c.id === o.signup) && !(COMMITMENTS[o.signup].once && this.flags.includes('joined:' + o.signup));
       if (o.trip) return !(TRIPS[o.trip].once && this.trips.includes(o.trip));
       if (o.project) return !this.project && !(PROJECTS[o.project].once && this.flags.includes('started:' + o.project));
@@ -1831,7 +1985,14 @@ class Game {
     });
   }
   previewChoice(c) { return c.trip ? TRIPS[c.trip].fx : c.job ? JOBS[c.job].daily : c.fx || {}; }
+  // How many time slots a choice or activity takes (talking itself takes none).
+  actionsOf(c) { return c.actions || (c.slot ? 1 : 0); }
+  // Free time slots left today, in a row from now (a job shift or project ahead stops the count).
+  freeActions() { let n = 0; for (let s = this.slot; s < NIGHT && !(s > this.slot && this.blockAt(s)); s++) n++; return n; }
   choiceBlocked(c) {
+    const need = this.actionsOf(c);
+    if (need && this.isNight) return 'Not at night. Come back tomorrow.';
+    if (need > 1 && this.freeActions() < need) return `Needs ${need} actions in a row today; you have ${this.freeActions()}.`;
     if (c.trip) { const t = TRIPS[c.trip]; if (this.daysLeft <= t.days) return 'Not enough semester left.'; if (t.once && this.trips.includes(c.trip)) return 'You already went.'; }
     if (c.signup && this.commitments.some(x => x.id === c.signup)) return 'Already done.';
     if (c.signup && COMMITMENTS[c.signup].involved && this.signupsFull) return `You\u2019re already in ${INVOLVEMENT.maxSignups} activities.`;
@@ -1852,10 +2013,11 @@ class Game {
       const special = !!n[this.weekday], sched = n[this.weekday] || n.schedule;
       if (!sched[this.slot]) continue;
       const roll = (hashText(id + ':' + this.seed + ':' + this.day + ':' + this.slot) % 1000) / 1000;
-      if (n.uncommon && !special && !this.everyone && roll >= n.uncommon * UNCOMMON_RATE) continue;
+      const sent = id === 'freeman' && this.referral() && sched[this.slot] === 'gym';   // someone told you to find him: he's there
+      if (n.uncommon && !special && !this.everyone && !sent && roll >= n.uncommon * UNCOMMON_RATE) continue;
       const p = { id, spot: sched[this.slot] };
       // groups (the football players) send only one or two members at a time
-      if (n.group) { p.count = 1; p.offset = (this.day + this.slot) % n.group.length; }
+      if (n.group) { p.count = 2 + (hashText(id + this.day + ':' + this.slot) % 2); p.offset = (this.day + this.slot) % n.group.length; p.members = Array.from({ length: p.count }, (_, i) => (p.offset + i) % n.group.length); }
       out.push(p);
     }
     return out;
@@ -1893,6 +2055,9 @@ class Game {
     if (action.once && !action.gives && this.did(action.key)) return 'Once a semester.';
     if (action.daily && this.today.includes(action.key)) return 'Once a day. Come back tomorrow.';
     if (action.project && this.project && this.projectOn(Math.max(this.day, this.project.startDay))) return 'You’re already organizing one.';
+    if (action.needsFlag && !this.flags.includes(action.needsFlag)) return action.needsWhy || 'Not open to you yet.';
+    if (action.internship && this.internShifts.includes(this.day)) return 'One internship shift a day. Come back tomorrow.';
+    if (this.actionsOf(action) > 1 && this.freeActions() < this.actionsOf(action)) return `Takes ${this.actionsOf(action)} actions in a row; you have ${this.freeActions()} left today.`;
     if (action.after && !this.exams.some(r => r.name === action.after)) { const ex = EXAMS.find(e => e.name === action.after); return `Opens after the ${action.after.toLowerCase()} (day ${ex ? ex.day : '?'}).`; }
     if (action.needs) { const miss = Object.entries(action.needs).filter(([k, v]) => this.student.stats[k] < v); if (miss.length) return 'Needs ' + miss.map(([k, v]) => `${STAT_LABEL[k]} ${v}+`).join(' and ') + ' right now.'; }
     if (action.once && this.items.includes(action.gives)) return 'You already have it.';
@@ -1909,13 +2074,15 @@ class Game {
   }
 
   // What the next chat costs: nothing for the first one today (or at night).
-  chatCost() { return this.isNight || this.chatsToday < TALK_RULE.freePerDay ? {} : TALK_RULE.cost; }
-  canTalk(npcId, spot) {
+  // Legends are free too, and never count toward the daily chat limit: they often appear at night.
+  chatCost(npcId) { return this.isNight || this.chatsToday < TALK_RULE.freePerDay || (npcId && NPCS[npcId].legendary) ? {} : TALK_RULE.cost; }
+  canTalk(npcId, spot, member) {
     if (this.over) return 'The semester is over.';
-    if (!this.npcsPresent().some(p => p.id === npcId && p.spot === spot)) return 'They are not here.';
-    if (this.talked.includes(npcId)) return 'You already talked today.';
-    if (this.chatsToday >= TALK_RULE.maxPerDay) return `That\u2019s ${TALK_RULE.maxPerDay} chats today. Time to get something done.`;
-    if (this.chatCost().energy && this.student.stats.energy + this.chatCost().energy < 0) return 'Too tired to talk.';
+    if (this.currentStory) return 'Finish your decision first.';
+    if (!this.npcsPresent().some(p => p.id === npcId && p.spot === spot && (member == null || !p.members || p.members.includes(member)))) return 'They are not here.';
+    if (this.talked.includes(talkKey(npcId, member))) return 'You already talked today.';
+    if (this.chatsToday >= TALK_RULE.maxPerDay && !NPCS[npcId].legendary) return `That\u2019s ${TALK_RULE.maxPerDay} chats today. Time to get something done.`;
+    if (this.chatCost(npcId).energy && this.student.stats.energy + this.chatCost(npcId).energy < 0) return 'Too tired to talk.';
 
     return null;
   }
@@ -1929,7 +2096,7 @@ class Game {
     if (why) return { ok: false, why };
     if (!this.did(placeId + '.' + actionId)) this.doneList.push(placeId + '.' + actionId);
     this.lastPlace = placeId;
-    if (ACADEMIC.includes(placeId + '.' + actionId)) { this.academicToday = true; this.studyCount++; }
+    if (ACADEMIC.includes(placeId + '.' + actionId)) this.studied(placeId + '.' + actionId);
     if (action.trip) { const r = this.travel(action.trip); this.checkBucket(); return r; }
     if (action.job) {   // hired: it starts tomorrow, and signing on takes no time
       this.job = { id: action.job, startDay: this.day + 1 };
@@ -1942,6 +2109,10 @@ class Game {
       this.write(`Signed up: ${COMMITMENTS[action.signup].name}. It starts tonight.`);
     } else if (action.special === 'football') {
       this.footballGame(action);
+    } else if (action.internship) {
+      this.internShift(action);
+    } else if (action.special === 'advisor') {
+      this.write(`Your advisor: \u201c${this.advice().join(' ')}\u201d`, this.student.apply(action.fx), 'event');
     } else {
       if (action.gives) this.items.push(action.gives);
       const fx = this.preview(action), again = this.repeated(action);
@@ -1954,38 +2125,122 @@ class Game {
     // Signing up and quick purchases don't use up a time slot.
     if (action.signup || action.quick) { this.checkBucket(); return { ok: true, free: true }; }
     this.rollRareEvent();
-    if (!this.checkZero()) this.advance();
+    if (!this.checkZero()) this.spend(action.actions || 1);
+    if (!this.over && action.then) this.followUp(action.then);
+    if (!this.over && action.internship && this.internShifts.length === 3) this.followUp('internDay3');
     this.checkBucket();
     return { ok: true };
   }
 
-  talk(npcId, choiceId, spot) {
-    const why = this.canTalk(npcId, spot);
+  // A tired brain learns less: grades from the 2nd and 3rd study session of the day shrink (STUDY_FATIGUE).
+  fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) } : { ...fx }; }
+  // Use up n time slots (stops early at night or if the semester ends).
+  spend(n) { for (let i = 0; i < n && !this.over && !this.isNight; i++) { if (this.checkZero()) return; this.advance(); } }
+  // One class or study session: counts toward the next exam, and toward Prof. Ke\u2019s AI challenge if it\u2019s studying.
+  studied(key) {
+    this.academicToday = true; this.studyCount++;
+    if (!AI_STUDY.includes(key)) return;
+    for (const c of this.commitments) {
+      const G = c.def.studyGoal; if (!G || c.progress.includes(this.day) || this.day < c.startDay || this.day >= c.startDay + G.within) continue;
+      c.progress.push(this.day);
+      if (c.progress.length >= G.days) {
+        c.nightsLeft = 0; this.flags.push('aichallenge');
+        this.write(`${c.def.name}: ${G.days} different study days with AI. Prof. Ke is impressed, and it shows in your work.`, this.student.apply(G.finale), 'event');
+      } else this.write(`${c.def.name}: day ${c.progress.length} of ${G.days} counted.`, {}, 'good');
+    }
+    this.commitments = this.commitments.filter(c => !(c.def.studyGoal && c.done));
+  }
+  // Tom Mendoza\u2019s internship: 5 shifts on days you choose, 2 actions each.
+  get interning() { return this.flags.includes('intern:on') && !this.flags.includes('intern:done'); }
+  internShift(action) {
+    this.internShifts.push(this.day);
+    const n = this.internShifts.length;
+    if (n >= INTERNSHIP.shifts) {
+      const pick = ['survey', 'data', 'event'].find(k => this.flags.includes('intern:' + k)) || 'survey';
+      this.write(`Day 5: you present ${INTERNSHIP.finaleText[pick]} to Tom and the team. He shakes your hand: \u201cCome back next summer.\u201d`, this.student.apply({ ...action.fx, ...Object.fromEntries(Object.entries(INTERNSHIP.finale).map(([k, v]) => [k, v + (action.fx[k] || 0)])) }), 'event');
+      this.flags.push('intern:done');
+    } else this.write(INTERNSHIP.days[n - 1] || `Internship, day ${n}.`, this.student.apply(action.fx), n === 1 ? 'event' : 'job');
+  }
+  // Which football player sent you to Rockne (and on what day), while Coach\u2019s guest practice is still open.
+  referral() {
+    const f = this.flags.find(x => x.startsWith('referral:'));
+    if (!f || this.flags.includes('offer:freeman.guest')) return null;
+    const [m, d] = f.slice(9).split('@').map(Number);
+    return { member: m, day: d, name: NPCS.footballers.group[m] };
+  }
+  // The Friday when Prof. Ackermann pays you, if you chose to wait.
+  ackPayday() { const f = this.flags.find(x => x.startsWith('ack:due:')); return f ? +f.slice(8) : null; }
+  nextFriday() { for (let d = this.day + 1; d <= DAYS_IN_GAME; d++) if (this.weekdayOf(d) === 'Friday') return d; return null; }
+
+  // A follow-up decision waiting for you: a planned story moment, or one your own choices started.
+  get currentStory() { return this.story ? STORIES[this.story] : this.prompt; }
+  // Start a follow-up decision. Some are fixed (FOLLOW_UPS); some are built from the moment.
+  followUp(id) {
+    const copy = F => ({ ...F, id, choices: F.choices.map(c => ({ ...c })) });
+    if (FOLLOW_UPS[id]) { this.prompt = copy(FOLLOW_UPS[id]); return; }
+    if (id === 'weird') {   // Prof. Waddell poses a problem; you keep the points either way
+      const bank = NPCS.waddell.quiz.bank, k = this.metCount.waddell || 0, Q = bank[(k * 7 + this.day + this.seed) % bank.length], ans = Q.options[Q.answer];
+      const more = this.freeActions() >= 1 && !this.isNight;
+      this.prompt = { id, title: 'Prof. Waddell\u2019s weird problem', who: 'waddell', text: Q.q, default: 'a0',
+        choices: Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer, fx: {}, then: more ? 'teach' : null,
+          result: i === Q.answer ? 'Exactly! She\u2019s delighted. You keep the points.' : `She walks you through it: the answer is ${ans}. You keep the points.` })) };
+      return;
+    }
+    if (id === 'teach') {
+      this.prompt = { id, title: 'One more?', who: 'waddell', default: 'later',
+        text: 'Prof. Waddell: \u201cGot time for one more? I think you can teach this one back to me.\u201d',
+        choices: [
+          { id: 'teach', label: 'Teach it back (counts as studying)', actions: 1, study: 'waddell.teach', fx: this.fatigued({ grades: 5, social: 3, energy: -4 }), result: 'You explain it slowly, then quickly. She nods: \u201cNow you own it.\u201d' },
+          { id: 'later', label: 'Not today: leave with what you earned', fx: {}, result: 'She waves you off with a smile. \u201cBring me another one soon.\u201d' } ] };
+      return;
+    }
+    if (id === 'internOffer') {
+      const full = this.daysLeft >= INTERNSHIP.shifts;
+      this.prompt = { id, title: 'Tom Mendoza is impressed', who: 'tommendoza', default: 'later',
+        text: full ? 'Sharp. My team has an internship spot this semester: five shifts at Mendoza, two actions each, on whatever days you choose. Interested?'
+          : 'Sharp. There isn\u2019t enough semester left for my internship, but you could shadow the team for the rest of today. Paid.',
+        choices: full ? [
+          { id: 'join', label: 'Join the internship (5 shifts at Mendoza, your choice of days)', fx: {}, flags: ['intern:on'], result: 'Welcome aboard. Come to Mendoza on any five days.' },
+          { id: 'later', label: 'Not right now', fx: {}, result: '\u201cThe offer stands. Find me again.\u201d' } ] : [
+          { id: 'shadow', label: 'Shadow the team today (2 actions, paid)', actions: 2, fx: { money: 15, social: 6, happiness: 6, energy: -10 }, flags: ['offer:tommendoza.shadow'], need: 2, result: 'A day inside a real team. You leave with $15 and a business card.' },
+          { id: 'later', label: 'Not today', fx: {}, result: '\u201cMaybe next time.\u201d' } ] };
+    }
+  }
+
+
+  talk(npcId, choiceId, spot, member) {
+    const why = this.canTalk(npcId, spot, member);
     if (why) return { ok: false, why };
-    const npc = NPCS[npcId], convo = this.talkOptions(npcId);
+    const npc = NPCS[npcId], convo = this.talkOptions(npcId, member), who = talkKey(npcId, member);
     if (PLACES[spot]) this.lastPlace = spot;
     const choice = convo.choices.find(c => c.id === choiceId);
     if (!choice) return { ok: false, why: 'No such choice.' };
     const cwhy = this.choiceBlocked(choice);
     if (cwhy) return { ok: false, why: cwhy };
-    this.talked.push(npcId);
-    this.metCount[npcId] = (this.metCount[npcId] || 0) + 1;
-    const firstTime = !this.metEver.includes(npcId);
-    if (firstTime) this.metEver.push(npcId);
+    this.talked.push(who);
+    this.metCount[who] = (this.metCount[who] || 0) + 1;
+    const firstTime = !this.metEver.includes(who); if (firstTime) this.metEver.push(who);
     if (npc.spawn && npc.spawn.oncePerGame) { this.metOnce.push(npcId); delete this.spawned[npcId]; }
-    if (convo.quiz && choice.correct && !this.flags.includes('quiz:' + npcId)) this.flags.push('quiz:' + npcId);
+    const firstRight = convo.quiz && choice.correct && !this.flags.includes('quiz:' + npcId);
+    if (firstRight) this.flags.push('quiz:' + npcId);
+    if (convo.quiz && choice.correct && member != null && npcId === 'footballers' && !this.flags.some(f => f.startsWith('referral:'))) this.flags.push(`referral:${member}@${this.day}`);
     const answered = 'correct' in choice;   // a quiz answer, not one of their standing offers
-    const fx = { ...choice.fx };
-    for (const [k, v] of Object.entries(this.chatCost())) fx[k] = (fx[k] || 0) + v;
+    const fx = choice.academic ? this.fatigued(choice.fx) : { ...choice.fx };
+    for (const [k, v] of Object.entries(this.chatCost(npcId))) fx[k] = (fx[k] || 0) + v;
     if (firstTime) for (const [k, v] of Object.entries(FIRST_MEET)) fx[k] = (fx[k] || 0) + v;
-    this.chatsToday++;
-    this.write(`${npc.name}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, this.student.apply(fx), npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
-    if (choice.academic) { this.academicToday = true; this.studyCount++; }
+    if (!npc.legendary) this.chatsToday++;
+    const speaker = member != null && npc.group ? npc.group[member].split(',')[0] : npc.name;
+    if (choice.key) { if (choice.once || choice.job) this.flags.push('offer:' + choice.key); if (choice.daily) this.today.push('offer:' + choice.key); }
+    if (choice.grant) this.flags.push(choice.grant);
+    this.write(`${speaker}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, this.student.apply(fx), npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
+    if (choice.academic) { this.studied(choice.key || npcId + '.' + choice.id); this.studiedToday++; }
     if (choice.project) this.startProject(choice.project);
     if (choice.job) { this.job = { id: choice.job, startDay: this.day + 1 }; this.write(`Hired: ${JOBS[choice.job].name}. ${JOBS[choice.job].rhythm}, for ${JOBS[choice.job].days} days, starting tomorrow.`, {}, 'event'); }
-    if (choice.signup) { this.commitments.push(new Commitment(choice.signup, 0, undefined, false, this.day)); this.flags.push('joined:' + choice.signup); this.write(`Started: ${COMMITMENTS[choice.signup].name}.`); }
+    if (choice.signup) { const goal = COMMITMENTS[choice.signup].studyGoal; this.commitments.push(new Commitment(choice.signup, 0, undefined, false, goal ? this.day + 1 : this.day)); this.flags.push('joined:' + choice.signup); this.write(`Started: ${COMMITMENTS[choice.signup].name}.${goal ? ` Library study on ${goal.days} of the ${goal.within} days from tomorrow (days ${this.day + 1} to ${this.day + goal.within}).` : ''}`); }
     if (choice.trip && !this.checkZero()) { this.travel(choice.trip); this.checkBucket(); return { ok: true, reply: choice.reply, trip: choice.trip }; }
-    if (!this.checkZero() && (TALK_RULE.usesSlot || choice.slot) && !this.isNight) this.advance();
+    if (!this.checkZero() && !this.isNight) this.spend(this.actionsOf(choice) || (TALK_RULE.usesSlot ? 1 : 0));
+    if (!this.over && choice.then) this.followUp(choice.then);
+    if (!this.over && firstRight && npcId === 'tommendoza') this.followUp('internOffer');
     this.checkBucket();
     return { ok: true, reply: choice.reply, correct: answered ? choice.correct : undefined };
   }
@@ -2070,11 +2325,12 @@ class Game {
   }
   // Is a story moment due right now?
   checkStory() {
-    if (this.story || this.over || !this.randomEvents) return;
+    if (this.story || this.prompt || this.over || !this.randomEvents) return;
     for (const id in STORIES) if (!this.storiesDone.includes(id) && this.storyPlan[id].day === this.day && this.storyPlan[id].slot === this.slot) { this.story = id; return; }
   }
   // Your answer to a story moment.
   chooseStory(choiceId) {
+    if (!this.story && this.prompt) return this.choosePrompt(choiceId);
     const S = STORIES[this.story], c = S && S.choices.find(c => c.id === choiceId);
     if (!c) return { ok: false, why: 'No such choice.' };
     this.storiesDone.push(this.story); this.storyChoices[this.story] = c.id; this.story = null;
@@ -2082,6 +2338,144 @@ class Game {
     if (c.study) { this.academicToday = true; this.studyCount += c.study; }
     this.checkZero(); this.checkBucket(); if (this.slot < NIGHT) this.checkStory();   // two moments could share a time
     return { ok: true, result: c.result };
+  }
+  choosePrompt(choiceId) {
+    const P = this.prompt, c = P.choices.find(c => c.id === choiceId);
+    if (!c) return { ok: false, why: 'No such choice.' };
+    if (c.actions && (this.isNight || this.freeActions() < c.actions)) return { ok: false, why: 'Not enough time left today.' };
+    this.prompt = null;
+    for (const f of c.flags || []) this.flags.push(f);
+    if (P.id === 'ackDeal' && c.id === 'wait') this.flags.push('ack:due:' + this.nextFriday());
+    if (P.id === 'concern') this.echoes.push({ day: Math.min(DAYS_IN_GAME, this.day + 2), flag: c.flags[0] });
+    this.write(`${P.title}: ${c.result}`, this.student.apply(c.fx || {}), P.id === 'weird' ? (c.correct ? 'right' : 'wrong') : 'story');
+    if (c.study) { this.studied(c.study); this.studiedToday++; }
+    if (c.actions) this.spend(c.actions);
+    if (!this.over && c.then && !this.isNight && this.freeActions() >= 1) this.followUp(c.then);
+    this.checkZero(); this.checkBucket();
+    return { ok: true, result: c.result };
+  }
+  // ---- reading your situation (for the advisor, the offers list and the report card) ----
+  // Your advisor looks at your week and says the two most useful things.
+  advice() {
+    const out = [], ex = this.nextExam, left = this.freeActions() - 1;   // actions left after this visit
+    if (ex) {
+      const need = this.examNeed(ex) - this.studyCount, days = ex.day - this.day;
+      if (need > 0 && days === 0) out.push(`${ex.name} is tonight and you\u2019re ${need} study session${need > 1 ? 's' : ''} short. ${left > 0 ? `You have ${left} action${left > 1 ? 's' : ''} left today: study.` : 'There\u2019s no time left today, so tonight it\u2019s on your notes.'}`);
+      else if (need > 0 && days === 1) out.push(`Your ${ex.name.toLowerCase()} is tomorrow and you still need ${need} more class or study session${need > 1 ? 's' : ''}. ${left > 0 ? `This ${left > 1 ? 'afternoon and evening are' : 'is your last'} ${left > 1 ? 'your best chance' : 'chance today'}.` : 'Tomorrow morning is your last chance.'}`);
+      else if (need > 0) out.push(`${ex.name} on day ${ex.day}: you need ${need} more class or study session${need > 1 ? 's' : ''} in ${days} days.`);
+      else out.push(`You\u2019ve done enough for the ${ex.name.toLowerCase()}. Keep showing up anyway.`);
+    }
+    if (this.interning) { const done = this.internShifts.length, need = INTERNSHIP.shifts - done; out.push(`Your internship needs ${need} more shift${need > 1 ? 's' : ''}, and each takes two actions in a row. ${this.daysLeft - need <= 0 ? 'You have exactly enough days left, so don\u2019t skip one.' : `You have ${this.daysLeft} days to do it.`}`); }
+    for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, need = G.days - c.progress.length, left = c.startDay + G.within - this.day; if (this.day >= c.startDay) out.push(`${c.def.name}: ${need} more library day${need > 1 ? 's' : ''} in the next ${left} days.${c.progress.includes(this.day) ? ' Today already counts.' : ' Study at the library today and it counts.'}`); }
+    if (this.ackPayday() && !this.flags.includes('ack:collected') && this.ackPayday() >= this.day) out.push(`Don\u2019t forget Prof. Ackermann\u2019s $15 on ${this.ackPayday() === this.day ? 'today' : 'Friday'}. He walks all over campus.`);
+    const low = STATS.filter(k => k !== 'grades' && k !== 'energy' && this.student.stats[k] < 30);
+    if (low.length) out.push(`Your ${low.map(k => STAT_LABEL[k]).join(' and ')} ${low.length > 1 ? 'are' : 'is'} low. Fix that before it ends your semester.`);
+    if (!out.length) out.push('You\u2019re on track. Try something new this week.');
+    return out.slice(0, 2);
+  }
+  // The full price of a choice or activity, always in the same order: actions, energy, timing.
+  // chatEnergy: what the conversation itself costs (talking is free the first time each day).
+  priceOf(o, chatEnergy = 0) {
+    const at = n => SLOTS.slice(this.slot, this.slot + n).join(' + '), days = ds => ds.length === 7 ? 'every day' : ds.join() === MON_FRI.join() ? 'Mon\u2013Fri' : ds.map(d => d.slice(0, 3)).join(', ');
+    const nrg = e => e > 0 ? `${e} Energy` : 'no Energy';
+    if (o.price) return o.price + (chatEnergy ? ` (+${chatEnergy} Energy to chat)` : '');
+    if (o.trip) { const T = TRIPS[o.trip]; return `0 actions now \u00b7 ${nrg(-(T.fx.energy || 0))} \u00b7 leaves now, ${T.days} days away`; }
+    if (o.job) { const J = JOBS[o.job]; return `0 actions now \u00b7 ${nrg(-(this.jobDaily(o.job).energy || J.daily.energy || 0))} per shift \u00b7 reserves your ${SLOTS[J.slot].toLowerCase()}s, ${days(J.weekdays)}, for ${J.days} days from tomorrow`; }
+    if (o.project) { const P = PROJECTS[o.project]; return `0 actions now \u00b7 ${nrg(-(P.daily.energy || 0))} a day \u00b7 reserves your ${SLOTS[P.slot].toLowerCase()}s for ${P.days} days from tomorrow`; }
+    if (o.signup) {
+      const C = COMMITMENTS[o.signup];
+      if (C.studyGoal) return `0 actions now \u00b7 no extra Energy \u00b7 library study on ${C.studyGoal.days} of days ${this.day + 1}\u2013${this.day + C.studyGoal.within}`;
+      if (!C.schedule && !(C.daily && C.daily.energy < 0) && !C.days) return '0 actions now \u00b7 no Energy \u00b7 pays you every night';
+      const nights = C.schedule ? Object.keys(C.schedule) : null, e = Math.max(0, ...Object.values(C.schedule || { x: C.daily || {} }).map(f => -(f.energy || 0)));
+      return `0 actions now \u00b7 ${nrg(e)} each night it meets \u00b7 ${nights ? days(WEEKDAYS.filter(d => nights.includes(d))) + ' nights' : 'every night'}${C.days ? `, for ${C.days} nights` : ''}`;
+    }
+    const n = o.quick ? 0 : this.actionsOf(o) || (o.key && o.key.includes('.') && PLACES[o.key.split('.')[0]] ? 1 : 0);
+    const fx = o.key && PLACES[o.key.split('.')[0]] ? this.preview(o) : (o.fx || {});
+    const e = -(fx.energy || 0) + chatEnergy;
+    return n ? `${n} action${n > 1 ? 's' : ''} \u00b7 ${nrg(e)} \u00b7 ${this.isNight ? 'tomorrow' : at(n)}` : `0 actions \u00b7 ${nrg(e)} \u00b7 now`;
+  }
+  // The one warning worth acting on before tonight: which bar will cross a stress line, and what would fix it now.
+  nightWarning() {
+    if (this.over || this.isNight) return null;
+    const PENALTY = { social: 'the loneliness penalty', happiness: 'the stress penalty', health: 'the sick-day penalty', money: 'the money-worry penalty' };
+    let worst = null;
+    for (const r of STRESS_RULES) {
+      let tonight = this.student.stats[r.stat] + (NIGHTLY_DRIFT[r.stat] || 0);
+      for (const c of this.commitments) { const f = c.tonight(this.weekday); if (f && f[r.stat]) tonight += f[r.stat]; }
+      if (tonight >= r.below) continue;
+      const gap = r.below - tonight;
+      if (!worst || gap > worst.gap) worst = { stat: r.stat, below: r.below, tonight: Math.max(0, tonight), gap };
+    }
+    if (!worst) return null;
+    let fix = null;
+    if (this.freeActions() > 0) for (const pid in PLACES) for (const a of this.actionsAt(pid)) {
+      if (a.signup || a.trip || a.job || a.project || this.blocked(pid, a)) continue;
+      const v = (this.preview(a)[worst.stat] || 0); if (v > 0 && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
+    }
+    const unit = worst.stat === 'money' ? '$' : '', name = STAT_LABEL[worst.stat];
+    const head = `${name} will fall to ${unit}${worst.tonight} tonight${worst.stat === 'money' ? '' : ''}.`;
+    const tail = !fix ? ` No time left today to fix it, so expect ${PENALTY[worst.stat]}.` : fix.v >= worst.gap ? ` ${fix.label} (${fix.place}) now would prevent ${PENALTY[worst.stat]}.` : ` ${fix.label} (${fix.place}) now would soften ${PENALTY[worst.stat]}.`;
+    return { stat: worst.stat, text: head + tail };
+  }
+  // Tags for an activity button: what it counts toward.
+  studyTags(key) {
+    const out = [], ex = this.nextExam;
+    if (ACADEMIC.includes(key) && ex) out.push(`${key === 'mendoza.class' ? 'Class' : 'Studying'} \u00b7 ${ex.name} ${Math.min(this.studyCount, ex.need)}/${ex.need}`);
+    if (key === 'mendoza.class') out.push(`Attendance \u00b7 ${new Set(this.classLog).size} day${new Set(this.classLog).size === 1 ? '' : 's'}${this.classLog.includes(this.day) ? ' \u00b7 here today' : ''}`);
+    if (AI_STUDY.includes(key)) for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, left = c.startDay + G.within - this.day; out.push(this.day < c.startDay ? `${c.def.name} \u00b7 starts tomorrow` : `${c.def.name} \u00b7 ${c.progress.length}/${G.days} study days \u00b7 ${left} day${left === 1 ? '' : 's'} remaining${c.progress.includes(this.day) ? ' \u00b7 counted today' : ''}`); }
+    return out;
+  }
+  // Every signature offer you know about: who, where, what it costs, how far along you are, and the last day to start it.
+  offerBoard() {
+    const rows = [];
+    for (const id in SIGNATURES) for (const o of NPCS[id].offers) {
+      const met = this.metEver.some(m => m === id || m.startsWith(id + '#')), open = this.openOffers(NPCS[id]).includes(o);
+      let status = null, progress = '';
+      if (o.signup) { const c = this.commitments.find(c => c.id === o.signup); if (c) { status = 'active'; progress = c.def.studyGoal ? `${c.progress.length}/${c.def.studyGoal.days} study days` : 'Pays every night'; } else if (this.flags.includes('joined:' + o.signup)) status = 'done'; }
+      if (o.job) { if (this.job && this.job.id === o.job) { status = 'active'; progress = this.day < this.job.startDay ? 'Starts tomorrow' : `${this.shiftsLeft()} shifts left`; } else if (this.flags.includes('offer:' + o.key)) status = 'done'; }
+      if (o.project) { if (this.project && this.project.id === o.project && (this.project.done || 0) < PROJECTS[o.project].days) { status = 'active'; progress = `Day ${this.project.done || 0} of ${PROJECTS[o.project].days}`; } else if (this.flags.includes('started:' + o.project)) status = 'done'; }
+      if (o.trip && this.trips.includes(o.trip)) status = 'done';
+      if (o.key === 'tommendoza.intern') { if (this.interning) { status = 'active'; progress = `${this.internShifts.length}/${INTERNSHIP.shifts} shifts`; } else if (this.flags.includes('intern:done')) status = 'done'; else if (!this.flags.includes('quiz:tommendoza')) progress = 'Opens after you answer his question right'; }
+      if (o.key === 'wendelborn.seat' && this.flags.includes(o.grant)) { status = this.did('m101.maxmendoza') ? 'done' : 'active'; progress = status === 'active' ? 'Seat saved: enroll at Mendoza 101' : ''; }
+      if (o.key === 'ackermann.deal' && this.flags.includes('offer:' + o.key)) { status = this.flags.includes('ack:wait') && !this.flags.includes('ack:collected') && !this.flags.includes('ack:missed') ? 'active' : 'done'; progress = status === 'active' ? `Collect $15 on Friday, day ${this.ackPayday()}` : this.flags.includes('ack:missed') ? 'Missed' : ''; }
+      if (o.key === 'freeman.guest' && !this.referral() && !this.flags.includes('offer:' + o.key)) progress = 'A football player has to send you';
+      if (!status && o.once && this.flags.includes('offer:' + o.key)) status = 'done';
+      if (o.key === 'ackermann.collect' || o.key === 'tommendoza.shadow' && !open || o.key === 'joe.aisprint' && !open || o.key === 'cdonovan.cpacrash' && !open) if (status !== 'active') continue;
+      if (!status) status = open ? 'open' : (o.lastDay && this.day > o.lastDay) ? 'missed' : 'later';
+      if (!met && status !== 'active' && status !== 'done') { rows.push({ npc: id, hidden: true }); continue; }
+      const money = (o.fx && o.fx.money < 0) ? `$${-o.fx.money} \u00b7 ` : '', cost = money + this.priceOf(o);
+      const where = o.where || (this.interning && o.key === 'tommendoza.intern' ? 'mendoza' : null);
+      rows.push({ npc: id, who: NPCS[id].name, key: o.key, label: o.label, status, progress, cost, lastDay: o.lastDay || null, where, note: this.offerNote(o) });
+    }
+    return rows;
+  }
+  // Offers whose value depends on when you take them, the way the index fund does.
+  offerNote(o) {
+    const nights = DAYS_IN_GAME - this.day + 1;
+    if (o.key === 'reed.fund') return `Start today: about $${3 * nights} back by day ${DAYS_IN_GAME} (net ${3 * nights - 20 >= 0 ? '+' : '\u2212'}$${Math.abs(3 * nights - 20)}). Every day you wait, it earns $3 less.`;
+    if (o.key === 'ackermann.deal') return 'Mondays to Thursdays only. Waiting pays $5 more, if you find him on Friday.';
+    if (o.lastDay) return this.day > o.lastDay ? 'Too late to finish it this semester.' : `Last day to start: day ${o.lastDay}${o.lastDay === this.day ? ' (today!)' : ''}.`;
+    return '';
+  }
+  // Two or three things this particular semester will be remembered for.
+  consequences() {
+    const f = x => this.flags.includes(x), out = [];
+    const concern = ['dinner', 'study', 'lights'].find(k => f('echo:concern:' + k));
+    if (concern) out.push({ dinner: 'Your idea at Father Bob\u2019s lunch changed the dinner line at South.', study: 'Your idea at Father Bob\u2019s lunch keeps a library floor open all night.', lights: 'Your idea at Father Bob\u2019s lunch put new lights along the lakes.' }[concern]);
+    const ref = this.flags.find(x => x.startsWith('referral:'));
+    if (ref && f('offer:freeman.guest')) { const [m, d] = ref.slice(9).split('@').map(Number), [nm, role] = NPCS.footballers.group[m].split(', '); out.push(`${nm} (${role}), who sent you to Rockne on ${this.weekdayOf(d)}, spotted you on the sideline and waved.`); }
+    if (f('intern:done')) out.push(`Tom Mendoza\u2019s team is still using ${INTERNSHIP.finaleText[['survey', 'data', 'event'].find(k => f('intern:' + k)) || 'survey']}.`);
+    if (f('aichallenge')) out.push('Prof. Ke is using your AI study notes as an example for next year\u2019s class.');
+    const insta = ['dorm', 'project', 'gameday'].find(k => f('insta:' + k)); if (insta) out.push(`Your Instagram posts about ${{ dorm: 'dorm events', project: 'student projects', gameday: 'game day' }[insta]} were Mendoza\u2019s most-liked of the semester.`);
+    const obs = ['dorm', 'project', 'gameday'].find(k => f('observer:' + k)); if (obs) out.push(`Your Observer story on ${{ dorm: 'a dorm tradition', project: 'a student research project', gameday: 'the student section' }[obs]} is pinned on your hall\u2019s bulletin board.`);
+    if (f('ack:collected')) out.push('You waited four days for Prof. Ackermann\u2019s extra $5. A 50% return on patience.');
+    if (f('ack:missed')) out.push('Prof. Ackermann\u2019s $15 is still waiting. You never went to collect it.');
+    if (f('offer:usher.seat')) out.push('The family you helped seat at the stadium mailed a thank-you postcard to your hall.');
+    if (f('offer:bandmember.cadence')) out.push('The drumline still plays the cadence they taught you when you walk by.');
+    if (this.storyChoices.roommate === 'stay') out.push('Sam still talks about the night you stayed up before the midterm.');
+    if (this.trips.includes('consulting')) out.push('Prof. Angst\u2019s client wrote to say your team\u2019s plan is working.');
+    if (this.commitments.some(c => c.id === 'indexfund')) out.push('Your index fund is still quietly paying you every night.');
+    return out.slice(0, 3);
   }
   // Plan each legendary person's one appearance: a day and time they can come.
   // Each legend gets LEGEND_VISITS chances a semester, on different days. Meet them once and they don't come back.
@@ -2140,18 +2534,16 @@ class Game {
   // plan: the sleep option chosen. Evening clubs and sign-ups happen first, then you sleep.
   endNight(away, noDrift, plan) {
     if (this.story) { const S = STORIES[this.story]; this.write(`${S.title}: you never decided.`, {}, 'story'); this.chooseStory(S.default); }
+    if (this.prompt) { const P = this.prompt, c = P.choices.find(x => x.id === P.default && !x.actions) || P.choices.find(x => !x.actions) || P.choices[0]; this.write(`${P.title}: you never decided.`, {}, 'story'); this.choosePrompt(c.id); }
     this.slot = NIGHT;
     for (const c of this.commitments) {
       const n = c.nightly(this.student, this.rng, away && c.id !== 'indexfund', this.weekday); if (n) this.write(n.text, n.fx, n.kind);
-      const S = c.def.classStreak;
-      if (S && c.startDay === this.day) { c.nightsLeft++; continue; }   // signed up today: the 7 days start tomorrow
-      if (S) {
-        const went = !away && this.today.includes('mendoza.class'), day = S && c.def.days - c.nightsLeft;
-        if (went) this.write(`${c.def.name}: day ${day} of ${c.def.days}, you went to class and tried a new way to use AI.`, this.student.apply(S.each), 'good');
-        else { c.nightsLeft = 0; this.write(`${c.def.name}: you missed class, so the challenge is over. No grade boost this time.`, {}, 'bad'); }
-        if (went && c.done) this.flags.push('aichallenge');
-        if (went && c.done) this.write(`${c.def.name}: seven days, seven classes. You know how to use AI now, and Prof. Ke is impressed.`, this.student.apply(S.finale), 'event');
-      }
+      const G = c.def.studyGoal;   // a study goal ends once it can no longer be reached in its window
+      if (G && G.days - c.progress.length > c.startDay + G.within - 1 - this.day) { c.nightsLeft = 0; this.write(`${c.def.name}: not enough days left in the window to reach ${G.days}. It\u2019s over, with no grade boost this time.`, {}, 'bad'); }
+    }
+    if (this.ackPayday() === this.day && !this.flags.includes('ack:collected') && !this.flags.includes('ack:missed')) {
+      this.flags.push('ack:missed');
+      this.write('You never found Prof. Ackermann today, so the $15 is gone. A promise only pays if you show up to collect it.', {}, 'bad');
     }
     this.commitments = this.commitments.filter(c => !c.done);
     for (const id of this.items) if (ITEMS[id] && ITEMS[id].nightly) this.write(`Wearing ${ITEMS[id].name}.`, this.student.apply(ITEMS[id].nightly));
@@ -2182,6 +2574,7 @@ class Game {
       return this.finish('You made it through all 14 days.');
     }
     this.day++;
+    for (const e of this.echoes.filter(e => e.day === this.day)) { const E = ECHOES[e.flag]; if (E) { this.write(E.text, this.student.apply(E.fx), 'luck'); this.flags.push('echo:' + e.flag); } }
     this.slot = 0;
     this.talked = [];
     this.chatsToday = 0;
@@ -2232,7 +2625,8 @@ class Game {
       bucket: bucket * SCORE.perBucketItem + (full ? SCORE.fullBucket : 0),
     };
     score.total = score.grade + score.days + score.bucket;
-    return { score, survived, letter, grades: s.grades, title: profile.title, text: profile.text, reason: this.overReason, daysCompleted: survived ? DAYS_IN_GAME : this.day - 1, rows, bucket: this.bucketDone.length, bucketTotal: BUCKET.length, trips: this.trips.length, rare: this.metOnce.length + this.rareSeen.length };
+    const honors = survived && s.grades >= ACADEMIC_HONORS;
+    return { honors, consequences: this.consequences(), score, survived, letter, grades: s.grades, title: profile.title, text: profile.text, reason: this.overReason, daysCompleted: survived ? DAYS_IN_GAME : this.day - 1, rows, bucket: this.bucketDone.length, bucketTotal: BUCKET.length, trips: this.trips.length, rare: this.metOnce.length + this.rareSeen.length };
   }
 
   // Everything needed to rebuild the game: plain data, no classes.
@@ -2241,6 +2635,7 @@ class Game {
       seed: this.seed, rngState: this.rng.state, day: this.day, slot: this.slot,
       stats: { ...this.student.stats }, commitments: this.commitments.map(c => c.toJSON()),
       spawned: { ...this.spawned }, talked: [...this.talked], metOnce: [...this.metOnce], legends: JSON.parse(JSON.stringify(this.legends)), storyPlan: JSON.parse(JSON.stringify(this.storyPlan)), storiesDone: [...this.storiesDone], storyChoices: { ...this.storyChoices }, story: this.story,
+      prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts],
       rareSeen: [...this.rareSeen], trips: [...this.trips], items: [...this.items], games: [...this.games], snowDay: this.snowDay,
       conditions: this.conditions.map(c => ({ ...c })), job: this.job && { ...this.job }, project: this.project && { ...this.project }, rescued: [...this.rescued], lostDay: this.lostDay, lastPlace: this.lastPlace, academicToday: this.academicToday, studyCount: this.studyCount, exams: [...this.exams],
       dorm: this.dorm, metCount: { ...this.metCount }, metEver: [...this.metEver], doneList: [...this.doneList], today: [...this.today], chatsToday: this.chatsToday, studiedToday: this.studiedToday, classLog: [...this.classLog], flags: [...this.flags], bucketDone: [...this.bucketDone], over: this.over, overReason: this.overReason, zeroStat: this.zeroStat,
@@ -2264,9 +2659,12 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
     const f = n.rare ? RARE_CHAT_SCALE : CHAT_SCALE;
     for (const c of n.convos || []) for (const ch of c.choices) if (ch.fx && ch.full && !ch.signup && !ch.job && !ch.trip && !ch.project) ch.fx = sc(ch.fx, FULL_CHAT_SCALE); else if (ch.fx && !ch.full && !ch.signup && !ch.job && !ch.trip && !ch.project && !ch.academic) ch.fx = sc(ch.fx, f);
     if (n.quiz) n.quiz.right = sc(n.quiz.right, f);
+    // Everyday chats don't raise Grades: grades come from class and studying. People matter through their offers.
+    for (const c of n.convos || []) for (const ch of c.choices) if (ch.fx && !ch.key) delete ch.fx.grades;
+    if (n.quiz) { delete n.quiz.right.grades; if (!Object.keys(n.quiz.right).length) n.quiz.right = { happiness: 1 }; }
   }
 })();
 
-const DomerLife = { FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
+const DomerLife = { STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
 if (typeof module !== 'undefined' && module.exports) module.exports = DomerLife;
 else window.DomerLife = DomerLife;
