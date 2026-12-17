@@ -1088,7 +1088,7 @@ function swatches() {
   const styles = (list, attr, cur) => list.map(([v, t]) => `<button class="style${cur === v ? ' on' : ''}" data-${attr}="${v}">${t}</button>`).join('');
   const eyes = look.shades ? 'shades' : look.glasses ? 'glasses' : 'none';
   for (const b of document.querySelectorAll('[data-ctab]')) b.setAttribute('aria-selected', b.dataset.ctab === ctab);
-  $('cpane').innerHTML = ctab === 'body' ? sw('skin', 'Skin') + sw('hair', 'Hair color') + `<div class="clabel">Hairstyle</div><div class="sw" id="swStyle">${styles(AVATAR_OPTIONS.hairstyles, 'hairstyle', look.hs)}</div>`
+  $('cpane').innerHTML = ctab === 'body' ? sw('skin', 'Skin tone') + sw('hair', 'Hair color') + `<div class="clabel">Hairstyle</div><div class="sw" id="swStyle">${styles(AVATAR_OPTIONS.hairstyles, 'hairstyle', look.hs)}</div>`
     : ctab === 'clothes' ? sw('shirt', 'Shirt') + `<div class="clabel">Bottoms</div><div class="sw">${styles(AVATAR_OPTIONS.bottoms, 'bottom', look.bottom)}</div>` + sw('pants', look.bottom === 'skirt' ? 'Skirt color' : look.bottom === 'shorts' ? 'Shorts color' : 'Pants color')
     : `<div class="clabel">Hat</div><div class="sw">${styles(AVATAR_OPTIONS.hats, 'hat', look.hat)}</div>` + (look.hat !== 'none' ? sw('hatColor', 'Hat color') : '')
       + `<div class="clabel">Glasses</div><div class="sw">${styles(AVATAR_OPTIONS.eyes, 'eyes', eyes)}</div>`
@@ -1281,6 +1281,8 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.18', when: '2026-12-17 11:15', title: 'Skin tone', items: [
+    ['tune', 'The character creator says \u201cSkin tone\u201d instead of \u201cSkin\u201d.'] ] },
   { v: '1.17', when: '2026-12-17 11:10', title: 'Class streak challenge, no more circling', items: [
     ['tune', 'Prof. Ke\u2019s AI challenge: go to class at Mendoza 7 days in a row (studying alone in the library no longer counts; miss one day and it ends). The prize is now +16 Grades and $40 (was +12 Grades). The short version: class 3 days in a row for +7 Grades and $15.'],
     ['fix', 'Two people walking together could still run around each other when the leader turned back at the end of a path. Followers now trail at a set distance, aimed only by where the two of them stand, and people step aside instead of walking through each other.'] ] },

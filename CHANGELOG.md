@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.18 · Skin tone
+
+_2026-12-17 11:15_
+
+- **Changed:** The character creator says “Skin tone” instead of “Skin”.
+
 ## v1.17 · Class streak challenge, no more circling
 
 _2026-12-17 11:10_
