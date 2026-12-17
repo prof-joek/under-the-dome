@@ -58,19 +58,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #bucketCard .bt{display:block;font:900 19px/1 var(--disp);text-transform:uppercase;letter-spacing:.3px}
 #bucketCard .bs{display:block;font-size:11.5px;font-weight:600;color:#5a4a10;margin-top:3px;line-height:1.25}
 #bucketCard .bc{font:900 24px/1 var(--disp);color:#7a5a00;text-align:right;white-space:nowrap}
-#bucketCard .bc small{display:block;font:9px var(--pix);color:#7a5a00;margin-top:3px}
+#bucketCard .bc small{display:block;font:800 13px/1 var(--disp);letter-spacing:.4px;color:#7a5a00;margin-top:3px}
 #bucketCard.pop{animation:bucketPop .7s ease-out}
 @keyframes bucketGlow{50%{box-shadow:0 0 0 2px #15171c,0 4px 0 #7a5a00,0 0 26px rgba(255,200,60,.85)}}
 @keyframes bucketPop{0%{transform:scale(1)}30%{transform:scale(1.07)}100%{transform:scale(1)}}
-.st{display:grid;grid-template-columns:62px minmax(0,1fr) 24px;gap:7px;align-items:center;margin:3px 0}
-.st .pix{font-size:9px;color:#55585f}
+.st{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;gap:7px;align-items:center;margin:3px 0}
+.st .pix{font:800 14px/1 var(--disp);letter-spacing:.4px;color:#3d4049;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .st .bar{height:9px;background:#d9d3c2;border:1px solid #15171c;position:relative;overflow:hidden}
 .st .bar i{position:absolute;inset:0 auto 0 0;transition:width .4s}
 .st .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(21,23,28,.5) calc(10% - 1px) 10%)}
 .st b{font:800 17px/1 var(--disp);text-align:right;font-variant-numeric:tabular-nums}
 .st.low b{color:#c8322a;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
-.goal{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #15171c;margin-bottom:5px;padding-bottom:3px}.goal .pix{font-size:9px;color:#55585f}.goal b{font:900 26px/1 var(--disp);color:var(--navy)}
+.goal{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #15171c;margin-bottom:5px;padding-bottom:3px}.goal .pix{font:800 15px/1 var(--disp);letter-spacing:.4px;color:#3d4049}.goal b{font:900 26px/1 var(--disp);color:var(--navy)}
 #commit{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .cm{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#e4ddca;border-radius:2px;padding:3px 6px}
 .cm b{flex:1}.cm.hurt{background:#f2cfc6}
@@ -83,9 +83,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #clock .pips i{width:28px;height:8px}
 #menuPop{display:flex;flex-direction:column;gap:2px;align-items:stretch;min-width:200px;padding:5px;margin-top:-2px;background:#0d0f15;border:2px solid var(--gold);border-radius:4px;box-shadow:0 8px 18px rgba(0,0,0,.45)}#menuPop[hidden]{display:none}
 #menuPop .tool{justify-content:flex-start;height:34px;border:0;box-shadow:none;background:transparent;width:100%}#menuPop .tool:hover,#menuPop .tool:focus-visible{background:#2a2d36}
-#menuPop .tool.dev{color:#9fc0f0}#menuBtn.open{background:var(--gold);color:#15171c}
-.pips{display:flex;gap:3px;justify-content:flex-end;margin-top:6px}.pips i{width:20px;height:6px;background:rgba(255,255,255,.18)}.pips i.done{background:rgba(255,255,255,.5)}.pips i.on{background:var(--gold)}.sched{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.sched>.pix{min-width:64px;color:#55585f}.cm.inv{background:#dfeedd;justify-content:space-between}.cm.inv span{font-weight:700;color:#2f7a3a}.cm.inv.warn{background:#f6e2c8}.cm.inv.warn span{color:#b5561d}.pips i.job{background:repeating-linear-gradient(45deg,#2456c9 0 3px,#9fc0f0 3px 6px)}
+#menuPop .tool.dev{color:#9fc0f0}#menuPop .tool.danger{color:#ff6a5a}#menuBtn.open{background:var(--gold);color:#15171c}
+.pips{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;align-items:center;margin-top:6px}.pips .left{font:800 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;color:var(--paper);margin-right:7px;white-space:nowrap}.pips .left b{color:var(--gold);font-weight:900}.pips .left.zero b{color:var(--bad)}.pips i{width:20px;height:6px;background:rgba(255,255,255,.18)}.pips i.done{background:rgba(255,255,255,.5)}.pips i.on{background:var(--gold)}.sched{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.sched>.pix{min-width:64px;color:#55585f}.cm.inv{background:#dfeedd;justify-content:space-between}.cm.inv span{font-weight:700;color:#2f7a3a}.cm.inv.warn{background:#f6e2c8}.cm.inv.warn span{color:#b5561d}.pips i.job{background:repeating-linear-gradient(45deg,#2456c9 0 3px,#9fc0f0 3px 6px)}
 #examTxt b.ok{color:var(--good)}#examTxt b.no{color:var(--bad)}
+#tools .tool.pix{font:800 19px/1 var(--disp);letter-spacing:.6px}#menuPop .tool.pix{font-size:17px}
 #tools{position:absolute;right:var(--gr);top:calc(var(--st) + 150px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .tool{min-width:44px;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
 .tool svg{width:18px;height:18px}
@@ -112,7 +113,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .toast{font:900 24px/1 var(--disp);text-transform:uppercase;padding:4px 12px 5px;border-radius:2px;animation:rise 5s forwards}
 .toast.up{background:var(--good);color:#06240f}.toast.down{background:var(--bad);color:#2a0606}.toast.note{background:var(--paper);color:#15171c;font-size:18px}
 @keyframes rise{0%{transform:translateY(8px);opacity:0}6%{transform:none;opacity:1}85%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
-@media (max-width:620px){#leftcol{width:46vw}#clock{max-width:50vw;padding:7px 9px}#clock .pix{font-size:8px}#bucketCard{grid-template-columns:30px 1fr auto;gap:7px;padding:6px 8px}#bucketCard svg{width:30px;height:30px}#bucketCard .bt{font-size:15px}#bucketCard .bs{display:none}#bucketCard .bc{font-size:18px}#tip{font-size:11px}#stats{width:auto;right:auto;padding:8px 10px}.st{grid-template-columns:54px 70px 22px;margin:2px 0}#clock .day{font-size:21px}#tools{top:calc(var(--st) + 140px)}#prompt{font-size:20px}#banner{top:auto;bottom:calc(var(--sb) + 84px);font-size:16px}}
+@media (max-width:620px){.st{grid-template-columns:54px minmax(0,1fr) 22px;gap:5px}.st .pix,.goal .pix{font-size:11.5px;letter-spacing:.2px}.pips .left{flex-basis:100%;text-align:right;margin:0 0 3px;font-size:14px}#tools .tool.pix{font-size:16px}#leftcol{width:46vw}#clock{max-width:50vw;padding:7px 9px}#clock .pix{font-size:8px}#bucketCard{grid-template-columns:30px 1fr auto;gap:7px;padding:6px 8px}#bucketCard svg{width:30px;height:30px}#bucketCard .bt{font-size:15px}#bucketCard .bs{display:none}#bucketCard .bc{font-size:18px}#tip{font-size:11px}#stats{width:auto;right:auto;padding:8px 10px}.st{grid-template-columns:54px 70px 22px;margin:2px 0}#clock .day{font-size:21px}#tools{top:calc(var(--st) + 140px)}#prompt{font-size:20px}#banner{top:auto;bottom:calc(var(--sb) + 84px);font-size:16px}}
 </style>
   <div id="hud" hidden>
     <div id="leftcol">
@@ -143,7 +144,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div id="menuPop" hidden>
         <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: off</button>
         <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
-        <button class="tool dark pix" id="restartBtn">New semester</button>
+        <button class="tool dark pix danger" id="restartBtn">New semester</button>
         <button class="tool dark pix" id="devBtn" title="Shows the tools for looking inside the game">Developer mode: off</button>
         <button class="tool dark pix dev" id="inspectBtn" hidden>Inspect</button>
         <button class="tool dark pix dev" id="howBtn" hidden>Under the hood</button>
@@ -474,6 +475,13 @@ window.CampusMusic = (() => {
   // A cymbal: bright noise that rings.
   function crash(t, vol = .09, ring = .9) { const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); n.buffer = noise; n.loop = true; f.type = 'highpass'; f.frequency.value = 5200; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + ring); n.connect(f); f.connect(g); g.connect(bus); n.start(t); n.stop(t + ring + .05); }
 
+  // A carillon bell, like the Basilica's: a struck tone with the bell's own out-of-tune overtones, ringing on.
+  function bell(t, m, vol = .05, ring = 2.6) {
+    [[1, 1], [2, .55], [2.4, .35], [3, .3], [4.2, .18], [5.4, .1], [.5, .25]].forEach(([r, a]) => tone(t, hz(m) * r, .05, { wave: 'sine', vol: vol * a, attack: .002, release: ring * (r < 1.5 ? 1 : .55) }));
+  }
+  // The band's brass: warm horns for the hymn, brighter for the trumpets.
+  const horn = (s, m, d, vol, bright) => { tone(s, hz(m), d, { wave: 'sawtooth', cutoff: bright ? 2600 : 1300, vol, attack: .06, release: .25, vibrato: d > .5 ? .004 : 0 }); tone(s, hz(m), d, { wave: 'sawtooth', cutoff: bright ? 2600 : 1300, vol: vol * .6, attack: .07, release: .25, detune: 8 }); };
+  const timpani = (t, m, vol = .16) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(hz(m), t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + 1.2); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 1.3); drum(t, { vol: 0, snap: .02, snapHz: 300 }); };
   // Irish ornaments. The scale of D major, and the note just above or below m in it.
   const DMAJ = [2, 4, 6, 7, 9, 11, 1];
   const up = m => m + ([1, 2].find(k => DMAJ.includes((m + k) % 12)) || 2), down = m => m - ([1, 2].find(k => DMAJ.includes((m - k + 120) % 12)) || 2);
@@ -493,7 +501,13 @@ window.CampusMusic = (() => {
   // A real song form: intro, verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, final chorus.
   // Each bar: [chord (or two, 'Em/A'), melody as [note, length in eighth notes]].
   const PARTS = {
-    intro:  [['D', [['A4', 2], ['D5', 2], ['F#5', 4]]], ['A', [['E5', 2], ['A5', 2], ['A5', 4]]]],
+    // The Basilica bells ring the campus in.
+    intro:  [['D', [['D5', 2], ['A4', 2], ['F#5', 2], ['D5', 2]]], ['A', [['E5', 2], ['A4', 2], ['C#5', 2], ['A4', 2]]], ['G', [['B4', 2], ['D5', 2], ['G5', 4]]], ['A', [['A5', 4], ['A4', 4]]]],
+    // "The Irish Washerwoman": a traditional Irish jig (public domain), in G. Twelve triplet-eighths a bar.
+    wash:   [['G', [['B5', 1], ['G5', 1], ['G5', 1], ['D5', 1], ['G5', 1], ['G5', 1], ['B5', 1], ['G5', 1], ['B5', 1], ['D6', 1], ['C6', 1], ['B5', 1]]],
+             ['C/D7', [['C6', 1], ['A5', 1], ['A5', 1], ['E5', 1], ['A5', 1], ['A5', 1], ['C6', 1], ['A5', 1], ['C6', 1], ['E6', 1], ['D6', 1], ['C6', 1]]],
+             ['G', [['B5', 1], ['G5', 1], ['G5', 1], ['D5', 1], ['G5', 1], ['G5', 1], ['B5', 1], ['G5', 1], ['B5', 1], ['D6', 1], ['C6', 1], ['B5', 1]]],
+             ['D7/G', [['C6', 1], ['B5', 1], ['C6', 1], ['A5', 1], ['D6', 1], ['C6', 1], ['B5', 1], ['G5', 1], ['G5', 1], ['G5', 3]]]],
     verse:  [['D', [['F#5', 4], ['F#5', 2], ['G5', 2]]], ['D', [['A5', 4], ['F#5', 2], ['D5', 2]]], ['G', [['B4', 2], ['D5', 2], ['G5', 4]]], ['A', [['F#5', 2], ['E5', 6]]],
              ['D', [['F#5', 4], ['F#5', 2], ['G5', 2]]], ['Bm', [['B5', 4], ['A5', 2], ['F#5', 2]]], ['Em/A', [['G5', 2], ['F#5', 2], ['E5', 2], ['C#5', 2]]], ['D', [['D5', 8]]]],
     pre:    [['G', [['B4', 2], ['D5', 2], ['G5', 2], ['B5', 2]]], ['D', [['A5', 6], ['F#5', 2]]], ['Em', [['G5', 2], ['B5', 2], ['E5', 2], ['G5', 2]]], ['A', [['A5', 4], ['B5', 2], ['C#6', 2]]]],
@@ -507,9 +521,10 @@ window.CampusMusic = (() => {
     bridge: [['Bm', [['D5', 3], ['C#5', 1], ['B4', 4]]], ['F#m', [['C#5', 3], ['B4', 1], ['A4', 4]]], ['G', [['B4', 3], ['C#5', 1], ['D5', 2], ['G5', 2]]], ['D', [['F#5', 6], ['D5', 2]]],
              ['Bm', [['D5', 3], ['E5', 1], ['F#5', 4]]], ['G', [['G5', 3], ['F#5', 1], ['E5', 2], ['D5', 2]]], ['Em', [['E5', 2], ['G5', 2], ['B5', 4]]], ['A', [['A5', 4], ['A5', 2], ['C#6', 2]]]],
   };
-  const FORM = [['intro', 0], ['verse', 1], ['pre', 2], ['chorus', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['jig', 3], ['bridge', 1], ['chorus', 4]];   // [part, how full the band plays]
-  const SONG = []; { const seen = {}; for (const [part, full] of FORM) { const rep = seen[part] = (seen[part] || 0) + 1; PARTS[part].forEach((b, k) => SONG.push({ part, full, rep, k, n: PARTS[part].length, chord: b[0], tune: b[1], trip: part === 'jig' })); } }
-  const SONG_CH = { D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'], 'F#m': ['F#2', 'A2', 'C#3'] };
+  // The bells; the Washerwoman, twice; the hymn (verse, build, chorus); our own jig; the bridge; the hymn's big last chorus.
+  const FORM = [['intro', 0], ['wash', 2], ['wash', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['jig', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['bridge', 1], ['chorus', 4]];   // [part, how full the band plays]
+  const SONG = []; { const seen = {}; for (const [part, full] of FORM) { const rep = seen[part] = (seen[part] || 0) + 1; PARTS[part].forEach((b, k) => SONG.push({ part, full, rep, k, n: PARTS[part].length, chord: b[0], tune: b[1], trip: part === 'jig' || part === 'wash' })); } }
+  const SONG_CH = { C: ['C3', 'E3', 'G3'], D7: ['D3', 'F#3', 'C4'], D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'], 'F#m': ['F#2', 'A2', 'C#3'] };
   // One bar of the campus song, arranged for this time of day. E: the length of an eighth note right now.
   function songBar(S, t, arr, E) {
     const halves = S.chord.split('/'), big = S.full >= 3, last = S.k === S.n - 1, u = S.trip ? E * 2 / 3 : E;   // u: one melody step (a triplet-eighth in the jig)
@@ -517,7 +532,8 @@ window.CampusMusic = (() => {
     halves.forEach((c, h) => {
       const ch = chordOf(SONG_CH, c), s = t + h * 4 * E, n = halves.length === 1 ? 8 : 4;
       // the organ underneath: every chorus gets it, whatever the hour (this is what makes it sound like a hymn)
-      if (big) for (const m of ch) { tone(s, hz(m + 12), n * E * .98, { wave: 'sine', vol: .03 + (S.full === 4 ? .012 : 0), attack: .12, release: .5 }); tone(s, hz(m), n * E * .98, { vol: .016, attack: .15, release: .5 }); }
+      // the chorus is the band playing the hymn: warm brass chords and timpani, an organ underneath
+      if (big) { const bv = arr === 'evening' ? .011 : S.full === 4 ? .02 : .016; for (const m of ch) { horn(s, m + 12, n * E * .96, bv); tone(s, hz(m + 12), n * E * .98, { wave: 'sine', vol: .018, attack: .12, release: .5 }); } horn(s, ch[0], n * E * .96, bv * 1.2); if (arr !== 'evening') timpani(s, ch[0] - 12, S.full === 4 ? .2 : .14); }
       if (arr === 'morning') {
         tone(s, hz(ch[0] - 12), E * 1.7, { vol: .17, release: .15 });
         if (n === 8) tone(s + 4 * E, hz(ch[2] - 12), E * 1.5, { vol: S.full ? .12 : 0.0001, release: .15 });
@@ -544,29 +560,30 @@ window.CampusMusic = (() => {
     }
     if (arr === 'afternoon' && S.full >= 2 && S.part !== 'bridge') for (const e of [2, 6]) drum(t + e * E, { vol: 0, snap: .03, snapHz: 3000 });   // brushes
     if (S.part === 'bridge' && last && arr !== 'evening') for (let k = 0; k < 8; k++) drum(t + 4 * E + k * E / 2, { pitch: 110, vol: .05 + k * .02, snap: .01 + k * .006 });   // the bridge swells back into the last chorus
-    if (big && S.k === 0) { tone(t, hz(N('D6')), .12, { wave: 'sine', vol: .05, attack: .003, release: 1.6 }); tone(t, hz(N('A6')), .1, { wave: 'sine', vol: .02, attack: .003, release: 1.2 }); if (arr === 'morning') crash(t, .045, 1.1); }   // a bell rings in each chorus
+    if (big && S.k === 0) { bell(t, N('D6'), .045); bell(t + 4 * E, N('A5'), .035); if (arr === 'morning') crash(t, .045, 1.1); }   // the bells ring in each chorus
     if (arr === 'morning' || big) pipesDrone(t, 8 * E, arr === 'evening' ? .007 : big ? .013 : .01);   // uilleann-pipe drones
     else if (arr === 'evening') tone(t, hz(N('D3')), 8 * E, { wave: 'sine', vol: .035, attack: .3, release: .6 });
     // the melody: one voice in the verses, two the second time and in every chorus, a high descant over the final chorus
     let e = 0; const ch0 = chordOf(SONG_CH, halves[0]), two = big || S.rep > 1;
     for (const [nm, len] of S.tune) {
       const m = N(nm), lilt = arr === 'morning' && e % 2 ? E * .13 : 0, s = t + e * E + lilt, d = len * E * .92 - lilt, long = len >= 4;
-      if (S.part === 'intro') { tone(s, hz(m), .12, { wave: 'sine', vol: .07, attack: .004, release: 1.4 }); tone(s, hz(m + 12), .1, { wave: 'sine', vol: .02, attack: .004, release: 1 }); e += len; continue; }   // the intro is just bells
+      if (S.part === 'intro') { bell(s, m, arr === 'evening' ? .05 : .065); if (len >= 4) bell(s, m - 12, .035, 3.2); e += len; continue; }   // the intro is the Basilica bells
       if (arr === 'morning') {
         if (len >= 2) ornament(s, m, d, 'whistle', .07);
         tone(s, hz(m), d, { wave: 'whistle', vol: .085, attack: .014, release: .1, vibrato: long ? .012 : 0, bend: long ? -.02 : 0 });
-        if (big) fiddle(s, m - 12, d, .022);
+        if (big) horn(s, m, d, .03, true);   // the trumpets take the tune in the chorus
         if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'whistle', vol: .04, attack: .02, release: .1 });
       } else if (arr === 'afternoon') {
         tone(s, hz(m), d, { vol: .09, attack: .04, release: .4, vibrato: .006 });
         if (len >= 2) ornament(s, m, d, 'triangle', .06);
-        fiddle(s, m, d, big ? .03 : .018);
+        fiddle(s, m, d, big ? .022 : .018); if (big) horn(s, m - 12, d, .026);
         if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'sine', vol: .04, attack: .06, release: .4 });
       } else {
         // a low whistle: breathy, an octave down, slow vibrato. The sound of a slow Irish air.
         tone(s, hz(m - 12), len * E * .97, { wave: 'whistle', vol: .07, attack: .09, release: .7, vibrato: .01 });
         tone(s, hz(m - 12), len * E * .97, { wave: 'sine', vol: .05, attack: .08, release: .7, vibrato: .008 });
         if (long) ornament(s, m - 12, len * E * .97, 'whistle', .045);
+        if (big) horn(s, m - 12, d, .016);
         if (two) tone(s, hz(m - 12 - below(m, ch0)), d, { wave: 'sine', vol: .035, attack: .15, release: .6 });
       }
       if (S.full === 4 && long) tone(s, hz(m + 12 - (arr === 'evening' ? 12 : 0) + 0), d, { wave: 'sine', vol: .022, attack: .1, release: .8, vibrato: .006 });   // the descant
@@ -584,12 +601,13 @@ window.CampusMusic = (() => {
       if (arr === 'morning') for (let k = 0; k < 6; k++) bodhran(s + k * u, k === 0 || k === 3);
       if (arr === 'afternoon') for (const k of [0, 3]) drum(s + k * u, { vol: 0, snap: .03, snapHz: 3000 });
     });
-    pipesDrone(t, 12 * u, arr === 'evening' ? .006 : .011);
+    if (S.part !== 'wash') pipesDrone(t, 12 * u, arr === 'evening' ? .006 : .011);
+    else { for (const nm of ['G2', 'D3']) tone(t, hz(N(nm)), 12 * u, { wave: 'sawtooth', cutoff: 700, vol: arr === 'evening' ? .005 : .009, attack: .25, release: .5 }); }
     let e = 0;
     for (const [nm, len] of S.tune) {
       const m = N(nm), s = t + e * u, d = len * u * .9;
       if (arr === 'evening') { tone(s, hz(m - 12), d, { wave: 'whistle', vol: .065, attack: .05, release: .5, vibrato: d > .4 ? .01 : 0 }); if (len >= 2) ornament(s, m - 12, d, 'whistle', .04); }
-      else { tone(s, hz(m), d, { wave: 'whistle', vol: .08, attack: .01, release: .06, vibrato: len >= 3 ? .01 : 0 }); fiddle(s, m - 12, d, .026); if (len >= 2) ornament(s, m, d, 'whistle', .06); }
+      else { tone(s, hz(m), d, { wave: 'whistle', vol: .08, attack: .01, release: .06, vibrato: len >= 3 ? .01 : 0 }); if (S.rep > 1 || S.part === 'jig') fiddle(s, m - 12, d, .026); if (len >= 2 || (e % 3 === 0 && S.part === 'wash' && S.rep > 1)) ornament(s, m, d, 'whistle', .06); }
       e += len;
     }
   }
@@ -608,12 +626,29 @@ window.CampusMusic = (() => {
              ['Bb', [['Bb5', 1.5], ['F5', .5], ['D5', 1], ['F5', 1]]], ['Bb7', [['D5', 1], ['F5', 1], ['Ab5', 2]]], ['Eb', [['G5', 1.5], ['Eb5', .5], ['Bb4', 1], ['Eb5', 1]]], ['Cm', [['C5', 1], ['Eb5', 1], ['G5', 1.5], ['F5', .5]]],
              ['Bb', [['F5', 2], ['D5', 1], ['Bb4', 1]]], ['Gm', [['Bb4', 1], ['D5', 1], ['G5', 1], ['F5', 1]]], ['F7', [['Eb5', 1.5], ['C5', .5], ['A4', 1], ['C5', 1]]], ['Bb', [['Bb4', 1], ['F4', 1], ['Bb4', 2]]]],
     drums: [[null, []], [null, []], [null, []], [null, []]],
+    // the band plays "The Irish Washerwoman" (traditional, public domain) as a jig, in Bb: brass, piccolos, and a jig beat
+    irish: [['Bb', null, 0], ['Eb/F7', null, 1], ['Bb', null, 2], ['F7/Bb', null, 3], ['Bb', null, 0], ['Eb/F7', null, 1], ['Bb', null, 2], ['F7/Bb', null, 3]],
   };
-  const GSONG = []; { const seen = {}; for (const part of ['fanfare', 'verse', 'chorus', 'drums', 'chorus']) { const rep = seen[part] = (seen[part] || 0) + 1; GPARTS[part].forEach((b, k) => GSONG.push({ part, rep, k, n: GPARTS[part].length, chord: b[0], tune: b[1] })); } }
+  const GSONG = []; { const seen = {}; for (const part of ['fanfare', 'verse', 'chorus', 'irish', 'drums', 'chorus']) { const rep = seen[part] = (seen[part] || 0) + 1; GPARTS[part].forEach((b, k) => GSONG.push({ part, rep, k, n: GPARTS[part].length, chord: b[0], tune: b[1], wash: b[2] })); } }
   const GD_CH = { Bb: ['Bb2', 'D3', 'F3'], F: ['F2', 'A2', 'C3'], Eb: ['Eb2', 'G2', 'Bb2'], Gm: ['G2', 'Bb2', 'D3'], C7: ['C3', 'E3', 'Bb3'], Bb7: ['Bb2', 'D3', 'Ab3'], Cm: ['C3', 'Eb3', 'G3'], F7: ['F2', 'A2', 'Eb3'] };
   const snare = (t, v = .09) => drum(t, { vol: 0, snap: v, snapHz: 2400 });
   function gamedayBar(S, t) {
     const B = GD_B;
+    if (S.part === 'irish') {   // the band's Irish jig: oom-pa-pa in 6/8, trumpets and piccolos on the tune
+      const U3 = B / 3, halves = S.chord.split('/');
+      halves.forEach((c, h) => { const ch = chordOf(GD_CH, c), s = t + h * 2 * B;
+        tone(s, hz(ch[0] - 12), U3 * 1.6, { wave: 'sawtooth', cutoff: 600, vol: .16, release: .1 }); tone(s + 3 * U3, hz(ch[2] - 24 + 12 * (ch[2] - 24 < ch[0] - 12 ? 1 : 0)), U3 * 1.6, { wave: 'sawtooth', cutoff: 600, vol: .13, release: .1 });
+        for (const k of [1, 2, 4, 5]) ch.forEach(m => tone(s + k * U3, hz(m + 12), U3 * .6, { wave: 'sawtooth', cutoff: 1400, vol: .018, release: .06 }));
+        drum(s, { pitch: 88, vol: .25, snap: .02, decay: .3 }); drum(s + 3 * U3, { pitch: 88, vol: .18, snap: .015, decay: .3 });
+        for (const k of [0, 2, 3, 5]) snare(s + k * U3, k % 3 ? .04 : .08); });
+      if (S.k === 0 && S.rep === 1) crash(t, .08, 1.1);
+      let e = 0;
+      for (const [nm, len] of PARTS.wash[S.wash][1]) { const m = N(nm) + 3, s = t + e * U3, d = len * U3 * .85;
+        tone(s, hz(m - 12), d, { wave: 'sawtooth', cutoff: 2600, vol: .055, attack: .015, release: .05 }); tone(s, hz(m - 12), d, { wave: 'square', cutoff: 1800, vol: .022, attack: .015, release: .05 });
+        if (S.k >= 4) tone(s, hz(m), d, { wave: 'whistle', vol: .04, attack: .008, release: .04 });   // the piccolos join the second time
+        e += len; }
+      return;
+    }
     if (S.part === 'drums') {   // the drumline alone: a cadence that gets busier, then a roll back into the song
       const P = [[0, 1, 1.5, 2, 3, 3.5], [0, .5, 1, 1.5, 2, 2.75, 3, 3.5], [0, .75, 1, 1.5, 2, 2.5, 2.75, 3, 3.5], [0, 1, 2]][S.k];
       for (const b of P) snare(t + b * B, b % 1 ? .06 : .1);
@@ -621,7 +656,7 @@ window.CampusMusic = (() => {
       for (const b of [1, 3]) drum(t + b * B, { pitch: 200, vol: .09, snap: .03, snapHz: 1200, decay: .12 });   // tenor drums answer
       if (S.k === 3) { for (let k = 0; k < 12; k++) snare(t + 3 * B + k * B / 12, .03 + k * .007); crash(t, .05, .5); }
       // the pipes join the drumline with the first half of the campus jig, over a reedy Bb drone
-      const J = PARTS.jig[S.k], U3 = B / 3; let e = 0;
+      const J = PARTS.jig[S.k], U3 = B / 3; let e = 0;   // (the pipes play our own jig; the band just played the Washerwoman)
       for (const nm of ['Bb2', 'F3', 'Bb3']) tone(t, hz(N(nm)), 4 * B, { wave: 'sawtooth', cutoff: 1000, vol: .012, attack: .1, release: .3 });
       for (const [nm, len] of J[1]) { const m = N(nm) - 4, s = t + e * U3, d = len * U3 * .9; tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 3200, vol: .035, attack: .01, release: .04 }); tone(s, hz(m), d, { wave: 'square', cutoff: 2400, vol: .02, attack: .01, release: .04 }); if (len >= 2) tone(s - .025, hz(up(m + 4) - 4), .022, { wave: 'sawtooth', cutoff: 3200, vol: .03, attack: .002, release: .01 }); e += len; }
       return;
@@ -663,15 +698,17 @@ window.CampusMusic = (() => {
   function tick() {
     while (barTime < ctx.currentTime + 1.2) {
       if (track === 'gameday') { gamedayBar(GSONG[bar % GSONG.length], barTime); barTime += 4 * GD_B; bar = (bar + 1) % GSONG.length; if (bar === 0) bar = 4; continue; }   // after the first time, skip the fanfare
-      E += (60 / JIG_TEMPO[arr] / 2 - E) * .5;   // ease toward the new tempo over a couple of bars
+      E = 60 / JIG_TEMPO[arr] / 2;   // the new time of day's tempo, right away
       songBar(SONG[bar % SONG.length], barTime, arr, E); barTime += 8 * E; bar = (bar + 1) % SONG.length; if (!bar) loop++;
     }
   }
   // A fresh bus for a different song; the old one fades out with whatever it had queued.
-  function freshBus(fadeIn) {
-    if (bus) { const old = bus; old.gain.cancelScheduledValues(ctx.currentTime); old.gain.setValueAtTime(old.gain.value, ctx.currentTime); old.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5); setTimeout(() => old.disconnect(), 3000); }
+  // keep: stay at the same place in the song (a time-of-day change), instead of starting over.
+  function freshBus(fadeIn, fadeOut = 1.5, keep = false) {
+    if (bus) { const old = bus; old.gain.cancelScheduledValues(ctx.currentTime); old.gain.setValueAtTime(old.gain.value, ctx.currentTime); old.gain.linearRampToValueAtTime(0, ctx.currentTime + fadeOut); setTimeout(() => old.disconnect(), fadeOut * 1000 + 1500); }
     bus = ctx.createGain(); bus.gain.setValueAtTime(0, ctx.currentTime); bus.gain.linearRampToValueAtTime(1, ctx.currentTime + fadeIn); bus.connect(master);
-    bar = 0; loop = 0; barTime = ctx.currentTime + .3;
+    if (!keep) { bar = 0; loop = 0; }
+    barTime = ctx.currentTime + .05;
   }
   function start() {
     if (!ctx) setup();
@@ -692,11 +729,13 @@ window.CampusMusic = (() => {
     toggle() { wanted = !on; try { localStorage.setItem('underTheDome.music', wanted ? 'on' : 'off'); } catch (e) {} try { wanted ? start() : stop(); } catch (e) {} return wanted; },
     // which theme should play; switching cross-fades over about a second
     setTrack(name) {
-      if (!(campus(name) || name === 'gameday') || (name === track && (name === 'gameday' || name === arr))) return;
+      if (!(campus(name) || name === 'gameday')) return;
+      if (campus(name) ? track === 'campus' && name === arr : track === 'gameday') return;   // already playing it (this runs every frame)
       const wasGame = track === 'gameday';
       if (campus(name)) { arr = name; track = 'campus'; } else track = 'gameday';
-      // campus to campus: keep playing, the next bar just changes arrangement. To or from Saturday: cross-fade to the other song.
-      if (on && ctx && (wasGame || track === 'gameday')) { try { if (track === 'campus') E = 60 / JIG_TEMPO[arr] / 2; freshBus(1.6); } catch (e) {} }
+      // campus to campus: a quick half-second cross-fade to the new arrangement, at the same place in the song.
+      // To or from Saturday: a slightly longer cross-fade into the other song.
+      if (on && ctx) { try { if (track === 'campus') E = 60 / JIG_TEMPO[arr] / 2; if (wasGame || track === 'gameday') freshBus(.8, .8); else freshBus(.35, .5, true); } catch (e) {} }
     },
   };
 })();
@@ -789,7 +828,10 @@ function hud() {
   const ex = game.nextExam;
   const acts = game.isNight ? 0 : game.freeActions();
   $('examTxt').innerHTML = ex ? `${esc(ex.name)} ${ex.day === game.day ? 'tonight' : 'day ' + ex.day}: prep <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${Math.min(game.studyCount, ex.need)}/${ex.need}</b>` : 'Exams done';
-  $('pips').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < game.slot ? 'done' : i === game.slot ? 'on' : ''}${i < 3 && game.blockAt(i) ? ' job' : ''}"></i>`).join('');
+  // how many actions are still yours today (time taken by a job or a booked slot doesn't count)
+  let left = 0; for (let s = game.slot; s < 3; s++) if (!game.blockAt(s)) left++;
+  if (game.isNight) left = 0;
+  $('pips').innerHTML = `<span class="left${left ? '' : ' zero'}">${game.isNight ? 'Night: <b>sleep</b>' : `<b>${left}</b> action${left === 1 ? '' : 's'} left`}</span>` + [0, 1, 2, 3].map(i => `<i class="${i < game.slot ? 'done' : i === game.slot ? 'on' : ''}${i < 3 && game.blockAt(i) ? ' job' : ''}"></i>`).join('');
   $('banner').hidden = !game.isNight || game.over;
   if (!$('diary').hidden) drawDiary();
   if (!$('inspect').hidden) drawState();
@@ -1259,7 +1301,7 @@ const LEGAL_HTML = `<div class="legal">
   <h3>No rights granted</h3>
   <p>All rights reserved. Nothing here grants anyone a license to copy, reproduce, distribute, publish, sell, sublicense, publicly perform or display, or create derivative works from this game or any part of it, including its code, art, music and text, except that students enrolled in ITAO 20210 may view, play, read and run it for their coursework. Any other use requires written permission.</p>
   <h3>Music</h3>
-  <p>The music is original. It is written in the style of a school hymn and a marching-band fight song, and does not reproduce any University song, recording or arrangement.</p>
+  <p>The music is original, except for "The Irish Washerwoman," a traditional Irish jig in the public domain. It is written in the style of a school hymn, Irish dance tunes and a marching-band fight song, and does not reproduce any University song, recording or arrangement.</p>
   <h3>No warranty</h3>
   <p>The game is provided "as is," without warranty of any kind. To the fullest extent the law allows, the author is not liable for any claim or damage arising from its use. Nothing in it is academic, financial, medical or career advice.</p>
   <h3>The class leaderboard</h3>

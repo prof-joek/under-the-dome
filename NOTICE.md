@@ -10,7 +10,7 @@
 
 **No license is granted.** All rights reserved. This repository is public so that students can read it, but nothing here grants a license to copy, reproduce, distribute, publish, sell, sublicense, publicly perform or display, or create derivative works from this game or any part of it, including its code, art, music and text, except that students enrolled in ITAO 20210 may view, play, read and run it for their coursework. Any other use requires written permission.
 
-**Music.** The music is original, written in the style of a school hymn and a marching-band fight song. It does not reproduce any University song, recording or arrangement.
+The music is original, except for "The Irish Washerwoman," a traditional Irish jig in the public domain. It is written in the style of a school hymn, Irish dance tunes and a marching-band fight song, and does not reproduce any University song, recording or arrangement.
 
 **No warranty.** Provided "as is," without warranty of any kind. To the fullest extent the law allows, the author is not liable for any claim or damage arising from its use.
 
