@@ -237,23 +237,31 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .logo h1 span{color:var(--gold)}
 .logo .dust{display:flex;gap:8px;margin-top:10px;transform:skewX(-9deg)}.logo .dust i{height:9px;background:var(--gold)}.logo .dust i:nth-child(1){width:clamp(110px,32vw,280px)}.logo .dust i:nth-child(2){width:24px;opacity:.7}.logo .dust i:nth-child(3){width:10px;opacity:.45}
 .logo p{font-weight:600;font-size:18px;max-width:34ch;margin:12px 0 0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-.make{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
-.creator{padding:12px 14px;display:flex;gap:14px;align-items:center}
-#preview{width:110px;height:138px;image-rendering:pixelated;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;flex:none}
+#title{justify-content:flex-start}
+#title .make{margin-top:auto}   /* sits at the bottom, but overflow scrolls down rather than off the top */
+.tleft .logo h1{white-space:nowrap;font-size:clamp(48px,min(8vw,11vh),100px)}
+.make{display:grid;grid-template-columns:minmax(0,520px) 410px 360px;gap:18px;align-items:end;justify-content:start}
+.tleft{display:flex;flex-direction:column;gap:14px;min-width:0}
+.make>.lbplate{align-self:end}
+.clabel{display:block;font:800 15px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#55585f;margin-top:4px}
+.cfields{min-width:0;flex:1}
+.hallpick{display:flex;align-items:center;gap:10px;margin:5px 0 8px;flex-wrap:wrap}
+#dormSel{font:700 17px var(--body);min-height:44px;padding:6px 10px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;max-width:100%}
+#dormSel:focus{outline:3px solid var(--gold);outline-offset:1px}
+#dormFlag .pennant{height:30px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}.trio .btn.sm{font-size:15px;padding:6px 6px;width:100%}
+@media (max-width:1100px){.make{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.make>.lbplate{grid-column:1/-1;width:100%;align-self:start}}
+@media (max-width:760px){.make{grid-template-columns:minmax(0,1fr)}}
+.creator{padding:14px 16px;display:flex;gap:16px;align-items:center}
+#preview{width:132px;height:166px;image-rendering:pixelated;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;flex:none}
 .sw{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
-.swatch{width:34px;height:34px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c}
+.swatch{width:38px;height:38px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c}
 .swatch.on{outline:3px solid var(--gold);outline-offset:1px}
-.make{flex-wrap:nowrap}.creator{flex:0 1 640px}.startcol{flex:0 0 460px}
-@media (max-width:900px){.make{flex-wrap:wrap}.creator{flex-basis:100%}}
 @media (max-height:900px){.logo h1{font-size:clamp(44px,9vh,92px)}.logo p{margin-top:8px}}
-@media (max-height:860px){.logo p{display:none}.swatch{width:28px;height:28px}.sw{margin:3px 0 5px}.style{height:30px}.dormb{height:25px}#preview{width:96px;height:120px}}
-.dorms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 4px}
-.dormgroup{grid-column:1/-1;font:9px var(--pix);text-transform:uppercase;letter-spacing:.05em;color:#55585f;margin-top:2px}
-.dormb{display:flex;align-items:center;gap:4px;height:27px;padding:0 5px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;font:800 14px/1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden}
-.dormb i{width:10px;height:18px;flex:none;border:1px solid #15171c}.dormb.on{background:var(--gold)}
-.dormnote{font-size:13px;font-weight:600;color:#55585f;max-width:52ch}
-.style{height:34px;padding:0 12px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c;font:800 17px/1 var(--disp);text-transform:uppercase;background:#fff;color:#15171c}.style.on{background:var(--gold)}
-.startcol{display:flex;flex-direction:column;gap:8px;min-width:220px}
+@media (max-height:860px){.logo p{display:none}}
+.dormnote{font-size:15px;font-weight:600;color:#55585f;max-width:46ch;line-height:1.35}
+.style{height:38px;padding:0 14px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c;font:800 17px/1 var(--disp);text-transform:uppercase;background:#fff;color:#15171c}.style.on{background:var(--gold)}
+.startcol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .howto{padding:12px 14px 10px;font-size:17px;line-height:1.4}
 .howto>b{font:900 26px/1 var(--disp);text-transform:uppercase}
 .btn.sm{font-size:17px;min-height:38px;padding:6px 10px;background:#15171c;color:var(--paper);border-color:#15171c}
@@ -263,6 +271,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .steps4 .bucketline{display:inline-block;background:#fff4cf;border:2px solid #c99700;border-radius:2px;padding:1px 5px;font-weight:700}
 .startcol .btn.go{font-size:32px;min-height:64px}
 .keys{font-size:14px;color:var(--mute);font-weight:600}
+@media (max-height:760px){.keys:not(:last-child){display:none}}
 .keys kbd{font:9px var(--pix);background:var(--paper);color:#15171c;padding:3px 5px;border-radius:2px}
 #end .card{margin:auto;width:min(560px,100%);padding:18px}
 #end .big{font:900 120px/.8 var(--disp);color:var(--navy);flex:none}
@@ -277,8 +286,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:520px){.erow{grid-template-columns:70px minmax(0,1fr) 26px}.erow em{grid-column:1/-1;margin-top:-3px}}
 #end h2{font:900 40px/.9 var(--disp);text-transform:uppercase;margin:0 0 6px}
 /* class leaderboard */
-.titletop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.lbplate{width:380px;max-width:100%;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbplate{width:100%;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .lbplate>b,#scores h2,.lbend>b{font:900 24px/1 var(--disp);text-transform:uppercase;margin:0}
 .lbname{display:flex;flex-direction:column;gap:4px}.lbname label{font-weight:700;font-size:14px;color:#55585f}
 .lbname input{font:700 18px var(--body);padding:8px 10px;min-height:44px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;width:100%}
@@ -300,26 +308,27 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #scores .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;padding-right:44px}
 #scores .x{position:absolute;top:10px;right:10px;width:44px;height:44px;font:900 22px/1 var(--disp);background:#15171c;color:var(--paper);border:0;border-radius:2px;cursor:pointer}
 .lbend{margin:12px 0;padding:12px;border:2px solid #15171c;border-radius:3px;background:#fff;display:flex;flex-direction:column;gap:8px}
-@media(max-width:900px){.titletop{flex-direction:column}.lbplate{width:100%}}
 @media(max-width:520px){.hs{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:8px}.hs canvas{width:36px;height:45px}.hs .pts b{font-size:21px}}
 #loading{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gr) calc(var(--sb) + 34px) var(--gl);z-index:6}
 #loading h2{font:900 clamp(54px,14vw,110px)/.85 var(--disp);text-transform:uppercase;margin:0 0 10px}
 #loading .lbar{height:10px;background:rgba(255,255,255,.1);max-width:520px}#loading .lbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 </style>
   <section id="title" class="screen" hidden>
-    <div class="titletop">
-      <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
-      <div class="lbplate plate" id="lbTitle">
-        <b>Class leaderboard</b>
-        <div class="lbname"><label for="lbNameInput">Your name on the leaderboard</label><input id="lbNameInput" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."></div>
-        <div id="lbMini"></div>
-        <button class="btn sm" id="scoresBtn" style="width:100%">All high scores</button>
-      </div>
-    </div>
     <div class="make">
-      <div class="creator plate">
-        <canvas id="preview" width="44" height="56"></canvas>
-        <div><div class="pix" style="color:#55585f">Shirt</div><div class="sw" id="swShirt"></div><div class="pix" style="color:#55585f">Hair</div><div class="sw" id="swHair"></div><div class="pix" style="color:#55585f">Skin</div><div class="sw" id="swSkin"></div><div class="pix" style="color:#55585f">Hair length</div><div class="sw" id="swStyle"></div><div class="pix" style="color:#55585f">Your dorm</div><div class="dorms" id="swDorm"></div><div class="dormnote" id="dormNote"></div></div>
+      <div class="tleft">
+      <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+        <div class="creator plate">
+          <canvas id="preview" width="44" height="56"></canvas>
+          <div class="cfields">
+            <div class="clabel">Shirt</div><div class="sw" id="swShirt"></div>
+            <div class="clabel">Hair</div><div class="sw" id="swHair"></div>
+            <div class="clabel">Skin</div><div class="sw" id="swSkin"></div>
+            <div class="clabel">Hair length</div><div class="sw" id="swStyle"></div>
+            <label class="clabel" for="dormSel">Your hall</label>
+            <div class="hallpick"><select id="dormSel"></select><span id="dormFlag"></span></div>
+            <div class="dormnote" id="dormNote"></div>
+          </div>
+        </div>
       </div>
       <div class="startcol">
         <div class="howto plate">
@@ -330,15 +339,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
             <li><b>Pass two exams.</b> <span id="howClass"></span></li>
             <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
           </ol>
-          <button class="btn sm" id="guideBtn2" style="width:100%;margin-top:4px">Full rules and who's who</button>
-          <button class="btn sm" id="fullBtn2" style="width:100%;margin-top:4px">Play full screen</button>
-          <button class="btn sm" id="musicBtn2" style="width:100%;margin-top:4px">Music: on</button>
+          <div class="trio"><button class="btn sm" id="guideBtn2">Full rules</button><button class="btn sm" id="fullBtn2">Play full screen</button><button class="btn sm" id="musicBtn2">Music: on</button></div>
         </div>
         <button class="btn go" id="startBtn">Start semester</button>
         <button class="btn" id="continueBtn" hidden>Continue</button>
         <div class="keys">Keyboard only: <kbd>WASD</kbd> walk, and choose in menus · <kbd>Space</kbd> or <kbd>Enter</kbd> talk, enter, pick · <kbd>Esc</kbd> or <kbd>X</kbd> back · <kbd>Q</kbd> <kbd>E</kbd> turn</div>
         <div class="keys"><kbd>1</kbd>–<kbd>9</kbd> or <kbd>W</kbd> <kbd>S</kbd> pick · <kbd>Esc</kbd> close · <kbd>L</kbd> diary · <kbd>G</kbd> guide · <kbd>P</kbd> people · <kbd>T</kbd> tips · <kbd>M</kbd> music · <kbd>B</kbd> bucket list · <kbd>R</kbd> restart · <kbd>I</kbd> inspect · <kbd>H</kbd> how it's built · <kbd>Tab</kbd> everything else</div>
         <div class="keys" style="font-size:12.5px">A class project. All characters' lines are fictional.</div>
+      </div>
+      <div class="lbplate plate" id="lbTitle">
+        <b>Class leaderboard</b>
+        <div class="lbname"><label for="lbNameInput">Your name on the leaderboard</label><input id="lbNameInput" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."></div>
+        <div id="lbMini"></div>
+        <button class="btn sm" id="scoresBtn" style="width:100%">All high scores</button>
       </div>
     </div>
   </section>
@@ -828,9 +841,9 @@ function toggleDrawer(id, tab) {
 function swatches() {
   for (const [el, key] of [['swShirt', 'shirt'], ['swHair', 'hair'], ['swSkin', 'skin']])
     $(el).innerHTML = AVATAR_OPTIONS[key].map(c => `<button class="swatch${look[key] === c ? ' on' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" data-look="${key}" data-c="${c}" aria-label="${key} colour"></button>`).join('');
-  const dormBtn = ([id, d]) => `<button class="dormb${look.dorm === id ? ' on' : ''}" data-dorm="${id}" aria-label="${esc(d.name)}"><i style="background:linear-gradient(#${d.colors[0].toString(16).padStart(6, '0')} 50%,#${d.colors[1].toString(16).padStart(6, '0')} 50%)"></i>${esc(d.short || d.name.replace(' Family Hall', '').replace(' Hall', ''))}</button>`;
   const halls = Object.entries(DL.DORMS);
-  $('swDorm').innerHTML = [['women', 'Women\u2019s halls'], ['men', 'Men\u2019s halls'], ['mixed', 'Co-ed community']].map(([t, name]) => `<div class="dormgroup">${name}</div>` + halls.filter(([, d]) => d.type === t).map(dormBtn).join('')).join('');
+  $('dormSel').innerHTML = [['women', 'Women\u2019s halls'], ['men', 'Men\u2019s halls'], ['mixed', 'Co-ed community']].map(([t, name]) => `<optgroup label="${name}">` + halls.filter(([, d]) => d.type === t).map(([id, d]) => `<option value="${id}"${look.dorm === id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>').join('');
+  $('dormFlag').innerHTML = pennant(look.dorm);
   const D = DL.DORMS[look.dorm]; $('dormNote').textContent = `${D.name}${D.mascot ? ' ' + D.mascot : ''} (${D.type === 'women' ? 'women\u2019s hall' : D.type === 'men' ? 'men\u2019s hall' : 'co-ed community'}). Signature event: ${D.event.label} (${D.event.weekday}s). Friday to Sunday nights: ${Object.entries(D.nightly).map(([k, v]) => '+' + v + ' ' + DL.STAT_LABEL[k]).join(', ')}.`;
   $('swStyle').innerHTML = [['Short', false], ['Long', true]].map(([t, v]) => `<button class="style${look.long === v ? ' on' : ''}" data-hairstyle="${v}">${t}</button>`).join('');
 }
@@ -848,8 +861,10 @@ function fitTitle() {
   const t = $('title'), m = t.querySelector('.make');
   if (t.hidden || !m) return;
   m.style.zoom = 1;
-  const free = t.clientHeight - (t.scrollHeight - m.offsetHeight);
-  m.style.zoom = Math.max(.55, Math.min(.9, free / m.offsetHeight));
+  if (innerWidth <= 1100) return;   // narrow windows stack the columns and scroll instead
+  const cs = getComputedStyle(t), h = t.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), w = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const used = Math.max(...[...m.children].map(c => c.offsetLeft + c.offsetWidth)) - m.offsetLeft;   // the columns' real width, not the grid box
+  m.style.zoom = Math.max(.6, Math.min(1.2, h / m.offsetHeight, w / used));
 }
 function showTitle() {
   mode = 'title'; closeAll(); $('end').hidden = true; $('hud').hidden = true; $('title').hidden = false;
@@ -939,13 +954,13 @@ function pennant(hall) {
 function hsRow(p, i) {
   const me = lbName() && p.name.toLowerCase() === lbName().toLowerCase();
   const tier = p.rank || rankOf(p.score), letter = p.survived ? DL.GRADE_SCALE.find(([m]) => p.grade >= m)[1] : 'F';
-  return `<div class="hs${me ? ' me' : ''}"><span class="n">${i + 1}</span><canvas width="48" height="60" data-look="${esc(JSON.stringify(p.look || {}))}"></canvas>
+  return `<div class="hs${me ? ' me' : ''}"><span class="n">${i + 1}</span><canvas width="48" height="60" data-avatar="${esc(JSON.stringify(p.look || {}))}"></canvas>
     <div class="who"><b>${esc(p.name)}</b><span>${pennant(p.hall)}<span>Grade ${esc(letter)} · ${p.bucket} bucket</span></span></div>
     <div class="pts"><b>${Number(p.score).toLocaleString()}</b><span class="tier ${TIER_CLASS[tier] || ''}">${esc(tier || 'Unranked')}</span></div></div>`;
 }
 function paintAvatars(root) {
-  for (const c of root.querySelectorAll('canvas[data-look]')) {
-    let l = {}; try { l = JSON.parse(c.dataset.look); } catch (e) {}
+  for (const c of root.querySelectorAll('canvas[data-avatar]')) {
+    let l = {}; try { l = JSON.parse(c.dataset.avatar); } catch (e) {}
     const lk = { skin: l.skin ?? AVATAR_OPTIONS.skin[0], hair: l.hair ?? AVATAR_OPTIONS.hair[1], shirt: l.shirt ?? AVATAR_OPTIONS.shirt[0], pants: 0x3a5a8a, shoes: 0xf0ede4, long: !!l.long };
     try { world.portrait(c, 'player', lk, 0); } catch (e) {}
   }
@@ -1003,7 +1018,7 @@ function saveName(input, send) {
   renderLB();
   if (send && v && mode === 'end' && game && game.over) lbSubmit(game.report());
 }
-document.addEventListener('change', e => { if (e.target.id === 'lbNameInput') saveName(e.target, false); });
+document.addEventListener('change', e => { if (e.target.id === 'lbNameInput') saveName(e.target, false); if (e.target.id === 'dormSel') { look.dorm = e.target.value; swatches(); } });
 document.addEventListener('click', e => { if (e.target.id === 'scores') closeScores(); });
 function openScores() { $('scores').hidden = false; renderLB(); lbLoad(); $('scoresClose').focus({ preventScroll: true }); }
 function closeScores() { $('scores').hidden = true; }
@@ -1066,7 +1081,10 @@ function sheetKey(e) {
 // ---------- input: keyboard, pointer, buttons ----------
 const KEYMAP = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 addEventListener('keydown', e => {
-  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); if (e.code === 'Enter' && e.target.id === 'lbNameEnd') saveName(e.target, true); return; }
+  // In the hall dropdown, W/S leave it (the arrow keys still change the hall); in a text box, every letter types and Up/Down leave it.
+  if (e.target && e.target.tagName === 'SELECT' && (e.code === 'KeyW' || e.code === 'KeyS') && (mode === 'title' || mode === 'end')) { e.preventDefault(); moveFocus([...$(mode).querySelectorAll('button, select')], e.code === 'KeyS' ? 1 : -1); return; }
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && (e.code === 'ArrowUp' || e.code === 'ArrowDown') && (mode === 'title' || mode === 'end')) { e.preventDefault(); e.target.blur(); moveFocus([...$(mode).querySelectorAll('button, select')], e.code === 'ArrowDown' ? 1 : -1); return; }
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); if (e.code === 'Enter' && e.target.id === 'lbNameEnd') saveName(e.target, true); return; }
   if (!$('scores').hidden) { if (e.code === 'Escape' || e.code === 'KeyX' || e.code === 'Backspace') { e.preventDefault(); closeScores(); } return; }
   if ((e.code === 'KeyX' || e.code === 'Backspace') && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); e = { code: 'Escape', target: e.target, preventDefault() {} }; }   // X and Backspace close things, like Esc
   const up = e.code === 'ArrowUp' || e.code === 'KeyW', down = e.code === 'ArrowDown' || e.code === 'KeyS', left = e.code === 'ArrowLeft' || e.code === 'KeyA', right = e.code === 'ArrowRight' || e.code === 'KeyD';
@@ -1080,7 +1098,7 @@ addEventListener('keydown', e => {
   }
   // Title and end screens: W/S or the arrows move between buttons; Space or Enter presses one.
   if ((mode === 'title' || mode === 'end') && (up || down || left || right) && !(dr && dr.contains(document.activeElement))) {
-    e.preventDefault(); moveFocus([...$(mode === 'title' ? 'title' : 'end').querySelectorAll('button')], down || right ? 1 : -1); return;
+    e.preventDefault(); moveFocus([...$(mode === 'title' ? 'title' : 'end').querySelectorAll('button, select')], down || right ? 1 : -1); return;
   }
   if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
   if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
