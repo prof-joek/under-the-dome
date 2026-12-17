@@ -1,6 +1,6 @@
 # Notice
 
-**Domer Simulator** is a teaching tool created by Prof. Junyuan (Joe) Ke for ITAO 20210 at the Mendoza College of Business, University of Notre Dame. It is free, non-commercial and for educational use in that course only.
+**Under the Dome: Domer Simulator** is a teaching tool created by Prof. Junyuan (Joe) Ke for ITAO 20210 at the Mendoza College of Business, University of Notre Dame. It is free, non-commercial and for educational use in that course only.
 
 **Not affiliated with or endorsed by the University.** This game is not an official publication or product of the University of Notre Dame du Lac. It is not sponsored, endorsed, licensed or approved by the University.
 

@@ -1,4 +1,4 @@
-# Domer Simulator
+# Under the Dome: Domer Simulator
 
 A pixel-art campus life game for ITAO 20210 (Mendoza College of Business, University of Notre Dame). Keep every bar above zero for 14 days, pass the midterm and the final, and work through the bucket list.
 

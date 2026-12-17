@@ -1,4 +1,4 @@
-// Domer Simulator: class leaderboard.
+// Under the Dome: Domer Simulator: class leaderboard.
 // A Google Apps Script web app. Every finished semester is one row in the sheet below.
 //   POST {name, score, ...}  -> adds a row (after checking the score adds up)
 //   GET  ?n=10               -> each player's best semester, highest first

@@ -1,4 +1,4 @@
-# mini_dome.py: a tiny, text-only version of Domer Simulator.
+# mini_dome.py: a tiny, text-only version of Under the Dome.
 # Every idea in the guide shows up here once.
 
 import random

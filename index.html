@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Domer Simulator</title>
+<title>Under the Dome: Domer Simulator</title>
 <meta name="claude:search" content="A pixel-art campus life RPG built with sprite-stacked voxel graphics. You customize a small avatar, walk around a college campus with a golden dome, library, stadium and dining hall, talk to professors, coaches and rare characters like a leprechaun and a ghost, and balance energy, happiness, health, money, social life and grades over two weeks. Built as a teaching example of separating data, systems and interface.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@700;800;900&family=Silkscreen&display=swap">
 <style>
@@ -272,6 +272,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--st) + 18px) var(--gr) calc(var(--sb) + 18px) var(--gl);background:linear-gradient(180deg,rgba(13,15,21,.55) 0%,rgba(13,15,21,.05) 38%,rgba(13,15,21,.86) 78%);z-index:4;overflow:auto;touch-action:pan-y}
 .logo h1{font:900 clamp(56px,13vw,128px)/.8 var(--disp);text-transform:uppercase;margin:0;transform:skewX(-9deg);transform-origin:left bottom;text-shadow:0 5px 0 rgba(0,0,0,.4)}
 .logo h1 span{color:var(--gold)}
+.logo .subtitle{font:800 clamp(18px,2.6vw,30px)/1 var(--disp);text-transform:uppercase;letter-spacing:.22em;color:var(--paper);margin-top:14px;transform:skewX(-9deg);text-shadow:0 3px 0 rgba(0,0,0,.45)}
 .logo .dust{display:flex;gap:8px;margin-top:10px;transform:skewX(-9deg)}.logo .dust i{height:9px;background:var(--gold)}.logo .dust i:nth-child(1){width:clamp(110px,32vw,280px)}.logo .dust i:nth-child(2){width:24px;opacity:.7}.logo .dust i:nth-child(3){width:10px;opacity:.45}
 .logo p{font-weight:600;font-size:18px;max-width:34ch;margin:12px 0 0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #title{justify-content:flex-start}
@@ -361,7 +362,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="title" class="screen" hidden>
     <div class="make">
       <div class="tleft">
-      <div class="logo"><h1>Domer<br><span>Simulator</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+      <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="subtitle">Domer Simulator</div><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
         <div class="creator plate">
           <canvas id="preview" width="44" height="56"></canvas>
           <div class="cfields">
@@ -408,7 +409,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </section>
   <section id="end" class="screen" hidden><div class="card plate" id="endCard"></div></section>
   <section id="scores" hidden><div class="card plate"><div class="top"><h2>High scores</h2><span class="lbnote" id="lbStats"></span></div><button class="x" id="scoresClose" aria-label="Close">×</button><div id="lbFull"></div></div></section>
-  <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Domer Simulator</h2><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
+  <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Under the Dome</h2><div class="pix" style="color:var(--gold);margin-top:-4px">Domer Simulator</div><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
 </div>
 
 <script src="systems.js"></script>
@@ -1196,7 +1197,7 @@ function xray(kind, title, data) {
 }
 const LEGAL_HTML = `<div class="legal">
   <h3>Educational use only</h3>
-  <p><b>Domer Simulator</b> is a teaching tool created by Prof. Junyuan (Joe) Ke for <b>ITAO 20210</b> at the Mendoza College of Business, University of Notre Dame. It exists only to help students in that course learn programming, systems design and data analysis. It is free, non-commercial and not for sale.</p>
+  <p><b>Under the Dome: Domer Simulator</b> is a teaching tool created by Prof. Junyuan (Joe) Ke for <b>ITAO 20210</b> at the Mendoza College of Business, University of Notre Dame. It exists only to help students in that course learn programming, systems design and data analysis. It is free, non-commercial and not for sale.</p>
   <h3>Not affiliated with or endorsed by the University</h3>
   <p>This game is not an official publication or product of the University of Notre Dame du Lac. It is not sponsored, endorsed, licensed or approved by the University. Its content reflects only the author's own teaching choices.</p>
   <h3>Names and trademarks</h3>
