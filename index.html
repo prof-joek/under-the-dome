@@ -280,6 +280,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .steps4 .bucketline{display:inline-block;background:#fff4cf;border:2px solid #c99700;border-radius:2px;padding:1px 5px;font-weight:700}
 .startcol .btn.go{font-size:32px;min-height:64px}
 .keys{font-size:14px;color:var(--mute);font-weight:600}
+.controls{padding:10px 14px;font-size:13.5px;line-height:1.4;color:#2a2d35;text-align:left}
+.controls>b{font:800 18px/1 var(--disp);text-transform:uppercase}
+.controls .any{font-weight:700;color:var(--mute);margin-left:6px}
+.controls .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:7px 0 6px}
+.controls .ch{font:9px var(--pix);text-transform:uppercase;color:#0c2340;margin-bottom:3px}
+.controls kbd{font:9px var(--pix);background:#ece6d3;color:#15171c;padding:2px 4px;border-radius:2px;border:1px solid #c9c1a8}
+.controls .keys{font-size:12px}
+.controls kbd.sym{font:700 13px/1 var(--body);padding:0 4px}
 @media (max-height:760px){.keys:not(:last-child){display:none}}
 .keys kbd{font:9px var(--pix);background:var(--paper);color:#15171c;padding:3px 5px;border-radius:2px}
 #end .card{margin:auto;width:min(560px,100%);padding:18px}
@@ -352,8 +360,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         </div>
         <button class="btn go" id="startBtn">Start semester</button>
         <button class="btn" id="continueBtn" hidden>Continue</button>
-        <div class="keys">Keyboard only: <kbd>WASD</kbd> walk, and choose in menus · <kbd>Space</kbd> or <kbd>Enter</kbd> talk, enter, pick · <kbd>Esc</kbd> or <kbd>X</kbd> back · <kbd>Q</kbd> <kbd>E</kbd> turn</div>
-        <div class="keys"><kbd>1</kbd>–<kbd>9</kbd> or <kbd>W</kbd> <kbd>S</kbd> pick · <kbd>Esc</kbd> close · <kbd>L</kbd> diary · <kbd>G</kbd> guide · <kbd>P</kbd> people · <kbd>T</kbd> tips · <kbd>M</kbd> music · <kbd>B</kbd> bucket list · <kbd>R</kbd> restart · <kbd>I</kbd> inspect · <kbd>H</kbd> how it's built · <kbd>Tab</kbd> everything else</div>
+        <div class="controls plate">
+          <b>Controls</b> <span class="any">Use the mouse, the keyboard, or both.</span>
+          <div class="cgrid">
+            <div><div class="ch">Mouse</div>Click the map to walk. Click a person or building to go talk or go in. Click a choice to pick it. The <kbd class="sym">↺</kbd> <kbd class="sym">↻</kbd> buttons turn the view.</div>
+            <div><div class="ch">Keyboard</div><kbd>WASD</kbd> or arrows walk and move through menus. <kbd>Space</kbd>/<kbd>Enter</kbd> talk, go in, pick. <kbd>1</kbd>–<kbd>9</kbd> pick. <kbd>Esc</kbd> back. <kbd>Q</kbd> <kbd>E</kbd> turn.</div>
+          </div>
+          <div class="keys">Shortcuts: <kbd>L</kbd> diary · <kbd>G</kbd> guide · <kbd>P</kbd> people · <kbd>B</kbd> bucket list · <kbd>T</kbd> tips · <kbd>M</kbd> music · <kbd>F</kbd> full screen · <kbd>R</kbd> restart</div>
+        </div>
         <div class="keys" style="font-size:12.5px">A class project. All characters' lines are fictional.</div>
       </div>
       <div class="lbplate plate" id="lbTitle">
