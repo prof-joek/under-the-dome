@@ -16,7 +16,7 @@
 
 const STATS = ['energy', 'happiness', 'health', 'money', 'social', 'grades'];
 const STAT_LABEL = { energy: 'Energy', happiness: 'Happiness', health: 'Health', money: 'Money', social: 'Social', grades: 'Grades' };
-const START = { energy: 75, happiness: 40, health: 80, money: 60, social: 35, grades: 58 };
+const START = { energy: 75, happiness: 34, health: 72, money: 52, social: 30, grades: 58 };
 
 const SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const NIGHT = 3;
@@ -1712,7 +1712,7 @@ const EXAMS = [
 
 
 // Every night life pulls every bar down. This is what makes it a struggle.
-const NIGHTLY_DRIFT = { happiness: -7, social: -6, grades: -5, money: -6, health: -6 };   // every night, for everyone: the life bars fall faster than Grades
+const NIGHTLY_DRIFT = { happiness: -7, social: -7, grades: -4, money: -6, health: -7 };   // every night, for everyone: the life bars fall faster than Grades
 // Once a week, Sunday night: a little money from home.
 const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for groceries.', fx: { money: 25, happiness: 2 } } };
 
@@ -1957,7 +1957,7 @@ class Game {
     // so it stays the same while you look at it, but you can't predict it.
     const roll = (hashText(who + ':' + this.seed + ':' + this.day + ':' + k) % 1000) / 1000;
     if (n.quiz && (!n.convos || roll < (n.quiz.chance ?? 1))) {
-      const Q = n.quiz.bank[(k + this.seed + this.day) % n.quiz.bank.length], ans = Q.options[Q.answer];
+      const Q = n.quiz.bank[(k + this.seed + this.day + (member || 0) * 4) % n.quiz.bank.length], ans = Q.options[Q.answer];   // each member of a group asks a different one
       const first = n.quiz.firstRight && !this.flags.includes('quiz:' + npcId);   // a one-time reward for the first right answer
       const answers = Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer,
         fx: i === Q.answer ? (first ? n.quiz.firstRight : n.quiz.right) : n.quiz.wrong, reply: i === Q.answer ? (first ? n.quiz.firstRightReply : n.quiz.rightReply) : n.quiz.wrongReply(ans) }));
@@ -1966,7 +1966,7 @@ class Game {
       for (let i = answers.length - 1; i > 0; i--) { const j = h % (i + 1); h = Math.floor(h / (i + 1)) + 7 * i; [answers[i], answers[j]] = [answers[j], answers[i]]; }
       return { line: Q.q, quiz: true, choices: [...answers, ...this.openOffers(n)] };
     }
-    const convo = n.convos[(k + this.seed + (member || 0) * 3) % n.convos.length];   // each semester starts somewhere different
+    const convo = n.convos[(k + this.seed + (member || 0) * 2) % n.convos.length];   // each semester starts somewhere different
     const offers = this.openOffers(n);
     return offers.length ? { ...convo, choices: [...convo.choices, ...offers] } : convo;
   }
@@ -2663,6 +2663,10 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
     // Everyday chats don't raise Grades: grades come from class and studying. People matter through their offers.
     for (const c of n.convos || []) for (const ch of c.choices) if (ch.fx && !ch.key) delete ch.fx.grades;
     if (n.quiz) { delete n.quiz.right.grades; if (!Object.keys(n.quiz.right).length) n.quiz.right = { happiness: 1 }; }
+    // An everyday chat lifts just one bar (its biggest): people help, but they can't hold your whole semester up.
+    const one = fx => { const ks = Object.keys(fx).filter(k => fx[k] > 0 && k !== 'energy'); if (ks.length < 2) return fx; const top = ks.reduce((a, b) => fx[b] > fx[a] ? b : a); const o = {}; for (const k in fx) if (fx[k] < 0 || k === top || k === 'energy') o[k] = fx[k]; return o; };
+    for (const c of n.convos || []) for (const ch of c.choices) if (ch.fx && !ch.key) ch.fx = one(ch.fx);
+    if (n.quiz) n.quiz.right = one(n.quiz.right);
   }
 })();
 

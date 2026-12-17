@@ -969,10 +969,10 @@ function currentTip() {
   if (low) return { warn: true, text: LOW_TIPS[low] };
   const ex = game.nextExam;
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
-  if (game.isNight) return { text: `Tonight every bar drops (Happiness the most, ${-DL.NIGHTLY_DRIFT.happiness}). More sleep means more Energy tomorrow.` };
+  if (game.isNight) return { text: `Tonight every bar drops: Happiness, Social and Health by ${-DL.NIGHTLY_DRIFT.happiness}. More sleep means more Energy tomorrow.` };
   if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
   if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: 'New: the bucket list (top right) is the biggest way to raise your score. 20 things a Domer does, +25 each. Open it to pick a goal.' };
-  return { text: `Every bar drops each night, Happiness fastest. Grades only matter if every other bar stays above zero.` };
+  return { text: `Every bar drops each night, and Grades the slowest. Grades only count if every other bar stays above zero.` };
 }
 function drawTip() {
   const el = $('tip'); el.hidden = !tipsOn || !game || game.over; if (el.hidden) return;

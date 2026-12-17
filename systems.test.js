@@ -163,7 +163,7 @@ test('every night, every bar but energy drops, life bars faster than Grades, wha
     const g = new Game({ randomEvents: false, everyone: true, seed: 9 }); g.student.stats = { energy: 90, happiness: 50, health: 50, money: 50, social: 50, grades: 50 };
     g.act(...act); g.slot = DL.NIGHT; const n = g.log.length; g.sleep('sleep7');
     const drift = g.log.slice(0, g.log.length - n).find(e => e.kind === 'drift');
-    assert.deepStrictEqual(drift.fx, { happiness: -7, social: -6, grades: -5, money: -6, health: -6 });
+    assert.deepStrictEqual(drift.fx, { happiness: -7, social: -7, grades: -4, money: -6, health: -7 });
   }
 });
 
@@ -714,7 +714,7 @@ test('the advisor reads your schedule; a nightly warning names the bar and a fix
   const g = new Game({ randomEvents: false, seed: 6 }); g.day = 6; g.studyCount = 3;
   assert.ok(g.act('m101', 'advisor').ok); assert.ok(/tomorrow/.test(g.log.find(e => /Your advisor/.test(e.text)).text));
   const h = new Game({ randomEvents: false, seed: 6 }); h.student.stats.social = 22;
-  const w = h.nightWarning(); assert.strictEqual(w.stat, 'social'); assert.ok(/Social will fall to 16 tonight/.test(w.text) && /prevent/.test(w.text), w.text);
+  const w = h.nightWarning(); assert.strictEqual(w.stat, 'social'); assert.ok(/Social will fall to 15 tonight/.test(w.text) && /prevent/.test(w.text), w.text);
 });
 
 test('Academic Honors at 93+, separate from Golden Dome', () => {
@@ -731,6 +731,14 @@ test('legends are free and never count toward the 3-chat limit', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 4 }); g.chatsToday = DL.TALK_RULE.maxPerDay; g.spawned.rockne = 'stadium'; g.slot = 2; const e = g.student.stats.energy;
   const c = g.talkOptions('rockne').choices[0]; assert.ok(g.talk('rockne', c.id, 'stadium').ok);
   assert.strictEqual(g.chatsToday, DL.TALK_RULE.maxPerDay); assert.strictEqual(g.student.stats.energy, e + ((c.fx || {}).energy || 0));
+});
+
+test('football players walking together ask different questions', () => {
+  for (let seed = 1; seed <= 20; seed++) for (let d = 1; d <= 14; d++) {
+    const g = new Game({ seed, everyone: true }); g.day = d; const f = g.npcsPresent().find(x => x.id === 'footballers'); if (!f) continue;
+    const qs = f.members.map(m => { for (let k = 0; k < 1; k++) g.metCount['footballers#' + m] = 0; const n = DL.NPCS.footballers; return g.talkOptions("footballers", m).line; });
+    assert.strictEqual(new Set(qs).size, qs.length, 'same question twice on day ' + d);
+  }
 });
 
 console.log(`\n${passed} tests passed${failed ? `, ${failed} FAILED` : ''}\n`);
