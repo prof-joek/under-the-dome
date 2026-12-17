@@ -474,6 +474,21 @@ window.CampusMusic = (() => {
   // A cymbal: bright noise that rings.
   function crash(t, vol = .09, ring = .9) { const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); n.buffer = noise; n.loop = true; f.type = 'highpass'; f.frequency.value = 5200; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + ring); n.connect(f); f.connect(g); g.connect(bus); n.start(t); n.stop(t + ring + .05); }
 
+  // Irish ornaments. The scale of D major, and the note just above or below m in it.
+  const DMAJ = [2, 4, 6, 7, 9, 11, 1];
+  const up = m => m + ([1, 2].find(k => DMAJ.includes((m + k) % 12)) || 2), down = m => m - ([1, 2].find(k => DMAJ.includes((m - k + 120) % 12)) || 2);
+  // A cut: a flick to the note above, right on the beat. A roll: cut, note, tap below, note (on longer notes).
+  function ornament(s, m, d, wave, vol) {
+    tone(s - .028, hz(up(m)), .026, { wave, vol: vol * .8, attack: .002, release: .012 });
+    if (d > .55) { const t2 = s + d * .45; tone(t2, hz(up(m)), .024, { wave, vol: vol * .6, attack: .002, release: .01 }); tone(t2 + .03, hz(down(m)), .026, { wave, vol: vol * .6, attack: .002, release: .012 }); }
+  }
+  // Uilleann-pipe drones: reedy D and A under the tune.
+  function pipesDrone(t, dur, vol) { for (const nm of ['D3', 'A3', 'D2']) tone(t, hz(N(nm)), dur, { wave: 'sawtooth', cutoff: nm === 'D2' ? 400 : 900, vol: nm === 'D2' ? vol * .8 : vol, attack: .25, release: .5 }); }
+  // A bodhrán: the frame drum played with a tipper. Deep, soft, with a skin slap on the accents.
+  const bodhran = (t, accent) => drum(t, { pitch: accent ? 95 : 140, vol: accent ? .2 : .08, snap: accent ? .03 : .015, snapHz: 700, decay: accent ? .22 : .1 });
+  // A fiddle: bright, a little rough, with vibrato on the long notes.
+  const fiddle = (s, m, d, vol) => { tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 2600, vol, attack: .035, release: .12, vibrato: d > .3 ? .011 : 0 }); tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 2600, vol: vol * .5, attack: .04, release: .12, detune: 9 }); };
+
   // ---------- THE CAMPUS SONG: an original hymn in D, 4/4, in the spirit of a school alma mater ----------
   // A real song form: intro, verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, final chorus.
   // Each bar: [chord (or two, 'Em/A'), melody as [note, length in eighth notes]].
@@ -484,15 +499,21 @@ window.CampusMusic = (() => {
     pre:    [['G', [['B4', 2], ['D5', 2], ['G5', 2], ['B5', 2]]], ['D', [['A5', 6], ['F#5', 2]]], ['Em', [['G5', 2], ['B5', 2], ['E5', 2], ['G5', 2]]], ['A', [['A5', 4], ['B5', 2], ['C#6', 2]]]],
     chorus: [['D', [['D6', 6], ['A5', 2]]], ['G', [['B5', 4], ['G5', 2], ['B5', 2]]], ['D', [['A5', 6], ['F#5', 2]]], ['A', [['E5', 4], ['F#5', 2], ['G5', 2]]],
              ['Bm', [['F#5', 2], ['B5', 2], ['D6', 4]]], ['G', [['B5', 2], ['A5', 2], ['G5', 4]]], ['D/A', [['F#5', 2], ['A5', 2], ['E5', 2], ['C#5', 2]]], ['D', [['D5', 8]]]],
+    // An instrumental jig, 6/8 feel: twelve triplet-eighths a bar. Irish bands put a tune set in the middle of a song.
+    jig:    [['D', [['F#5', 1], ['E5', 1], ['D5', 1], ['A4', 2], ['D5', 1], ['F#5', 2], ['A5', 1], ['A5', 2], ['F#5', 1]]], ['G/D', [['G5', 2], ['B5', 1], ['B5', 2], ['G5', 1], ['F#5', 2], ['A5', 1], ['A5', 2], ['F#5', 1]]],
+             ['D', [['F#5', 1], ['E5', 1], ['D5', 1], ['A4', 2], ['D5', 1], ['F#5', 2], ['A5', 1], ['B5', 2], ['A5', 1]]], ['A/D', [['G5', 2], ['E5', 1], ['C#5', 2], ['E5', 1], ['D5', 3], ['D5', 3]]],
+             ['D', [['A5', 2], ['D6', 1], ['D6', 2], ['A5', 1], ['B5', 2], ['D6', 1], ['A5', 2], ['F#5', 1]]], ['G/D', [['G5', 2], ['B5', 1], ['B5', 2], ['G5', 1], ['A5', 2], ['F#5', 1], ['D5', 3]]],
+             ['Em/D', [['E5', 2], ['G5', 1], ['B5', 2], ['G5', 1], ['F#5', 2], ['A5', 1], ['D6', 2], ['A5', 1]]], ['A/D', [['G5', 2], ['E5', 1], ['C#5', 2], ['E5', 1], ['D5', 3], ['D5', 3]]]],
     bridge: [['Bm', [['D5', 3], ['C#5', 1], ['B4', 4]]], ['F#m', [['C#5', 3], ['B4', 1], ['A4', 4]]], ['G', [['B4', 3], ['C#5', 1], ['D5', 2], ['G5', 2]]], ['D', [['F#5', 6], ['D5', 2]]],
              ['Bm', [['D5', 3], ['E5', 1], ['F#5', 4]]], ['G', [['G5', 3], ['F#5', 1], ['E5', 2], ['D5', 2]]], ['Em', [['E5', 2], ['G5', 2], ['B5', 4]]], ['A', [['A5', 4], ['A5', 2], ['C#6', 2]]]],
   };
-  const FORM = [['intro', 0], ['verse', 1], ['pre', 2], ['chorus', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['bridge', 1], ['chorus', 4]];   // [part, how full the band plays]
-  const SONG = []; { const seen = {}; for (const [part, full] of FORM) { const rep = seen[part] = (seen[part] || 0) + 1; PARTS[part].forEach((b, k) => SONG.push({ part, full, rep, k, n: PARTS[part].length, chord: b[0], tune: b[1] })); } }
+  const FORM = [['intro', 0], ['verse', 1], ['pre', 2], ['chorus', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['jig', 3], ['bridge', 1], ['chorus', 4]];   // [part, how full the band plays]
+  const SONG = []; { const seen = {}; for (const [part, full] of FORM) { const rep = seen[part] = (seen[part] || 0) + 1; PARTS[part].forEach((b, k) => SONG.push({ part, full, rep, k, n: PARTS[part].length, chord: b[0], tune: b[1], trip: part === 'jig' })); } }
   const SONG_CH = { D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'], 'F#m': ['F#2', 'A2', 'C#3'] };
   // One bar of the campus song, arranged for this time of day. E: the length of an eighth note right now.
   function songBar(S, t, arr, E) {
-    const halves = S.chord.split('/'), big = S.full >= 3, last = S.k === S.n - 1;
+    const halves = S.chord.split('/'), big = S.full >= 3, last = S.k === S.n - 1, u = S.trip ? E * 2 / 3 : E;   // u: one melody step (a triplet-eighth in the jig)
+    if (S.trip) return jigBreak(S, t, arr, E, u, halves);
     halves.forEach((c, h) => {
       const ch = chordOf(SONG_CH, c), s = t + h * 4 * E, n = halves.length === 1 ? 8 : 4;
       // the organ underneath: every chorus gets it, whatever the hour (this is what makes it sound like a hymn)
@@ -516,34 +537,59 @@ window.CampusMusic = (() => {
     });
     // rhythm section: nothing in the intro, light in the verses, building in the pre-chorus, full in the chorus, held back in the bridge
     if (arr === 'morning' && S.part !== 'bridge') {
-      if (S.full >= 1) { drum(t, { pitch: 115, vol: .2, snap: .04 }); drum(t + 4 * E, { pitch: 115, vol: .15, snap: .03 }); }
-      if (S.full >= 2) for (const e of [2, 6]) drum(t + e * E, { vol: 0, snap: .06, snapHz: 1800 });
-      if (big) for (const e of [1, 3, 5, 7]) drum(t + e * E, { pitch: 170, vol: .06, snap: .02 });
+      // bodhrán: down-up on every eighth, accents on 1 and 3, a triplet flourish at the end of a phrase
+      if (S.full >= 1) for (let e = 0; e < 8; e++) if (S.full >= 2 || e % 2 === 0) bodhran(t + e * E + (e % 2 ? E * .1 : 0), e === 0 || e === 4);
+      if (S.full >= 2 && last) for (let k = 0; k < 3; k++) bodhran(t + 6 * E + k * E * 2 / 3, k === 0);
       if (S.part === 'pre' && last) for (let k = 0; k < 8; k++) drum(t + 6 * E + k * E / 4, { vol: 0, snap: .025 + k * .008, snapHz: 2000 });   // a roll into the chorus
     }
     if (arr === 'afternoon' && S.full >= 2 && S.part !== 'bridge') for (const e of [2, 6]) drum(t + e * E, { vol: 0, snap: .03, snapHz: 3000 });   // brushes
     if (S.part === 'bridge' && last && arr !== 'evening') for (let k = 0; k < 8; k++) drum(t + 4 * E + k * E / 2, { pitch: 110, vol: .05 + k * .02, snap: .01 + k * .006 });   // the bridge swells back into the last chorus
     if (big && S.k === 0) { tone(t, hz(N('D6')), .12, { wave: 'sine', vol: .05, attack: .003, release: 1.6 }); tone(t, hz(N('A6')), .1, { wave: 'sine', vol: .02, attack: .003, release: 1.2 }); if (arr === 'morning') crash(t, .045, 1.1); }   // a bell rings in each chorus
-    tone(t, hz(N('D3')), 8 * E, { wave: 'sine', vol: arr === 'afternoon' ? 0.0001 : arr === 'evening' ? .035 : .025, attack: .3, release: .6 });   // the drone
+    if (arr === 'morning' || big) pipesDrone(t, 8 * E, arr === 'evening' ? .007 : big ? .013 : .01);   // uilleann-pipe drones
+    else if (arr === 'evening') tone(t, hz(N('D3')), 8 * E, { wave: 'sine', vol: .035, attack: .3, release: .6 });
     // the melody: one voice in the verses, two the second time and in every chorus, a high descant over the final chorus
     let e = 0; const ch0 = chordOf(SONG_CH, halves[0]), two = big || S.rep > 1;
     for (const [nm, len] of S.tune) {
-      const m = N(nm), s = t + e * E, d = len * E * .92, long = len >= 4;
+      const m = N(nm), lilt = arr === 'morning' && e % 2 ? E * .13 : 0, s = t + e * E + lilt, d = len * E * .92 - lilt, long = len >= 4;
       if (S.part === 'intro') { tone(s, hz(m), .12, { wave: 'sine', vol: .07, attack: .004, release: 1.4 }); tone(s, hz(m + 12), .1, { wave: 'sine', vol: .02, attack: .004, release: 1 }); e += len; continue; }   // the intro is just bells
       if (arr === 'morning') {
-        if (long) tone(s - .035, hz(m + 2), .03, { wave: 'whistle', vol: .06, attack: .003, release: .02 });
+        if (len >= 2) ornament(s, m, d, 'whistle', .07);
         tone(s, hz(m), d, { wave: 'whistle', vol: .085, attack: .014, release: .1, vibrato: long ? .012 : 0, bend: long ? -.02 : 0 });
+        if (big) fiddle(s, m - 12, d, .022);
         if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'whistle', vol: .04, attack: .02, release: .1 });
       } else if (arr === 'afternoon') {
-        tone(s, hz(m), d, { vol: .1, attack: .04, release: .4, vibrato: .006 });
-        tone(s, hz(m), d, { wave: 'square', vol: .01, attack: .04, release: .25 });
+        tone(s, hz(m), d, { vol: .09, attack: .04, release: .4, vibrato: .006 });
+        if (len >= 2) ornament(s, m, d, 'triangle', .06);
+        fiddle(s, m, d, big ? .03 : .018);
         if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'sine', vol: .04, attack: .06, release: .4 });
       } else {
-        tone(s, hz(m - 12), len * E * .97, { wave: 'sine', vol: .11, attack: .08, release: .7, vibrato: .008 });
-        tone(s, hz(m), len * E * .97, { wave: 'sine', vol: .012, attack: .12, release: .5 });
+        // a low whistle: breathy, an octave down, slow vibrato. The sound of a slow Irish air.
+        tone(s, hz(m - 12), len * E * .97, { wave: 'whistle', vol: .07, attack: .09, release: .7, vibrato: .01 });
+        tone(s, hz(m - 12), len * E * .97, { wave: 'sine', vol: .05, attack: .08, release: .7, vibrato: .008 });
+        if (long) ornament(s, m - 12, len * E * .97, 'whistle', .045);
         if (two) tone(s, hz(m - 12 - below(m, ch0)), d, { wave: 'sine', vol: .035, attack: .15, release: .6 });
       }
       if (S.full === 4 && long) tone(s, hz(m + 12 - (arr === 'evening' ? 12 : 0) + 0), d, { wave: 'sine', vol: .022, attack: .1, release: .8, vibrato: .006 });   // the descant
+      e += len;
+    }
+  }
+
+  // The jig break: whistle and fiddle in unison, a bouzouki strumming the jig rhythm, and the bodhrán driving it.
+  function jigBreak(S, t, arr, E, u, halves) {
+    halves.forEach((c, h) => {
+      const ch = chordOf(SONG_CH, c), s = t + h * 6 * u;
+      tone(s, hz(ch[0] - 12), u * 2.4, { vol: arr === 'evening' ? .09 : .15, release: .15 }); tone(s + 3 * u, hz(ch[2] - 12), u * 2.4, { vol: arr === 'evening' ? .07 : .12, release: .15 });
+      if (arr !== 'evening') for (const k of [0, 2, 3, 5]) ch.forEach((m, j) => tone(s + k * u + j * .01, hz(m + 12), u * .8, { wave: 'sawtooth', cutoff: 1800, vol: k % 3 ? .012 : .02, release: .1 }));   // bouzouki
+      else for (let k = 0; k < 6; k++) tone(s + k * u, hz([ch[0], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2]][k] + 12), .1, { vol: .05, attack: .004, release: .8 });   // harp in the evening
+      if (arr === 'morning') for (let k = 0; k < 6; k++) bodhran(s + k * u, k === 0 || k === 3);
+      if (arr === 'afternoon') for (const k of [0, 3]) drum(s + k * u, { vol: 0, snap: .03, snapHz: 3000 });
+    });
+    pipesDrone(t, 12 * u, arr === 'evening' ? .006 : .011);
+    let e = 0;
+    for (const [nm, len] of S.tune) {
+      const m = N(nm), s = t + e * u, d = len * u * .9;
+      if (arr === 'evening') { tone(s, hz(m - 12), d, { wave: 'whistle', vol: .065, attack: .05, release: .5, vibrato: d > .4 ? .01 : 0 }); if (len >= 2) ornament(s, m - 12, d, 'whistle', .04); }
+      else { tone(s, hz(m), d, { wave: 'whistle', vol: .08, attack: .01, release: .06, vibrato: len >= 3 ? .01 : 0 }); fiddle(s, m - 12, d, .026); if (len >= 2) ornament(s, m, d, 'whistle', .06); }
       e += len;
     }
   }
@@ -574,6 +620,10 @@ window.CampusMusic = (() => {
       for (const b of S.k === 3 ? [0, 1, 2] : [0, 1.5, 2, 3.5]) drum(t + b * B, { pitch: 85, vol: .28, snap: .02, decay: .3 });
       for (const b of [1, 3]) drum(t + b * B, { pitch: 200, vol: .09, snap: .03, snapHz: 1200, decay: .12 });   // tenor drums answer
       if (S.k === 3) { for (let k = 0; k < 12; k++) snare(t + 3 * B + k * B / 12, .03 + k * .007); crash(t, .05, .5); }
+      // the pipes join the drumline with the first half of the campus jig, over a reedy Bb drone
+      const J = PARTS.jig[S.k], U3 = B / 3; let e = 0;
+      for (const nm of ['Bb2', 'F3', 'Bb3']) tone(t, hz(N(nm)), 4 * B, { wave: 'sawtooth', cutoff: 1000, vol: .012, attack: .1, release: .3 });
+      for (const [nm, len] of J[1]) { const m = N(nm) - 4, s = t + e * U3, d = len * U3 * .9; tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 3200, vol: .035, attack: .01, release: .04 }); tone(s, hz(m), d, { wave: 'square', cutoff: 2400, vol: .02, attack: .01, release: .04 }); if (len >= 2) tone(s - .025, hz(up(m + 4) - 4), .022, { wave: 'sawtooth', cutoff: 3200, vol: .03, attack: .002, release: .01 }); e += len; }
       return;
     }
     const ch = chordOf(GD_CH, S.chord), fan = S.part === 'fanfare', cho = S.part === 'chorus', again = cho && S.rep > 1;
