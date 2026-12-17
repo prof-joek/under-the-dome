@@ -776,6 +776,7 @@ function rhythmHTML(def) {
 function timeBadge(o, inTalk) {
   if (o.trip || o.job || o.project || o.signup) return '';
   const n = o.quick ? 0 : game.actionsOf(o) || (inTalk ? 0 : 1);
+  if (o.restOfDay) return `<span class="tm">Rest of day: ${n} action${n > 1 ? 's' : ''}</span>`;
   if (inTalk) return n ? `<span class="tm">${n} action${n > 1 ? 's' : ''}${o.optionalMore ? ' (+1 optional)' : ''}</span>` : '';
   return n === 1 ? '' : `<span class="tm${n ? '' : ' free'}">${n ? n + ' actions' : 'No time'}</span>`;
 }
@@ -1281,6 +1282,8 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.23', when: '2026-12-17 11:52', title: 'All-day cram', items: [
+    ['tune', 'Cramming with your floor now takes the rest of your day and pays more the earlier you start: +5 Grades and +3 Social in the evening, up to +15 Grades and +9 Social if you start in the morning (Energy \u221222 to \u221242). It still counts as one study session for exam prep.'] ] },
   { v: '1.22', when: '2026-12-17 11:45', title: 'Free football', items: [
     ['tune', 'The home football game no longer costs money ($18 before). It costs 38 Energy instead of 20: four quarters in the student section, standing the whole time.'] ] },
   { v: '1.21', when: '2026-12-17 11:40', title: 'Less tagging along', items: [

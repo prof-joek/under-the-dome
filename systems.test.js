@@ -490,6 +490,16 @@ test('Prof. Ke\u2019s AI challenge: class 7 days in a row from tomorrow; studyin
   assert.ok(!h.commitments.some(c => c.id === 'applyai') && h.log.some(e => /streak is broken/.test(e.text)));
 });
 
+test('cramming takes the rest of the day: the earlier you start, the more it gives', () => {
+  const fresh = () => ({ energy: 90, happiness: 60, health: 80, money: 50, social: 40, grades: 40 });
+  const g = new Game({ randomEvents: false, seed: 31 }); g.student.stats = fresh();
+  assert.strictEqual(g.slot, 0); assert.strictEqual(g.actionsOf(DL.PLACES.library.actions.find(a => a.id === 'cram')), 3);
+  assert.ok(g.act('library', 'cram').ok);
+  assert.strictEqual(g.student.stats.grades, 40 + 15, 'morning: +15 Grades'); assert.strictEqual(g.slot, DL.NIGHT, 'the day is over');
+  const e = new Game({ randomEvents: false, seed: 32 }); e.student.stats = fresh(); e.slot = 2;
+  assert.ok(e.act('library', 'cram').ok); assert.strictEqual(e.student.stats.grades, 45, 'evening: +5 Grades'); assert.strictEqual(e.slot, DL.NIGHT);
+});
+
 test('CPA study: ten afternoons, then a massive grade boost', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 83 });
   assert.ok(g.talk('cdonovan', 'cpa', 'dome').ok);

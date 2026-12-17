@@ -41,7 +41,8 @@ const PLACES = {
     actions: [
       { id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
       { id: 'group', label: 'Group study with friends', fx: { grades: 2, social: 8, happiness: 3, energy: -9 } },
-      { id: 'cram', label: 'Cram with your floor until they close', fx: { grades: 4, social: 4, energy: -28, health: -5, happiness: -3 } },
+      // Cramming takes the rest of your day. fx is what one action's worth gives (in the evening); each earlier action adds perAction.
+      { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -2 }, perAction: { grades: 5, social: 3, energy: -10, health: -1 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
     actions: [
@@ -2103,7 +2104,7 @@ class Game {
   }
   previewChoice(c) { return c.trip ? TRIPS[c.trip].fx : c.job ? JOBS[c.job].daily : c.fx || {}; }
   // How many time slots a choice or activity takes (talking itself takes none).
-  actionsOf(c) { return c.actions || (c.slot ? 1 : 0); }
+  actionsOf(c) { return c.restOfDay ? Math.max(1, this.freeActions()) : c.actions || (c.slot ? 1 : 0); }
   // Free time slots left today, in a row from now (a job shift or project ahead stops the count).
   freeActions() { let n = 0; for (let s = this.slot; s < NIGHT && !(s > this.slot && this.blockAt(s)); s++) n++; return n; }
   choiceBlocked(c) {
@@ -2145,7 +2146,9 @@ class Game {
     if (action.trip) return TRIPS[action.trip].fx;
     if (action.signup) return COMMITMENTS[action.signup].daily;
     if (action.job) return JOBS[action.job].daily;
-    let fx = this.repeated(action) ? halveGood(action.fx) : action.fx;
+    let fx = action.fx;
+    if (action.restOfDay) { const n = Math.max(1, this.freeActions()); fx = { ...fx }; for (const k in action.perAction) fx[k] = (fx[k] || 0) + action.perAction[k] * (n - 1); }   // the earlier you start, the more you get (and spend)
+    if (this.repeated(action)) fx = halveGood(fx);
     if (ACADEMIC.includes(action.key) && fx.grades > 0 && this.studiedToday > 0) {   // a tired brain learns less
       const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)];
       fx = { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) };
@@ -2211,6 +2214,7 @@ class Game {
     if (!action) return { ok: false, why: 'No such activity.' };
     const why = this.blocked(placeId, action);
     if (why) return { ok: false, why };
+    const n0 = this.freeActions();   // actions left before this one (cramming uses them all)
     if (!this.did(placeId + '.' + actionId)) this.doneList.push(placeId + '.' + actionId);
     this.lastPlace = placeId;
     if (BLESSED_PLACES.includes(placeId)) this.blessedUntil = this.day + 1;
@@ -2243,7 +2247,7 @@ class Game {
     // Signing up and quick purchases don't use up a time slot.
     if (action.signup || action.quick) { this.checkBucket(); return { ok: true, free: true }; }
     this.rollRareEvent();
-    if (!this.checkZero()) this.spend(action.actions || 1);
+    if (!this.checkZero()) this.spend(action.restOfDay ? Math.max(1, n0) : action.actions || 1);
     if (!this.over && action.then) this.followUp(action.then);
     if (!this.over && action.internship && this.internShifts.length === 3) this.followUp('internDay3');
     this.checkBucket();

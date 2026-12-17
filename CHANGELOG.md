@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.23 · All-day cram
+
+_2026-12-17 11:52_
+
+- **Changed:** Cramming with your floor now takes the rest of your day and pays more the earlier you start: +5 Grades and +3 Social in the evening, up to +15 Grades and +9 Social if you start in the morning (Energy −22 to −42). It still counts as one study session for exam prep.
+
 ## v1.22 · Free football
 
 _2026-12-17 11:45_
