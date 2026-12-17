@@ -844,6 +844,7 @@ function swatches() {
   const halls = Object.entries(DL.DORMS);
   $('dormSel').innerHTML = [['women', 'Women\u2019s halls'], ['men', 'Men\u2019s halls'], ['mixed', 'Co-ed community']].map(([t, name]) => `<optgroup label="${name}">` + halls.filter(([, d]) => d.type === t).map(([id, d]) => `<option value="${id}"${look.dorm === id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>').join('');
   $('dormFlag').innerHTML = pennant(look.dorm);
+  world.setHall(DL.DORMS[look.dorm]);   // the hall on the map flies the chosen colors
   const D = DL.DORMS[look.dorm]; $('dormNote').textContent = `${D.name}${D.mascot ? ' ' + D.mascot : ''} (${D.type === 'women' ? 'women\u2019s hall' : D.type === 'men' ? 'men\u2019s hall' : 'co-ed community'}). Signature event: ${D.event.label} (${D.event.weekday}s). Friday to Sunday nights: ${Object.entries(D.nightly).map(([k, v]) => '+' + v + ' ' + DL.STAT_LABEL[k]).join(', ')}.`;
   $('swStyle').innerHTML = [['Short', false], ['Long', true]].map(([t, v]) => `<button class="style${look.long === v ? ' on' : ''}" data-hairstyle="${v}">${t}</button>`).join('');
 }
@@ -876,6 +877,7 @@ function showTitle() {
 function startGame(fresh) {
   if (fresh || !game) { game = new DL.Game({ dorm: look.dorm || 'keenan' }); game.write(`Welcome to ${game.dormInfo.name}${game.dormInfo.mascot ? `, home of the ${game.dormInfo.mascot}` : ''}. Keep every bar above zero for 14 days and finish with the best grade you can.`); world.warp('dorm'); }
   dressPlayer();
+  world.setHall(game.dormInfo);   // a continued semester keeps its own hall's banners
   // Default view: north-facing 3/4, so building fronts (south faces) are toward you.
   // The title screen spins the camera, so turn to the nearest matching angle.
   const VIEW = -Math.PI / 4; world.cam.target = VIEW + TAU_ * Math.round((world.cam.ang - VIEW) / TAU_);

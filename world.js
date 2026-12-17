@@ -194,6 +194,15 @@ function goldRing(sp) {
   return (sp.ring = { img: ring, P });
 }
 
+// A 3x5 pixel font for hall initials on banners.
+const PIX_FONT = Object.fromEntries(Object.entries({
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100',
+  G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
+  M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101',
+  S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101',
+  Y: '101101010010010', Z: '111001010100111', '?': '111001010000010',
+}).map(([k, v]) => [k, [0, 1, 2, 3, 4].map(r => v.slice(r * 3, r * 3 + 3))]));
+
 // Live stacking for characters, who turn and walk every frame.
 const _scr = makeCanvas(72, 72), _sx = _scr.getContext('2d'), _sil = makeCanvas(72, 72), _ix = _sil.getContext('2d');
 function drawLive(ctx, m, sx, sy, ang, o = {}) {
@@ -1099,6 +1108,33 @@ class World {
     for (const id in this.actors) if (!seen[id]) { this.poof(this.actors[id].x, this.actors[id].y, '#ffffff'); delete this.actors[id]; }
   }
   // Game-day banners on the light posts: navy with a gold stripe, or green with gold, swaying a little.
+  // The player's own hall flies its colors: a banner each side of the front door, with the hall's initials.
+  setHall(d) {
+    if (!d) { this.hallBanner = null; return; }
+    const hx = c => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
+    const words = (d.short || d.name.replace(/ (Hall|Community)$/, '')).replace(/[^A-Za-z -]/g, '').split(/[ -]+/).filter(Boolean);
+    const text = (words.length > 1 ? words[0][0] + words[1][0] : words[0][0]).toUpperCase();
+    this.hallBanner = { main: hx(d.colors[0]), trim: hx(d.colors[1]), text };
+  }
+  drawHallBanners(ctx, b) {
+    const H = this.hallBanner; if (!H) return;
+    const [dx, dy] = this.toScreen(b.door[0], b.door[1]), [cx, cy] = this.toScreen(b.x, b.y);
+    if (dy < cy + 2) return;   // the door faces away from the camera: the banners are round the back
+    const W = 11, HT = 17;
+    for (const side of [-1, 1]) {
+      const [fx, fy] = this.toScreen(b.door[0] + side * 12, b.y + b.foot[1] + 1);   // on the front wall itself (the door point is out on the lawn), either side of the door
+      const x = Math.round(fx - W / 2), y = Math.round(fy - 27), sway = Math.round(Math.sin(this.time * 1.8 + side) * .7);
+      ctx.fillStyle = '#2b2f3a'; ctx.fillRect(x - 1, y - 1, W + 2, 1);                      // the rod
+      ctx.fillStyle = H.main; ctx.fillRect(x + sway, y, W, HT);                              // the cloth
+      ctx.fillStyle = H.trim; ctx.fillRect(x + sway, y, 1, HT); ctx.fillRect(x + sway + W - 1, y, 1, HT);   // side trim
+      ctx.fillRect(x + sway + 1, y + 11, W - 2, 1); ctx.fillRect(x + sway + 3, y + 13, W - 6, 1);           // a chevron
+      // the initials, in a 3x5 pixel font
+      const glyphs = [...H.text].map(ch => PIX_FONT[ch] || PIX_FONT['?']), tw = glyphs.length * 4 - 1;
+      let gx = x + sway + Math.round((W - tw) / 2);
+      for (const g of glyphs) { for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '1') ctx.fillRect(gx + c, y + 3 + r, 1, 1); gx += 4; }
+      ctx.fillStyle = H.main; ctx.fillRect(x + sway, y + HT, 4, 2); ctx.fillRect(x + sway + W - 4, y + HT, 4, 2);   // a swallowtail
+    }
+  }
   drawBanner(ctx, x, top, seed) {
     const green = (Math.round(seed) >> 3) & 1, sway = Math.round(Math.sin(this.time * 2.2 + seed) * .8);
     const bx = x + 2, by = top + 6, wdt = 5, hgt = 9;
@@ -1298,6 +1334,7 @@ class World {
         if (it.o.kind === 'tree') this.drawTreeInWind(ctx, it.o, sp, bx, by);
         else ctx.drawImage(sp.img, bx - sp.ax, by - sp.ay);
         if (this.gameDay && it.o.kind === 'lamp') this.drawBanner(ctx, bx, by - sp.ay, it.o.x + it.o.y);
+        if (it.o.kind === 'building' && it.o.b.place === 'dorm') this.drawHallBanners(ctx, it.o.b);
         continue;
       }
       const p = it.person, frame = p.moving && !p.ride ? 1 + (Math.floor(p.step) & 1) : 0;
