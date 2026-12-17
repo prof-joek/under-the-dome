@@ -91,6 +91,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #daycard.on{opacity:1}
 #story{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px) scale(.96);width:min(600px,calc(100% - 24px));padding:16px 22px 12px;background:var(--paper);color:#15171c;border-radius:4px;border:4px solid #15171c;box-shadow:0 8px 0 rgba(0,0,0,.35);font:800 26px/1.15 var(--disp);text-transform:uppercase;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:4;cursor:pointer}
 #story b{display:block;font:900 40px/1 var(--disp);margin-bottom:6px}
+#storyShade{position:absolute;inset:0;background:rgba(10,12,18,.38);z-index:3;opacity:0;pointer-events:none;transition:opacity .25s}
+#storyShade.on{opacity:1;pointer-events:auto;cursor:pointer}
 #story small{display:block;font:9px var(--pix);color:#55585f;margin-top:10px}
 #story.on{pointer-events:auto}
 @media(max-width:620px){#story{font-size:21px;top:30%}#story b{font-size:32px}}
@@ -144,6 +146,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="prompt" class="plate" hidden><kbd>Space</kbd><span id="promptTxt"></span></button>
   </div>
   <div id="daycard"></div>
+  <div id="storyShade"></div>
   <div id="story"></div>
 
 <style>
@@ -629,16 +632,25 @@ const BIG_KINDS = ['legendary', 'event', 'trip', 'luck', 'unlucky', 'right', 'wr
 const startsCondition = e => /flu|ankle/i.test(e.text) && e.kind !== 'bad';
 const PREFIX = { legendary: '', unlucky: 'Bad luck!', luck: 'Lucky!', right: 'Right!', wrong: 'Wrong!', bucket: 'Bucket list!', job: 'At work', event: '', trip: '' };
 const storyQueue = [];
-function story(text, kind, fx) { storyQueue.push({ text, kind, fx }); if (!story.busy) nextStory(); }
+function story(text, kind, fx) {
+  storyQueue.push({ text, kind, fx });
+  if (!story.busy) return nextStory();
+  const sm = $('story').querySelector('small'); if (sm) sm.textContent = `click or press Space to continue · ${storyQueue.length} more`;   // a new moment joined the line
+}
+// Each banner stays until you confirm it (click, Space, Enter or Esc), and the game waits:
+// nothing moves and no choice can be made while one is up, so no moment slips past unseen.
 function nextStory() {
   const el = $('story'), s = storyQueue.shift();
-  if (!s) { story.busy = false; el.classList.remove('on'); return; }
-  story.busy = true;
+  if (!s) { story.busy = false; el.classList.remove('on'); $('storyShade').classList.remove('on'); return; }
+  story.busy = true; story.shownAt = performance.now();
+  for (const k in keys) delete keys[k];   // stop walking
   el.className = 'on ' + (s.kind || '');
-  el.innerHTML = `${PREFIX[s.kind] ? `<b>${PREFIX[s.kind]}</b>` : ''}<span>${esc(s.text.replace(/^Bucket list: /, ''))}</span><small>click or press Space</small>`;
-  clearTimeout(story.t); story.t = setTimeout(nextStory, 7000);
+  const more = storyQueue.length ? ` · ${storyQueue.length} more` : '';
+  el.innerHTML = `${PREFIX[s.kind] ? `<b>${PREFIX[s.kind]}</b>` : ''}<span>${esc(s.text.replace(/^Bucket list: /, ''))}</span><small>click or press Space to continue${more}</small>`;
+  $('storyShade').classList.add('on');
 }
-function dismissStory() { if (!story.busy) return false; clearTimeout(story.t); nextStory(); return true; }
+// A short grace period, so the click or key that caused the moment can't also dismiss it.
+function dismissStory() { if (!story.busy) return false; if (performance.now() - (story.shownAt || 0) < 350) return true; nextStory(); return true; }
 
 // ---------- the morning report: what happened overnight ----------
 let pendingReport = null;
@@ -867,8 +879,9 @@ function fitTitle() {
   const used = Math.max(...[...m.children].map(c => c.offsetLeft + c.offsetWidth)) - m.offsetLeft;   // the columns' real width, not the grid box
   m.style.zoom = Math.max(.6, Math.min(1.2, h / m.offsetHeight, w / used));
 }
+function clearStories() { storyQueue.length = 0; nextStory(); }
 function showTitle() {
-  mode = 'title'; closeAll(); $('end').hidden = true; $('hud').hidden = true; $('title').hidden = false;
+  mode = 'title'; closeAll(); clearStories(); $('end').hidden = true; $('hud').hidden = true; $('title').hidden = false;
   $('continueBtn').hidden = !(game && !game.over);
   swatches(); fillHowTo(); musicLabel(); fitTitle();
   $('lbNameInput').value = lbName(); lbLoad();
@@ -1026,7 +1039,7 @@ function openScores() { $('scores').hidden = false; renderLB(); lbLoad(); $('sco
 function closeScores() { $('scores').hidden = true; }
 
 function showEnd() {
-  mode = 'end'; closeAll();
+  mode = 'end'; closeAll(); clearStories();
   const r = game.report(), h = game.history, W = 460, H = 120;
   const X = i => 8 + i / Math.max(1, h.length - 1) * (W - 16), Y = v => H - 8 - v / 100 * (H - 16);
   const weak = r.rows.filter(x => x.stat !== 'grades' && x.value < 45);
@@ -1088,6 +1101,7 @@ addEventListener('keydown', e => {
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && (e.code === 'ArrowUp' || e.code === 'ArrowDown') && (mode === 'title' || mode === 'end')) { e.preventDefault(); e.target.blur(); moveFocus([...$(mode).querySelectorAll('button, select')], e.code === 'ArrowDown' ? 1 : -1); return; }
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); if (e.code === 'Enter' && e.target.id === 'lbNameEnd') saveName(e.target, true); return; }
   if (!$('scores').hidden) { if (e.code === 'Escape' || e.code === 'KeyX' || e.code === 'Backspace') { e.preventDefault(); closeScores(); } return; }
+  if (mode === 'play' && story.busy) { e.preventDefault(); if (!e.repeat && ['Space', 'Enter', 'NumpadEnter', 'Escape', 'KeyX', 'Backspace'].includes(e.code)) dismissStory(); return; }
   if ((e.code === 'KeyX' || e.code === 'Backspace') && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); e = { code: 'Escape', target: e.target, preventDefault() {} }; }   // X and Backspace close things, like Esc
   const up = e.code === 'ArrowUp' || e.code === 'KeyW', down = e.code === 'ArrowDown' || e.code === 'KeyS', left = e.code === 'ArrowLeft' || e.code === 'KeyA', right = e.code === 'ArrowRight' || e.code === 'KeyD';
   // A drawer (Guide, Bucket list, Diary...) is open: W/S scroll it, A/D switch the Guide's tabs, Esc closes. The student stays put.
@@ -1105,7 +1119,6 @@ addEventListener('keydown', e => {
   if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
   if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
   if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = true; return; }
-  if ((e.code === 'Space' || e.code === 'Enter') && !open && story.busy) { e.preventDefault(); dismissStory(); return; }
   if (open) return sheetKey(e);
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) { e.preventDefault(); interact(); }
   if (e.code === 'KeyL') toggleDrawer('diary');
@@ -1136,7 +1149,11 @@ $('cv').addEventListener('pointerdown', e => {
   p.target = [wx, wy]; p.onArrive = null;
 });
 
-$('story').addEventListener('click', () => dismissStory());
+for (const type of ['pointerdown', 'mousedown', 'click']) addEventListener(type, e => {
+  if (mode !== 'play' || !story.busy) return;
+  e.preventDefault(); e.stopPropagation();
+  if (type === 'click') dismissStory();
+}, true);
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.act) { if (open.id === 'taxi') { const id = t.dataset.act; confirmTrip(id, () => takeTrip(id)); } else command(() => game.act(open.id, t.dataset.act)); }
@@ -1203,7 +1220,7 @@ function frame(now) {
   if (mode === 'title') { world.cam.target = world.cam.ang = world.cam.ang + dt * .08; world.cam.x += (500 - world.cam.x) * dt; world.cam.y += (330 - world.cam.y) * dt; }
   let ix = 0, iy = 0; for (const k in keys) if (KEYMAP[k]) { ix += KEYMAP[k][0]; iy += KEYMAP[k][1]; }
   world.snow = !!(game && game.snowing);
-  world.update(dt, { x: ix, y: iy }, mode !== 'play' || !!open);
+  world.update(dt, { x: ix, y: iy }, mode !== 'play' || !!open || story.busy);
   world.draw(game, { showPlayer: mode === 'play' || mode === 'end' });
   // floating labels: building names when close, people's names when very close
   const p = world.player, playing = mode === 'play';

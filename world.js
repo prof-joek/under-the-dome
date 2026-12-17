@@ -1080,6 +1080,30 @@ class World {
     return [x, y];
   }
   // npcs: the systems layer's NPC table, read for group members' names.
+  // Someone with a spot (a professor outside Mendoza, Father Bob at the Basilica...) stands a while,
+  // then strolls a few steps around it, pauses, and now and then wanders back: never far, never into a doorway.
+  idleStroll(a, dt) {
+    if (!a.home) a.home = [a.x, a.y];
+    if (!a.goal) {
+      a.moving = false;
+      if ((a.idleT -= dt) > 0) return;
+      const back = Math.hypot(a.x - a.home[0], a.y - a.home[1]) > 8 && Math.random() < .45;
+      for (let tries = 0; tries < 8 && !a.goal; tries++) {
+        const t = Math.random() * Math.PI * 2, r = 6 + Math.random() * 12;
+        const g = back ? a.home.slice() : [a.home[0] + Math.cos(t) * r, a.home[1] + Math.sin(t) * r * .8];
+        const inDoorway = BUILDINGS.some(b => Math.hypot(g[0] - b.door[0], g[1] - b.door[1]) < 14);
+        const crowded = Object.values(this.actors).some(o => o !== a && Math.hypot(o.x - g[0], o.y - g[1]) < 9);
+        if (back || (this.walkable(g[0], g[1]) && !inDoorway && !crowded)) a.goal = g;
+      }
+      a.idleT = 3 + Math.random() * 6;   // the next pause
+      return;
+    }
+    const dx = a.goal[0] - a.x, dy = a.goal[1] - a.y, d = Math.hypot(dx, dy), v = (a.look.ghost ? 8 : 13) * dt;
+    if (d < 1) { a.goal = null; a.moving = false; return; }
+    const nx = a.x + dx / d * Math.min(v, d), ny = a.y + dy / d * Math.min(v, d);
+    if (!this.walkable(nx, ny)) { a.goal = null; a.moving = false; return; }
+    a.x = nx; a.y = ny; a.ang = Math.atan2(dy, dx); a.moving = !a.look.ghost; a.step += dt * 5;
+  }
   syncActors(present, npcs = {}) {
     const seen = {}, nodes = Object.keys(PATH_NODES);
     for (const p of present) {
@@ -1100,7 +1124,7 @@ class World {
         }
         const base = LOOKS[p.id] || LOOKS.roommate, look = group ? { ...base, skin: AVATAR_OPTIONS.skin[(m.i * 3 + 2) % 4], hair: AVATAR_OPTIONS.hair[m.i % 2 ? 0 : 1] } : base;
         const legendary = !!(npcs[p.id] && npcs[p.id].legendary);
-        a = this.actors[m.key] = { id: m.key, base: p.id, name: m.name, look, spot: p.spot, roam: p.spot === 'roam', node: startNode, x, y, ang: Math.PI / 2, step: 0, moving: false, legendary };
+        a = this.actors[m.key] = { id: m.key, base: p.id, name: m.name, look, spot: p.spot, roam: p.spot === 'roam', node: startNode, x, y, home: [x, y], idleT: 2 + Math.random() * 6, ang: Math.PI / 2, step: 0, moving: false, legendary };
         if (!a.roam) this.poof(x, y, legendary ? '#ffd257' : look.ghost ? '#cfe6ff' : '#f2d24a');
         if (legendary) for (let k = 0; k < 3; k++) this.poof(x, y, ['#ffe9a0', '#ffc43a', '#fff6d8'][k]);
       }
@@ -1279,7 +1303,9 @@ class World {
         else { a.moving = false; a.ang = Math.atan2(p.y - a.y, p.x - a.x); }
         if (Math.random() < dt * 4) this.particles.push({ x: a.x + (Math.random() - .5) * 8, y: a.y, z: 4 + Math.random() * 10, vx: 0, vy: 0, vz: 8, life: .8, col: '#f2d24a' });
       } else {
-        if (Math.hypot(p.x - a.x, p.y - a.y) < 40) a.ang += Math.atan2(Math.sin(Math.atan2(p.y - a.y, p.x - a.x) - a.ang), Math.cos(Math.atan2(p.y - a.y, p.x - a.x) - a.ang)) * Math.min(1, dt * 6);
+        const near = Math.hypot(p.x - a.x, p.y - a.y) < 40;
+        if (near) { a.moving = false; a.goal = null; a.idleT = Math.max(a.idleT || 0, 2); a.ang += Math.atan2(Math.sin(Math.atan2(p.y - a.y, p.x - a.x) - a.ang), Math.cos(Math.atan2(p.y - a.y, p.x - a.x) - a.ang)) * Math.min(1, dt * 6); }
+        else this.idleStroll(a, dt);
         if (a.look.ghost && Math.random() < dt * 5) this.particles.push({ x: a.x + (Math.random() - .5) * 10, y: a.y, z: 2 + Math.random() * 14, vx: 0, vy: 0, vz: 5, life: 1.1, col: a.look.mist || '#cfe6ff' });
       }
     }
