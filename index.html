@@ -227,9 +227,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="how" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>How it's built</h2><p>Four layers, built from the bottom up. Each file only talks to the layer below it.</p>
     <div class="layers">
       <div class="layer"><div class="n">1</div><div><b>Data</b><code>systems.js</code> · top half<br><span>Tables of places, activities, NPC schedules, rare spawns, sign-ups and sleep. Change a number here to rebalance the game.</span></div></div>
-      <div class="layer"><div class="n">2</div><div><b>Systems</b><code>systems.js</code> · classes<br><span><code>Student</code>, <code>Commitment</code>, <code>Game</code>. Rules such as "places close at night" or "the ghost appears once". Tested in <code>systems.test.js</code> with no screen, and balanced with <code>balance.js</code>, which plays hundreds of semesters as different kinds of students.</span></div></div>
+      <div class="layer"><div class="n">2</div><div><b>Systems</b><code>systems.js</code> · classes<br><span><code>Student</code>, <code>Commitment</code>, <code>Game</code>. Rules such as "places close at night" or "a legend leaves once you meet him". Tested in <code>systems.test.js</code> with no screen, and balanced with <code>balance.js</code>, which plays hundreds of semesters as different kinds of students.</span></div></div>
       <div class="layer"><div class="n">3</div><div><b>Input and commands</b><code>index.html</code> · script<br><span>Keys and taps become <code>game.act()</code>, <code>game.talk()</code> and <code>game.drop()</code>. Nothing here edits a stat directly.</span></div></div>
       <div class="layer"><div class="n">4</div><div><b>Interface</b><code>world.js</code> + HUD<br><span>Voxel models sliced into sprite stacks, the camera, lighting by time of day. Built last; swap it out and the game still works.</span></div></div>
+      <div class="layer"><div class="n">5</div><div><b>Leaderboard</b><code>leaderboard/Code.gs</code> · Google Apps Script<br><span>Each finished semester becomes one row in a Google Sheet. The script recomputes the score from the grade and bucket list, and refuses anything that doesn't add up.</span></div></div>
       <p style="margin-top:6px">Try it: open the browser console and type <code>game.act('library', 'study')</code> or <code>game.npcsPresent()</code>. The game runs without the picture.</p>
     </div>
   </section>
@@ -812,7 +813,7 @@ function drawGuide(tab) {
     ['The goal', [
       `Last ${DL.DAYS_IN_GAME} days without any bar (except Energy) hitting zero.`,
       'Your final grade is the Grades bar.',
-      `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
+      `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
     ['Every night', [
       `Every bar drops ${drift}. Same for everyone, every night.`,
       'Sleep refills Energy: early nights help Health, late nights help friends.',

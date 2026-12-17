@@ -775,7 +775,7 @@ bucket hunter  survived 100.0%   average grade  43.6   average score    486
 
 A *lower* grade but a *higher* score. The hunter found that two quick bucket items are worth more points than the grades it gave up. Nobody told it to. It just followed the scoring rule.
 
-This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400, which the best hunting strategies reach about 16% of the time.
+This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400. A determined bucket hunter still gets there in about 3 of 10 semesters: it rewards effort, but it's no longer a checklist.
 
 There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a target, it stops being a good measure."* It's one of the most important ideas in business:
 
@@ -785,7 +785,7 @@ There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a 
 
 **Designing a scoring rule is designing behavior.** The only way to know what behavior you designed is to watch players (real or simulated) try to win.
 
-A second real example: after an update made chatting more rewarding, simulated players spent **44%** of their moves talking to people, and chats became the main source of happiness and friends. The designer wanted activities to be the core of the game, with chats as a bonus. Chat rewards were cut and the library made more social. Afterward, activities gave more total bar points per semester than chats (228 to 174, where chats used to lead 230 to 204). The goal was in words; the check was in numbers.
+A second real example: after an update made chatting more rewarding, simulated players spent **44%** of their moves talking to people, and chats became the main source of happiness and friends. The designer wanted activities to be the core of the game, with chats as a bonus. Chat rewards were cut and the library made more social. Afterward, activities gave more total bar points per semester than chats (about 218 to 180 in the current version, where chats used to lead 230 to 204). The goal was in words; the check was in numbers.
 
 **Try it.** In `mini_dome.py`, change the bucket items to be worth 10 points instead of 25. Re-run the report. Does the hunter still beat the planner? What's the smallest value where it does?
 

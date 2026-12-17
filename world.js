@@ -299,17 +299,12 @@ function library() {
     if (z >= 2 && z < 7 && (x + y) % 5 < 2) return [GLASS, 2];
     return null;
   });
-  // "Touchdown Jesus": a soft, blurred mosaic on the south face, looking toward the stadium.
-  const mcx = 25.5, bg = speck([[0x2f5f8a, 4], [0x3d6f78, 3], [0x7a5a3a, 2], [0xb08a4a, 1]], 13), robe = speck([[0xe8dcc0, 4], [0xd2bf94, 3], [0xb9a37a, 1]], 17);
+  // The south face: a tall panel of abstract mosaic tiles in blues, teals and golds.
+  const bg = speck([[0x2f5f8a, 4], [0x3d6f78, 3], [0x7a5a3a, 2], [0xb08a4a, 1]], 13);
   v.paint((x, y, z, c, top) => {
     if (top || y !== 30 || x < 15 || x > 36 || z < 12 || z > 53) return null;
     if (x === 15 || x === 36 || z === 12 || z === 53) return [0xc4b89a, 1];
-    const dx = Math.abs(x + .5 - mcx), r = hashf(x, z, 23) * 1.4, hd = Math.hypot(dx, z - 44);
-    if (hd < 2.4 + r * .4) return [0xe6c49a, 1];
-    const body = z >= 14 && z < 41 && dx < 2.6 + (41 - z) * .09 + r;
-    const arm = z >= 38 && z <= 51 && Math.abs(dx - (3 + (z - 38) * .55)) < 1.1 + r * .5;
-    if (body || arm) return [robe(x, 0, z), 1];
-    if (hd < 4.6 + r) return [0xe2b52a, 1];
+    if ((x + z) % 9 === 0 || (x - z + 90) % 9 === 0) return [0xe2b52a, 1];   // a gold lattice
     return [bg(x, 0, z), 1];
   });
   v.box(12, 8, 56, 40, 32, 57, 0xc4b89a); v.box(15, 11, 57, 37, 29, 58, 0x8e8778);
@@ -468,32 +463,6 @@ function washingtonHall() {
   for (let k = 0; k < 5; k++) v.box(1 + k, 1 + k, 28 + k, 8 - k, 8 - k, 29 + k, 0x55606e);
   return v;
 }
-// Bronze statues on a stone base (students give them football nicknames). Generic figures, in a few poses:
-// armL / armR: one arm raised · coach: hat, a football under one arm · point: one arm out in front ·
-// fist: both fists up (carried off the field) · robe: a long robe, one hand out in blessing.
-function statue(pose) {
-  const v = new Vox(12, 12, 34), stone = 0xb5ae9f, bronze = speck([[0x6f5a3a, 4], [0x7d6844, 3], [0x5e8a76, 2]], 3);
-  v.box(1, 1, 0, 11, 11, 3, stone); v.box(2, 2, 3, 10, 10, 8, 0xc9c2b2); v.box(1, 1, 8, 11, 11, 9, stone);
-  if (pose === 'robe') v.cyl(6, 6, 9, 22, t => 3.8 - t * 1.6, bronze); else v.cyl(6, 6, 9, 22, t => 3.2 - t * 1.2, bronze);
-  v.box(5, 5, 22, 8, 8, 25, bronze);
-  const side = (y, z0, z1) => { for (let z = z0; z < z1; z++) v.set(6, y, z, bronze); };
-  if (pose === 'armL' || pose === 'armR') {
-    const s = pose === 'armR' ? 1 : -1, ay = s > 0 ? 9 : 3;
-    for (let z = 17; z < 30; z++) v.set(6, ay + (z > 24 ? 0 : s * -0.5), z, bronze);
-    v.set(6, ay, 30, bronze); side(s > 0 ? 3 : 9, 16, 18);
-  } else if (pose === 'coach') {
-    side(3, 14, 21); side(9, 14, 21);
-    v.box(8, 2, 16, 11, 5, 19, 0x5a3a22);              // a football tucked under the arm
-    v.box(4, 4, 25, 9, 9, 26, bronze); v.box(5, 5, 26, 8, 8, 28, bronze);   // a hat
-  } else if (pose === 'point') {
-    side(3, 14, 21); for (let x = 6; x < 12; x++) v.set(x, 9, 20, bronze);
-  } else if (pose === 'fist') {
-    for (const y of [2, 10]) { for (let z = 19; z < 29; z++) v.set(6, y, z, bronze); v.box(5, y - (y > 6 ? 0 : 1), 29, 8, y + (y > 6 ? 2 : 1), 31, bronze); }
-  } else if (pose === 'robe') {
-    side(3, 14, 21); for (let x = 6; x < 11; x++) v.set(x, 9, 19 + (x > 8 ? 1 : 0), bronze);
-  }
-  return v;
-}
 // A bicycle, built like everything else: voxels. 17 long, 5 wide, 12 tall; it faces +x.
 function bicycle(color) {
   const v = new Vox(17, 5, 12), tyre = 0x1b1b20, rim = 0xb8bec8, dark = 0x2b2b33, y = 2;
@@ -531,7 +500,7 @@ function bush(seed, flower) { const v = new Vox(10, 10, 6); v.ell(5, 5, 1, 4.5, 
 // Looks are interface data: change outfits here without touching the rules.
  const LOOKS = {
   joe:        { skin: 0xf0c8a0, hair: 0x1d1b1f, shirt: 0x2b3b5c, collar: 0x9cc0e8, pants: 0x3a3a44, shoes: 0x2a1d16, glasses: 1 },
-  ackerman:   { skin: 0xe8b88c, hair: 0x8a8a90, shirt: 0x4b505c, tie: 0xc8442f, pants: 0x4b505c, shoes: 0x1a1a1f },
+  ackermann:  { skin: 0xe8b88c, hair: 0x8a8a90, shirt: 0x4b505c, tie: 0xc8442f, pants: 0x4b505c, shoes: 0x1a1a1f },
   freeman:    { skin: 0xc68e5e, hair: 0x1d1b1f, shirt: 0x0c2340, pants: 0xc9b88f, shoes: 0xf0ede4, cap: 0x0c2340, brim: 0xc99700 },
   fatherbob:  { skin: 0xf0c8a0, hair: 0xe3c46a, shirt: 0x1b1b20, collar: 0xf5f5f5, pants: 0x1b1b20, shoes: 0x111114, glasses: 1 },
   roommate:   { skin: 0x8a5a3c, hair: 0x1a1a1f, shirt: 0x3f8a4f, pants: 0x3a5a8a, shoes: 0xf0ede4 },
@@ -552,7 +521,7 @@ function bush(seed, flower) { const v = new Vox(10, 10, 6); v.ell(5, 5, 1, 4.5, 
   cdonovan:   { skin: 0xf3d0b0, hair: 0xc9a06a, shirt: 0x6b2f4a, collar: 0xf0ede4, pants: 0x2b2b33, shoes: 0x111114, long: 1 },
   waddell:    { skin: 0xf3d0b0, hair: 0x7a4a2a, long: true, shirt: 0x2f7f8f, pants: 0x2b2b33, shoes: 0x1a1a1f },
   wendelborn: { skin: 0xf0c8a0, hair: 0x6a4a2c, shirt: 0x0c2340, tie: 0xc99700, pants: 0x3a3f4a, shoes: 0x1a1a1f },
-  olson:      { skin: 0xf3d0b0, hair: 0x8a6a4c, shirt: 0x1c2b4a, collar: 0xe8e1d0, pants: 0xc9b88f, shoes: 0x2a1d16 },
+  olsen:      { skin: 0xf3d0b0, hair: 0x8a6a4c, shirt: 0x1c2b4a, collar: 0xe8e1d0, pants: 0xc9b88f, shoes: 0x2a1d16 },
   reed:       { skin: 0xf3d0b0, hair: 0xf3d0b0, bald: 1, glasses: 1, shirt: 0x7a4e2a, collar: 0xf0ede4, tie: 0x0c2340, pocket: 0xe2b52a, pants: 0x4a3a2c, shoes: 0x2a1d16, cap: 0x0c2340, brim: 0x0c2340, capLogo: 0xe2b52a },   // fully bald (hair drawn in skin colour), glasses, brown blazer, tie, pocket square, ball cap
   angst:      { skin: 0xf0c8a0, hair: 0x3a2618, shirt: 0x2e6f6a, collar: 0xf0ede4, pants: 0x2b2b33, shoes: 0x111114, long: 1 },
   battalio:   { skin: 0xf0c8a0, hair: 0x5a3a24, shirt: 0x6a6f7a, collar: 0xf0ede4, pants: 0x3a3a44, shoes: 0x2a1d16, glasses: 1 },
@@ -670,7 +639,6 @@ const BUILDINGS = [
   { place: 'dorm', x: 720, y: 388, make: () => vBuilding({ w: 46, d: 26, wallH: 17, roof: 'gable', pitch: .9, wall: 0xd6bd8a, brick: 1, roofC: 0x4a4f5c, trim: 0xece4d0, band: 1, steps: 1, doorC: 0x0c2340, seed: 4 }), N: 32, foot: [24, 14], door: [720, 420] },
 ];
 const QUAD = [500, 330];
-// Landmarks: statues with the nicknames students gave them.
 // Statues were here; the campus is small enough without them.
 const LANDMARKS = [];
 const TAXI_PARK = [906, 434];
@@ -682,7 +650,7 @@ const SPOT_OFFSETS = [[-26, 8], [26, 8], [-42, 14], [42, 14], [-30, 26], [30, 26
 // =====================================================================
 // ---------- layout knobs: bigger buildings on a tighter campus ----------
 // BUILDING_SCALE stretches every building model; MAP_SCALE pulls the whole campus together.
-// Doors, paths and statues are then moved so nothing ends up inside a building.
+// Doors and paths are then moved so nothing ends up inside a building.
 const BUILDING_SCALE = 1.45, MAP_SCALE = 0.74;
 (function relayout() {
   const m = MAP_SCALE, sc = p => [Math.round(p[0] * m), Math.round(p[1] * m)];
@@ -746,7 +714,6 @@ class World {
     this.models.taxi = taxiCar().toModel({ N: 48 });
     this.models.tulips = tulipBed(40).toModel({ N: 32 });
     this.models.bikes = [0xc8442f, 0x1f5fae, 0x2f8f3e, 0xe2b52a].map(c => bicycle(c).toModel({ N: 32 }));
-    this.models.statue = Object.fromEntries([...new Set(LANDMARKS.map(l => l.pose))].map(p => [p, statue(p).toModel({ N: 32, grain: .06 })]));
     this.taxi = { x: TAXI_PARK[0], y: TAXI_PARK[1], ang: 0, v: 0, phase: 'parked', m: this.models.taxi, kind: 'taxi' };
     this.placeScenery();
     this.buildCollision();
@@ -943,7 +910,6 @@ class World {
     const rnd = (() => { let s = 77; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
     this.props = [];
     for (const b of BUILDINGS) this.props.push({ kind: 'building', x: b.x, y: b.y, m: b.model, glow: b.glow, ang: 0, b });
-    for (const l of LANDMARKS) this.props.push({ kind: 'statue', x: l.x, y: l.y, m: this.models.statue[l.pose], ang: 0, r: 4, landmark: l.name });
     const near = (x, y, r) => LANDMARKS.some(l => Math.hypot(x - l.x, y - l.y) < r + 10) || BUILDINGS.some(b => b.foot === 'ellipse' ? Math.hypot((x - b.x) / (b.ell[0] + 13), (y - b.y) / (b.ell[1] + 12)) < 1 + r / 60 : Math.abs(x - b.x) < b.foot[0] + r && Math.abs(y - b.y) < b.foot[1] + r + 10);
     const trees = [];
     let tries = 0;
@@ -992,7 +958,7 @@ class World {
       }
       if (block) grid[gy * gw + gx] = 1;
     }
-    // Only buildings (and water) block you: trees, lamps, benches and statues you can walk past.
+    // Only buildings (and water) block you: trees, lamps and benches you can walk past.
     this.grid = { C, gw, gh, grid };
   }
   // A grid map for walkers, with obstacles grown by one cell so nobody brushes a wall.

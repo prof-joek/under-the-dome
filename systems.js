@@ -35,7 +35,7 @@ const PLACES = {
     actions: [
       { id: 'fundraiser', label: 'Organize a hall fundraiser', project: 'fundraiser', once: true },
       { id: 'nap', label: 'Take a nap', fx: { energy: 14, grades: -1, social: -2 } },
-      { id: 'observer', label: 'Write your first campus story for The Observer', after: 'Midterm', needs: { grades: 88, happiness: 70 }, once: true, fx: { social: 12, happiness: 4, energy: -15 }, note: 'Opens after Midterm 1, for students with an A− or better (88+ Grades) and high Happiness (70+).' },
+      { id: 'observer', label: 'Write your first campus story for The Observer', after: 'Midterm', needs: { grades: 88, happiness: 70 }, once: true, fx: { social: 12, happiness: 4, energy: -15 }, note: 'Opens after the midterm (day 7), for students with an A− or better (88+ Grades) and high Happiness (70+).' },
     ] },
   library: { name: 'Hesburgh Library', blurb: 'Fourteen floors of quiet. Mostly quiet.',
     actions: [
@@ -73,7 +73,7 @@ const PLACES = {
       { id: 'iced', label: 'Iced coffee to go', quick: true, fx: { energy: 10, money: -5 } },
       { id: 'pizza', label: 'Pizza and a booth with friends', fx: { happiness: 7, social: 5, energy: 4, health: -2, money: -9 } },
       { id: 'shirt', label: 'Buy this year’s The Shirt (game-day shirt)', gives: 'shirt', once: true, quick: true, note: 'You wear it from now on: +1 Social every night, plus a game-day bonus.', fx: { money: -20, happiness: 3 } },
-      { id: 'prepbook', label: 'Exam prep book from the bookstore', gives: 'prepbook', once: true, quick: true, note: 'Pass a midterm and get +6 more Grades.', fx: { money: -20 } },
+      { id: 'prepbook', label: 'Exam prep book from the bookstore', gives: 'prepbook', once: true, quick: true, note: 'Pass an exam (the midterm or the final) and get +6 more Grades.', fx: { money: -20 } },
     ] },
   gym: { name: 'Rockne Memorial', blurb: 'Boxing ring upstairs, weights downstairs.',
     actions: [
@@ -105,7 +105,7 @@ const PLACES = {
       { id: 'play', label: 'Watch a student play', fx: { happiness: 8, social: 4, money: -4, energy: -5 } },
       { id: 'band', label: 'Join the Band of the Fighting Irish', signup: 'band', once: true },
     ] },
-  taxi: { name: 'Taxi stand', blurb: 'Yellow cabs wait by the main gate. A trip takes two whole days.',
+  taxi: { name: 'Taxi stand', blurb: 'Yellow cabs wait by the main gate. Chicago takes two days; home takes three.',
     actions: [
       { id: 'chicago', label: 'Taxi to Chicago', trip: 'chicago' },
       { id: 'home', label: 'Taxi home to see family', trip: 'home' },
@@ -147,7 +147,7 @@ const FOOTBALL = { winChance: 0.7, win: { happiness: 20, social: 12, health: 3 }
 // question from their quiz bank instead.
 // Everything these characters say is fictional, written for this class game.
 const NPCS = {
-  joe: { faculty: true, name: 'Prof. Joe Ke', about: 'Will ask if you can explain your own code. Office hours count as studying; his AI tips boost grades; runs the 7-day AI challenge.',
+  joe: { faculty: true, name: 'Prof. Ke', title: 'Teaches Python and AI in Mendoza', about: 'Will ask if you can explain your own code. His office hours feel suspiciously like studying, and he\u2019s always recruiting for a week-long AI challenge.',
     offers: [
       { id: 'joeoh', label: 'Extra office hours with Prof. Ke', academic: true, slot: true, fx: { grades: 7, social: 2, happiness: 2, energy: -8 }, reply: 'Pull up a chair. Show me the error message first, then your theory.' },
       { id: 'applyai', label: 'Learn how to use AI (7-day challenge: go to class every day)', signup: 'applyai', reply: 'Here’s the deal: starting tomorrow, come to class every day for a week and try one new way of using AI each time. Skip one day and the deal is off.' } ],
@@ -174,7 +174,7 @@ const NPCS = {
         { id: 'design', label: 'Ask what “design the system” means', fx: { grades: 3 }, reply: 'Write down the nouns, the numbers and the rules. If it works on paper, it will work on screen.' },
         { id: 'pm', label: 'Admit you’re Project Manager this week', fx: { social: 3, happiness: 2 }, reply: 'Then your job is to make everyone else successful. Start by listening.' } ] },
     ] },
-  ackerman: { faculty: true, name: 'Prof. Carl Ackerman', about: 'Has a spreadsheet for his spreadsheets. Finance and ethics quizzes for grades and a good mood.', title: 'Mendoza finance faculty',
+  ackermann: { faculty: true, name: 'Prof. Ackermann', about: 'Has a spreadsheet for his spreadsheets. Knows money inside out and loves a pop question; nail it and you\u2019ll walk away grinning.', title: 'Mendoza finance faculty',
     quiz: { chance: 0.4, right: { grades: 4, happiness: 3 }, wrong: { happiness: -3 },
       rightReply: 'Exactly right.', wrongReply: a => `Close, but it\u2019s ${a}. Review chapter two.`,
       bank: [
@@ -191,7 +191,7 @@ const NPCS = {
         { id: 'ethics', label: 'Ask why ethics matters in finance', fx: { grades: 2, happiness: 2 }, reply: 'Because trust is the asset that doesn’t show up on the balance sheet.' },
         { id: 'class', label: 'Ask what to take next semester', fx: { grades: 3 }, reply: 'Take the class that scares you a little. That’s the one you’ll remember.' } ] },
     ] },
-  freeman: { uncommon: 0.45, name: 'Coach Marcus Freeman', about: 'Gives pep talks at full volume, even indoors. A chat lifts happiness and energy.', title: 'Head football coach',
+  freeman: { uncommon: 0.45, name: 'Coach Marcus Freeman', about: 'Gives pep talks at full volume, even indoors. Five minutes with him and you\u2019ll feel like running through a wall.', title: 'Head football coach',
     schedule: ['gym', 'stadium', 'gym', null], Saturday: ['stadium', 'stadium', 'stadium', null],
     convos: [
       { line: 'Walk-on tryouts are open at the Rockne Memorial.', choices: [
@@ -201,7 +201,7 @@ const NPCS = {
         { id: 'bad', label: 'Ask how to bounce back from a bad week', fx: { happiness: 6, health: 2 }, reply: 'Next play. You can’t fix the last one, but you can win the next one.' },
         { id: 'loud', label: 'Promise the student section will be loud', fx: { social: 4, happiness: 3 }, reply: 'Hold you to it. The team hears every bit of it.' } ] },
     ] },
-  fatherbob: { uncommon: 0.5, name: 'Father Bob', about: 'Knows your name before you tell him. A kind word when you\u2019re down: big happiness.', title: 'University president',
+  fatherbob: { uncommon: 0.5, name: 'Father Bob', about: 'Knows your name before you tell him. Somehow he turns up on the days you need a kind word most.', title: 'University president',
     schedule: ['dome', 'dome', 'grotto', null],
     convos: [
       { line: 'Take a moment. The semester will still be there.', choices: [
@@ -211,7 +211,7 @@ const NPCS = {
         { id: 'honest', label: 'Tell him honestly: it’s hard', fx: { happiness: 8 }, reply: 'Hard and good can be true at the same time. Keep going.' },
         { id: 'great', label: 'Say it’s going great', fx: { happiness: 4, social: 2 }, reply: 'Wonderful. Pass some of that on to someone who’s struggling.' } ] },
     ] },
-  fatherpete: { uncommon: 0.5, name: 'Father Pete', about: 'Calm in any storm, including finals week. Happiness and health when stress piles up.', title: 'Campus ministry',
+  fatherpete: { uncommon: 0.5, name: 'Father Pete', about: 'Calm in any storm, including finals week. Sit with him a few minutes and the world feels lighter.', title: 'Campus ministry',
     schedule: [null, 'basilica', 'grotto', null], Sunday: ['basilica', 'basilica', 'basilica', null],
     convos: [
       { line: 'Good to see you! Coming to Mass on Sunday?', choices: [
@@ -223,7 +223,7 @@ const NPCS = {
       { line: 'Gratitude is a muscle. Name three good things from today.', choices: [
         { id: 'three', label: 'Name three good things', fx: { happiness: 9 }, reply: 'See? Now do it again tomorrow.' } ] },
     ] },
-  tommendoza: { name: 'Tom Mendoza', about: 'The alum whose name is on the building, back for a visit. Talks careers and teamwork: grades and friends.', title: 'Rare: visiting the college that bears his name', rare: true,
+  tommendoza: { name: 'Tom Mendoza', about: 'His name is on the building, and he still loves visiting it. Full of stories about careers and teams, if you\u2019re lucky enough to catch him.', title: 'Rare: visiting the college that bears his name', rare: true,
     spawn: { chance: 0.12, slots: [0, 1], spot: 'mendoza' },
     convos: [
       { line: 'Every time I walk past this building, I think about the people who make it work.', choices: [
@@ -232,9 +232,9 @@ const NPCS = {
       { line: 'I hear you are leading a lab team this week.', choices: [
         { id: 'lead', label: 'Ask how to lead a team well', fx: { social: 5, grades: 2 }, reply: 'Make it safe to disagree, then decide together.' } ] },
     ] },
-  olson: { faculty: true, name: 'Prof. Mitch Olson', about: 'Can market anything, even 8 a.m. classes. Stops you with a marketing question: get it right for grades and friends.', title: 'Teaches marketing in Mendoza',
-    schedule: ['library', 'library', null, null] },
-  reed: { faculty: true, name: 'Prof. Jason Reed', about: 'Thinks in compound interest. Opens an index fund that pays you a little every night.',
+  olsen: { faculty: true, name: 'Prof. Olsen', about: 'Can market anything, even 8 a.m. classes. Turns up anywhere on campus with a question that\u2019s secretly a lesson.', title: 'Teaches marketing; walks all over campus',
+    schedule: ['roam', 'roam', 'roam', null] },   // out and about all day, anywhere on the map
+  reed: { faculty: true, name: 'Prof. Reed', title: 'Teaches investing in Mendoza', about: 'Thinks in compound interest. Ask about saving and he might talk you into letting your money work while you sleep.',
     offers: [{ id: 'fund', label: 'Open a small index fund ($20)', signup: 'indexfund', fx: { money: -20 }, reply: 'Smart. It pays you back a little every day. Don’t touch it.' }],
     schedule: ['library', 'mendoza', 'mendoza', null],
     convos: [
@@ -247,7 +247,7 @@ const NPCS = {
         { id: 'fees', label: '\u201cThe fees?\u201d', fx: { grades: 3, happiness: 2 }, reply: 'Yes! Low fees, held for a long time. Boring is beautiful.' },
         { id: 'price', label: '\u201cThe stock price?\u201d', fx: { grades: 1 }, reply: 'Price alone tells you almost nothing. Ask what you\u2019re getting for it.' } ] },
     ] },
-  angst: { faculty: true, name: 'Prof. Wendy Angst', about: 'Thinks best by the Grotto. Offers the 5-day impact consulting trip: big grades and friends, and every day away counts as class and exam study.',
+  angst: { faculty: true, name: 'Prof. Angst', about: 'Thinks best by the Grotto. Knows about a week on the road with a real client; students come back changed, and somehow caught up on class.',
     offers: [{ id: 'go', label: 'Join the 5-day impact consulting trip (counts as class)', trip: 'consulting', reply: 'Pack tonight. Travel and meals are on us, and your professors know where you are.' }], title: 'Teaches impact consulting; Grotto in the morning, Mendoza in the afternoon',
     schedule: ['grotto', 'mendoza', null, null],
     convos: [
@@ -257,7 +257,7 @@ const NPCS = {
         { id: 'curious', label: 'Ask how to stay curious when you\u2019re busy', full: true, fx: { happiness: 4, social: 3 }, reply: 'Ask one person a day about their work. Then ask a follow-up question.' },
         { id: 'frame', label: 'Ask how she breaks down a big problem', full: true, fx: { grades: 4, happiness: 1 }, reply: 'Split it into pieces that don\u2019t overlap and cover everything. Then pick the piece that matters most.' } ] },
     ] },
-  cdonovan: { faculty: true, name: 'Prof. Claire Donovan', about: 'Everything must balance, including your schedule. Starts you on CPA study: 10 hard afternoons, then a huge grade boost.', title: 'Teaches accounting; usually outside the Main Building',
+  cdonovan: { faculty: true, name: 'Prof. Donovan', about: 'Everything must balance, including your schedule. Ask about the CPA and she\u2019ll tell you it\u2019s a marathon worth running.', title: 'Teaches accounting; usually outside the Main Building',
     schedule: ['dome', 'dome', null, null],
     offers: [{ id: 'cpa', label: 'Start studying for the CPA (10 days)', project: 'cpa', reply: 'Ten afternoons. No shortcuts. You’ll thank me in May.' }],
     convos: [
@@ -277,7 +277,7 @@ const NPCS = {
         { q: 'Spreading a building’s cost over its useful life is called...', options: ['Depreciation', 'Amortized vibes', 'Inflation'], answer: 0 },
         { q: 'Which statement shows a company’s profit over a period?', options: ['The income statement', 'The balance sheet', 'The class syllabus'], answer: 0 },
       ] } },
-  waddell: { faculty: true, uncommon: 0.35, fullRewards: true, name: 'Prof. Jen Waddell', about: 'Sees a bell curve in everything, even lunch lines. Wanders campus with a stats question: get it right for big happiness.', title: 'Stats questions, anywhere on campus',
+  waddell: { faculty: true, uncommon: 0.35, fullRewards: true, name: 'Prof. Waddell', about: 'Sees a bell curve in everything, even lunch lines. Wanders campus with a question; get it right and her smile is contagious.', title: 'Stats questions, anywhere on campus',
     schedule: ['roam', 'roam', 'roam', null],
     quiz: {
       right: { happiness: 4 }, wrong: { happiness: -2 },
@@ -292,7 +292,7 @@ const NPCS = {
         { q: 'You flip a fair coin and get 5 heads in a row. The next flip is heads with probability...', options: ['1/2', 'Less than 1/2, tails is due', '1/32'], answer: 0 },
         { q: 'A survey of only your friends is a problem because of...', options: ['Sampling bias', 'Too much data', 'Rounding'], answer: 0 },
       ] } },
-  wendelborn: { faculty: true, uncommon: 0.45, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Advising questions outside Mendoza 101: get it right for friends.', title: 'Advising questions outside Mendoza 101',
+  wendelborn: { faculty: true, uncommon: 0.45, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Waits outside Mendoza 101 with questions that make you feel known.', title: 'Advising questions outside Mendoza 101',
     schedule: ['m101', 'm101', null, null],
     quiz: {
       right: { social: 4 }, wrong: { happiness: -2 },
@@ -306,7 +306,7 @@ const NPCS = {
         { q: 'Picking a major mostly because your friends did is...', options: ['Risky: pick what fits your interests and goals', 'The safest choice', 'Required'], answer: 0 },
         { q: 'Credit hours measure...', options: ['How much a class counts toward your degree', 'How hard a class is', 'Your GPA'], answer: 0 },
       ] } },
-  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Robert Battalio', about: 'Pop quizzes, anywhere near Mendoza. Your first right answer earns $20; after that, bragging rights (happiness).', title: 'Pop quizzes near Mendoza',
+  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Battalio', about: 'Pop quizzes, anywhere near Mendoza. Word is the first student to get one right walks away a little richer.', title: 'Pop quizzes near Mendoza',
     schedule: ['mendoza', 'mendoza', 'mendoza', null],
     quiz: {
       right: { happiness: 6 }, wrong: { happiness: -2 },
@@ -320,7 +320,7 @@ const NPCS = {
         { q: 'What does diversification mainly do?', options: ['Guarantees profit', 'Spreads out risk', 'Doubles returns'], answer: 1 },
       ] },
   },
-  usher: { uncommon: 0.5, name: 'Stadium usher', about: 'Has seen every home game since before you were born. Stadium stories and trivia: happiness.', title: 'Has worked Gate D for forty years',
+  usher: { uncommon: 0.5, name: 'Stadium usher', about: 'Has worked every home game since before you were born. His stories make any Saturday better.', title: 'Has worked Gate D for forty years',
     quiz: { chance: 0.5, right: { happiness: 6, social: 3 }, wrong: { happiness: -3 },
       rightReply: 'Ha! You\u2019ve been paying attention.', wrongReply: a => `Nope, it\u2019s ${a}. Stick around, kid, you\u2019ll learn.`,
       bank: [
@@ -341,7 +341,7 @@ const NPCS = {
       { line: 'Best game I ever worked? The one where the students never sat down. That’s every game.', choices: [
         { id: 'story', label: 'Ask for one more story', fx: { happiness: 6 }, reply: 'Snow game, years back. Nobody could see the yard lines. Nobody left.' } ] },
     ] },
-  ndpd: { uncommon: 0.35, name: 'NDPD officer', about: 'Waves at everyone, writes few tickets. Safety tips: happiness and friends.', title: 'Notre Dame Police, on patrol',
+  ndpd: { uncommon: 0.35, name: 'NDPD officer', about: 'Waves at everyone, writes few tickets. A friendly face that makes campus feel like home.', title: 'Notre Dame Police, on patrol',
     schedule: ['roam', 'roam', 'roam', null],
     convos: [
       { line: 'Morning! Lock your bike, even for five minutes.', choices: [
@@ -351,7 +351,7 @@ const NPCS = {
       { line: 'If you ever need a safe walk home at night, just call.', choices: [
         { id: 'good', label: 'Say that’s good to know', fx: { happiness: 5, social: 2 }, reply: 'That’s what we’re here for.' } ] },
     ] },
-  servicedog: { uncommon: 0.3, name: 'Service dog in training', about: 'A very good girl in training. Ask her handler first. Pure happiness.', title: 'Walking with her handler',
+  servicedog: { uncommon: 0.3, name: 'Service dog in training', about: 'A very good girl in training. Ask her handler first. Guaranteed to make your day.', title: 'Walking with her handler',
     schedule: ['roam', 'roam', null, null],
     convos: [
       { line: 'A golden retriever in a “service dog in training” vest trots by with her handler.', choices: [
@@ -360,7 +360,7 @@ const NPCS = {
       { line: 'The same golden retriever spots you and wags. She remembers you.', choices: [
         { id: 'train', label: 'Ask what she’s training for', fx: { happiness: 6, social: 3 }, reply: 'Handler: “Mobility support. She’ll help someone open doors, literally.”' } ] },
     ] },
-  uscfan: { name: 'A visiting USC fan', about: 'Lost, cold and very red. Chat for happiness and friends.', title: 'Rare: wandering campus in cardinal and gold', rare: true,
+  uscfan: { name: 'A visiting USC fan', about: 'Lost, cold and very red. Point him the right way and you\u2019ll have a story for your friends.', title: 'Rare: wandering campus in cardinal and gold', rare: true,
     spawn: { chance: 0.12, slots: [0, 1, 2], spot: 'roam' },
     convos: [
       { line: 'Nice campus. Notre Dame should really just join a conference already.', choices: [
@@ -370,7 +370,7 @@ const NPCS = {
         { id: 'tailgate', label: 'Invite him to a tailgate anyway', fx: { social: 6, happiness: 2 }, reply: 'You people are too nice. It’s unsettling.' },
         { id: 'winter', label: 'Warn him about South Bend winters', fx: { happiness: 3 }, reply: 'Wait, it snows here? Like, real snow?' } ] },
     ] },
-  bandmember: { name: 'A Band of the Fighting Irish trumpeter', about: 'Practices the Victory March everywhere. Happiness and friends, plus band trivia.', title: 'Rare: marching across campus with a trumpet', rare: true,
+  bandmember: { name: 'A Band of the Fighting Irish trumpeter', about: 'Practices the Victory March everywhere. Hum along and you\u2019ll make a friend.', title: 'Rare: marching across campus with a trumpet', rare: true,
     spawn: { chance: 0.14, slots: [0, 1, 2], spot: 'roam' },
     quiz: { chance: 0.4, right: { happiness: 6, social: 4 }, wrong: { happiness: -2 },
       rightReply: 'Ha! You\u2019d make the band.', wrongReply: a => `Nope, it\u2019s ${a}. Come to Concert on the Steps.`,
@@ -389,7 +389,7 @@ const NPCS = {
         { id: 'plume', label: 'Ask to touch the plume', fx: { happiness: 7 }, reply: 'Absolutely not. ...Okay, one touch.' },
         { id: 'join', label: 'Ask how to join the band', fx: { social: 4, happiness: 2 }, reply: 'Washington Hall. Bring your instrument and your lungs.' } ] },
     ] },
-  miamifan: { name: 'A visiting Miami fan', about: 'Gold chain, orange everything, cold. Happiness and friends, and the 1988 grudge.', title: 'Rare: wandering campus in orange and green', rare: true,
+  miamifan: { name: 'A visiting Miami fan', about: 'Gold chain, orange everything, cold. Still not over 1988. Oddly good company.', title: 'Rare: wandering campus in orange and green', rare: true,
     spawn: { chance: 0.12, slots: [0, 1, 2], spot: 'roam' },
     convos: [
       { line: 'It\u2019s all about the U! ...Why is it this cold? It\u2019s October.', choices: [
@@ -401,7 +401,7 @@ const NPCS = {
       { line: 'That mosaic on your library is way bigger than I thought.', choices: [
         { id: 'tailgate', label: 'Invite her to a tailgate anyway', fx: { social: 7, happiness: 2 }, reply: 'You people are suspiciously nice. Is this a trick? I\u2019m coming anyway.' } ] },
     ] },
-  roommate: { name: 'Sam, your roommate', about: 'Steals your snacks, shares their notes. Dinner plans, study help and Wi-Fi drama.', title: 'Sophomore, chemistry major',
+  roommate: { name: 'Sam, your roommate', about: 'Steals your snacks, shares their notes. Always has a dinner plan, and some Wi-Fi drama.', title: 'Sophomore, chemistry major',
     schedule: ['dining', 'library', 'dorm', 'dorm'],
     convos: [
       { line: 'Did you take my charger?', choices: [
@@ -413,7 +413,7 @@ const NPCS = {
         { id: 'vent', label: 'Complain together', fx: { happiness: 3, social: 3 }, reply: 'It’s not just you. It’s never just you.' },
         { id: 'study', label: 'Suggest studying at the library', fx: { grades: 3, social: 2 }, reply: 'Fine. But we’re getting snacks after.' } ] },
     ] },
-  footballers: { uncommon: 0.5, name: 'Irish football players', about: 'One player at a time, always heading to a workout. Fitness tips, selfies and a football quiz.', title: 'Walking to class between practices', group: ['Liam, #58 linebacker', 'Andre, #21 running back', 'Kieran, #77 left tackle', 'Mateo, #9 safety'],
+  footballers: { uncommon: 0.5, name: 'Irish football players', about: 'One player at a time, always heading to a workout. Ask for a tip; you might get a selfie too.', title: 'Walking to class between practices', group: ['Liam, #58 linebacker', 'Andre, #21 running back', 'Kieran, #77 left tackle', 'Mateo, #9 safety'],
     quiz: { chance: 0.6, right: { social: 6, happiness: 4 }, wrong: { social: -5, happiness: -4 },
       rightReply: 'Respect. You know your Irish football.', wrongReply: a => `Bro. It\u2019s ${a}. Come to more games.`,
       bank: [
@@ -434,7 +434,7 @@ const NPCS = {
       { line: 'Got a stats exam tomorrow. Between practices.', choices: [
         { id: 'help', label: 'Offer to study together', fx: { grades: 3, social: 4, energy: -3 }, reply: 'Deal. Library, second floor, after lift.' } ] },
     ] },
-  irishguard: { name: 'An Irish Guard', about: 'Kilt, bearskin hat, zero smiles on duty. Game days only. Happiness and friends.', title: 'Rare: kilted band guard, game days only', rare: true,
+  irishguard: { name: 'An Irish Guard', about: 'Kilt, bearskin hat, zero smiles on duty. Game days only. Make him crack a grin if you can.', title: 'Rare: kilted band guard, game days only', rare: true,
     spawn: { chance: 0.7, slots: [0, 1], spot: 'dome', weekday: 'Saturday' },
     convos: [
       { line: 'Stand tall. Taller than that.', choices: [
@@ -442,7 +442,7 @@ const NPCS = {
       { line: 'The band steps off from the Dome soon.', choices: [
         { id: 'march', label: 'Ask to march along', fx: { happiness: 6, energy: -3, social: 2 }, reply: 'Keep up, and keep in step.' } ] },
     ] },
-  leprechaun: { name: 'The Leprechaun', about: 'Will challenge you to a jig. High fives, trivia and sometimes a gold coin.', title: 'Rare: wanders the quad', rare: true,
+  leprechaun: { name: 'The Leprechaun', about: 'Will challenge you to a jig. Hard to find, impossible to forget.', title: 'Rare: wanders the quad', rare: true,
     quiz: { chance: 0.4, right: { happiness: 8 }, wrong: { happiness: -2 },
       rightReply: 'Ye know yer stuff! Here\u2019s a coin for ye.', wrongReply: a => `Ha! It\u2019s ${a}, ye goose.`,
       bank: [
@@ -457,21 +457,21 @@ const NPCS = {
       { line: 'Cheer loud on Saturday!', choices: [
         { id: 'jig', label: 'Dance the jig with him', fx: { happiness: 7, social: 4, energy: -3 }, reply: 'Ye’ve got the feet for it!' } ] },
     ] },
-  rockne: { name: 'The Ghost of Knute Rockne', about: 'Still coaching, technically. Once a semester: big health and happiness, or grades.', title: 'Legendary: the stadium after dark', rare: true, legendary: true,
+  rockne: { name: 'The Ghost of Knute Rockne', about: 'Still coaching, technically. Haunts the stadium after dark, only a couple of times a semester, and once you\u2019ve met him he\u2019s gone.', title: 'Legendary: the stadium after dark', rare: true, legendary: true,
     spawn: { slots: [2, 3], spot: 'stadium', oncePerGame: true },
     convos: [
       { line: '...you can see me? Not many can. What are you building here?', choices: [
         { id: 'listen', label: 'Listen to the old coach', fx: { health: 10, happiness: 10 }, reply: 'Play for something bigger than yourself. Now go on, get some sleep.' },
         { id: 'play', label: 'Ask him to draw up a play', fx: { grades: 5, happiness: 5 }, reply: 'Same as any test: know your assignment, then outwork everyone.' } ] },
     ] },
-  gipper: { name: 'The Ghost of George Gipp', about: 'Locked out since 1920. Once a semester at Washington Hall: happiness and energy, or friends and health.', title: 'Legendary: Washington Hall at night', rare: true, legendary: true,
+  gipper: { name: 'The Ghost of George Gipp', about: 'Locked out since 1920. Some nights you can hear him at Washington Hall, a couple of times a semester at most.', title: 'Legendary: Washington Hall at night', rare: true, legendary: true,
     spawn: { slots: [3], spot: 'washington', oncePerGame: true },
     convos: [
       { line: 'Locked out again. Curfew was stricter in 1920.', choices: [
         { id: 'curfew', label: 'Tell him curfew isn’t really a thing anymore', fx: { happiness: 10, energy: 10 }, reply: 'No curfew? Then what am I doing out here? Go get some sleep, kid.' },
         { id: 'coat', label: 'Offer him your coat', fx: { social: 8, health: 6 }, reply: 'Kind of you. Keep it. You’ll need it more than I do.' } ] },
     ] },
-  montana: { name: 'Joe Montana', about: 'Back for one Saturday. Once a semester: happiness, grades and friends.', title: 'Legendary: back on campus for a home game', rare: true, legendary: true,
+  montana: { name: 'Joe Montana', about: 'Back on campus for a home-game Saturday or two. Catch him if you can; he won\u2019t wait around.', title: 'Legendary: back on campus for a home game', rare: true, legendary: true,
     spawn: { slots: [0, 1], spot: 'stadium', weekday: 'Saturday', oncePerGame: true },
     convos: [
       { line: 'Fourth quarter, down by a lot? That\u2019s just the part of the game where it gets fun.', choices: [
@@ -480,7 +480,7 @@ const NPCS = {
       { line: 'People ask about the comebacks. I mostly remember the teammates.', choices: [
         { id: 'team', label: 'Ask what makes a great team', fx: { social: 10, happiness: 6 }, reply: 'Everybody knows their job, and nobody cares who gets the credit.' } ] },
     ] },
-  sorin: { name: 'The Ghost of Father Sorin', about: 'Rebuilt the Main Building bigger after a fire, so a bad week won\u2019t scare him. Once a semester: happiness and grades.', title: 'Legendary: the Main Building after dark', rare: true, legendary: true,
+  sorin: { name: 'The Ghost of Father Sorin', about: 'Rebuilt the Main Building bigger after a fire, so a bad week won\u2019t scare him. Walks under the Dome after dark, a couple of times a semester.', title: 'Legendary: the Main Building after dark', rare: true, legendary: true,
     spawn: { slots: [2, 3], spot: 'dome', oncePerGame: true },
     convos: [
       { line: 'When this building burned, we built it bigger.', choices: [
@@ -529,7 +529,7 @@ const MORE_TALK = {
       { q: 'An AI confidently cites a source you can’t find. That’s called a...', options: ['Hallucination', 'Compilation', 'Feature'], answer: 0 },
     ],
   },
-  ackerman: {
+  ackermann: {
     convos: [
       { line: 'A budget is just telling your money where to go instead of wondering where it went.', choices: [
         { id: 'plan', label: 'Ask for a 3-line student budget', fx: { happiness: 4, grades: 1 }, reply: 'Needs, wants, savings. Pay savings first. Pizza goes under wants. Mostly.' },
@@ -578,7 +578,7 @@ const MORE_TALK = {
         { id: 'remind', label: 'Admit you forget sometimes', fx: { happiness: 9 }, reply: 'Then let me remind you: you belong here.' },
         { id: 'proud', label: 'Tell him something you’re proud of', fx: { happiness: 6, social: 3 }, reply: 'That’s wonderful. Write it down for the next hard day.' } ] },
       { line: 'People ask what the president does all day. Mostly I say hello to people. It’s the best part.', choices: [
-        { id: 'hello', label: 'Say hello properly, with a handshake', fx: { happiness: 5, social: 4 }, reply: 'A firm handshake! Professor Ackerman has been busy.' } ] },
+        { id: 'hello', label: 'Say hello properly, with a handshake', fx: { happiness: 5, social: 4 }, reply: 'A firm handshake! Professor Ackermann has been busy.' } ] },
     ],
   },
   fatherpete: {
@@ -610,7 +610,7 @@ const MORE_TALK = {
         { q: 'Owning a share of stock means you own...', options: ['A loan to the company', 'A small slice of the company', 'A coupon'], answer: 1 },
       ] },
   },
-  olson: {
+  olsen: {
     newQuiz: { chance: 1, right: { grades: 4, social: 2 }, wrong: { happiness: -2 },
       rightReply: 'Nice. That’s exam material.', wrongReply: a => `It’s ${a}. We’ll cover it Thursday.`,
       bank: [
@@ -922,7 +922,7 @@ const RESCUES = {
 };
 
 // Things you can own. nightly: every night. studyBonus: added to every class or
-// study session. examBonus: added when you pass a midterm.
+// study session. examBonus: added when you pass an exam (the midterm or the final).
 const ITEMS = {
   shirt: { name: 'The Shirt', nightly: { social: 1 } },
   prepbook: { name: 'Exam prep book', examBonus: { grades: 6 } },
@@ -952,7 +952,7 @@ const BUCKET = [
   { id: 'legend', text: 'Meet a legend: Rockne, the Gipper, Father Sorin or Joe Montana', test: g => ['rockne', 'gipper', 'sorin', 'montana'].some(id => g.metEver.includes(id)) },
   { id: 'people', text: 'Talk to 12 different people', test: g => g.metEver.length >= 12 },
   { id: 'quiz', text: 'Answer Prof. Battalio\u2019s question correctly', test: g => g.flags.includes('quiz:battalio') },
-  { id: 'chicago', text: 'Take a weekend in Chicago', test: g => g.trips.includes('chicago') },
+  { id: 'chicago', text: 'Take a trip to Chicago', test: g => g.trips.includes('chicago') },
   { id: 'tour', text: 'Lead a campus tour for visiting families', test: g => g.did('dome.tourguide') },
   // school
   { id: 'midterms', text: 'Pass the midterm and the final', test: g => g.exams.length === EXAMS.length && g.exams.every(e => e.passed) },
@@ -1187,8 +1187,20 @@ class Commitment {
   toJSON() { return { id: this.id, injuredDaysLeft: this.injuredDaysLeft, nightsLeft: this.nightsLeft, missed: this.missed, startDay: this.startDay }; }
 }
 
+// Two names were misspelled in early versions; saves that used the old ids still load.
+const RENAMED_IDS = { ackerman: 'ackermann', olson: 'olsen' };
+function migrateSave(save) {
+  if (!save || typeof save !== 'object') return save;
+  const fix = id => RENAMED_IDS[id] || id, fixFlag = f => typeof f === 'string' && f.startsWith('quiz:') ? 'quiz:' + fix(f.slice(5)) : f;
+  const out = { ...save };
+  for (const k of ['talked', 'metOnce', 'metEver', 'rareSeen']) if (Array.isArray(out[k])) out[k] = out[k].map(fix);
+  if (Array.isArray(out.flags)) out.flags = out.flags.map(fixFlag);
+  for (const k of ['metCount', 'spawned']) if (out[k] && typeof out[k] === 'object') out[k] = Object.fromEntries(Object.entries(out[k]).map(([id, v]) => [fix(id), v]));
+  return out;
+}
 class Game {
   constructor(save = {}) {
+    save = migrateSave(save);
     this.seed = save.seed ?? Math.floor(Math.random() * 1e9);
     this.rng = new Random(this.seed, save.rngState);
     this.student = new Student(save.stats);
@@ -1303,8 +1315,8 @@ class Game {
   // The activities at a place. Your dorm adds its signature event.
   actionsAt(placeId) {
     const list = PLACES[placeId].actions;
-    const open = list.filter(a => !a.after || this.exams.some(r => r.name === a.after));   // some appear only after an exam
-    return placeId === 'dorm' ? [...open, { id: 'signature', key: 'dorm.signature', ...this.dormInfo.event }] : open;
+    // Everything is listed, even what isn't open yet (like The Observer before the midterm), so students know it exists.
+    return placeId === 'dorm' ? [...list, { id: 'signature', key: 'dorm.signature', ...this.dormInfo.event }] : list;
   }
   // What someone says right now, and your choices. Each visit is a new conversation.
   talkOptions(npcId) {
@@ -1395,6 +1407,7 @@ class Game {
     if (action.once && !action.gives && this.did(action.key)) return 'Once a semester.';
     if (action.daily && this.today.includes(action.key)) return 'Once a day. Come back tomorrow.';
     if (action.project && this.project && this.projectOn(Math.max(this.day, this.project.startDay))) return 'You’re already organizing one.';
+    if (action.after && !this.exams.some(r => r.name === action.after)) { const ex = EXAMS.find(e => e.name === action.after); return `Opens after the ${action.after.toLowerCase()} (day ${ex ? ex.day : '?'}).`; }
     if (action.needs) { const miss = Object.entries(action.needs).filter(([k, v]) => this.student.stats[k] < v); if (miss.length) return 'Needs ' + miss.map(([k, v]) => `${STAT_LABEL[k]} ${v}+`).join(' and ') + ' right now.'; }
     if (action.once && this.items.includes(action.gives)) return 'You already have it.';
     if (action.trip) {

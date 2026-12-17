@@ -181,7 +181,7 @@ test('grades hold still while you are away on a trip', () => {
 
 test('only professors and priests are common', () => {
   const common = Object.keys(DL.NPCS).filter(id => DL.tierOf(DL.NPCS[id]) === 'common').sort();
-  assert.deepStrictEqual(common, ['ackerman', 'angst', 'cdonovan', 'joe', 'olson', 'reed', 'roommate']);
+  assert.deepStrictEqual(common, ['ackermann', 'angst', 'cdonovan', 'joe', 'olsen', 'reed', 'roommate']);
   assert.ok(!DL.NPCS.jdonovan);
   for (const id of ['waddell', 'wendelborn']) assert.strictEqual(DL.tierOf(DL.NPCS[id]), 'uncommon', id);
   for (const id of ['fatherbob', 'fatherpete', 'battalio']) assert.strictEqual(DL.tierOf(DL.NPCS[id]), 'uncommon', id);
@@ -276,11 +276,13 @@ test('a fundraiser takes your evenings for 5 days, then pays off big', () => {
   assert.ok(g.bucketDone.includes('fundraiser'));
 });
 
-test('The Observer story opens after the midterm, for A− students with high happiness', () => {
+test('The Observer story is listed from day 1, opens after the midterm, for A− students with high happiness', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 42 });
-  assert.ok(!g.actionsAt('dorm').some(a => a.id === 'observer'));
-  g.exams.push({ name: 'Midterm', passed: true });
   const a = g.actionsAt('dorm').find(a => a.id === 'observer');
+  assert.ok(a, 'listed before the midterm, so students know it exists');
+  g.student.stats.grades = 95; g.student.stats.happiness = 95;
+  assert.match(g.blocked('dorm', a), /after the midterm \(day 7\)/);
+  g.exams.push({ name: 'Midterm', passed: true });
   g.student.stats.grades = 80; g.student.stats.happiness = 90; assert.ok(g.blocked('dorm', a));
   g.student.stats.grades = 90; g.student.stats.happiness = 60; assert.ok(g.blocked('dorm', a));
   g.student.stats.happiness = 75; g.student.stats.social = 30; assert.ok(g.act('dorm', 'observer').ok);
@@ -573,7 +575,7 @@ test('Prof. Waddell\u2019s stats quiz pays in happiness; Dean Wendelborn\u2019s 
 test('every building offers at most 4 things to do', () => {
   const g = new Game({ seed: 3 }); g.exams = DL.EXAMS.map(e => ({ name: e.name, passed: true }));
   for (const p in DL.PLACES) assert.ok(g.actionsAt(p).length <= 4, `${p}: ${g.actionsAt(p).length}`);
-  assert.ok(DL.PLACES.dome.actions.some(a => a.job) && !DL.NPCS.olson.offers, 'jobs live at the Main Building, not with Olson');
+  assert.ok(DL.PLACES.dome.actions.some(a => a.job) && !DL.NPCS.olsen.offers, 'jobs live at the Main Building, not with Olsen');
 });
 
 test('a healthy student dodges the flu; a sick one catches it', () => {
