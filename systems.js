@@ -802,7 +802,7 @@ for (const id in MORE_TALK) {
 // Saying hi is free: a chat uses no time slot, and your first chat each day
 // costs no energy. After that each chat costs a little energy. The real cost sits
 // on the choice: an offer like extra office hours (slot: true) takes a time slot.
-const TALK_RULE = { usesSlot: false, freePerDay: 1, maxPerDay: 2, cost: { energy: -5 } };
+const TALK_RULE = { usesSlot: false, freePerDay: 1, maxPerDay: 3, cost: { energy: -5 } };
 // Chats are small: the reward of an everyday chat or quiz answer is scaled by this.
 const CHAT_SCALE = 0.2;
 // Rare people's chats are bigger than everyday ones, but not free gifts either (legendary ones stay at full size).

@@ -585,10 +585,10 @@ test('story moments: each happens once, waits for a choice, and has a default', 
   assert.ok(h.storiesDone.includes('wallet') && !h.story, 'an unanswered moment takes its default at night');
 });
 
-test('going home takes 3 days; chats are capped at 2 a day; one safety net per semester', () => {
+test('going home takes 3 days; chats are capped at 3 a day; one safety net per semester', () => {
   assert.strictEqual(DL.TRIPS.home.days, 3);
-  assert.strictEqual(DL.TALK_RULE.maxPerDay, 2);
-  const g = new Game({ randomEvents: false, everyone: true, seed: 73 }); g.chatsToday = 2;
+  assert.strictEqual(DL.TALK_RULE.maxPerDay, 3);
+  const g = new Game({ randomEvents: false, everyone: true, seed: 73 }); g.chatsToday = 3;
   const p = g.npcsPresent().find(p => !g.talked.includes(p.id)); assert.ok(/chats today/.test(g.canTalk(p.id, p.spot)));
   const h = new Game({ randomEvents: false, everyone: true, seed: 74 });
   h.student.stats.money = 0; h.checkZero(); assert.ok(!h.over && h.rescued.length === 1, 'first zero: rescued');
