@@ -439,7 +439,7 @@ window.CampusMusic = (() => {
   const N = name => { const m = name.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   let ctx = null, master = null, bus = null, timer = null, bar = 0, barTime = 0, loop = 0, on = false, track = 'campus', whistle = null, noise = null;
-  let wanted = false; try { wanted = localStorage.getItem('underTheDome.music') === 'on'; } catch (e) {}   // off until you turn it on
+  let wanted = false;   // off every time the game loads, title screen included; turn it on with the Music button (or M)
 
   function setup() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -731,7 +731,7 @@ window.CampusMusic = (() => {
   return {
     get on() { return on; }, get wanted() { return wanted; }, get track() { return track === 'gameday' ? 'gameday' : arr; },
     begin() { try { if (wanted) start(); } catch (e) {} },
-    toggle() { wanted = !on; try { localStorage.setItem('underTheDome.music', wanted ? 'on' : 'off'); } catch (e) {} try { wanted ? start() : stop(); } catch (e) {} return wanted; },
+    toggle() { wanted = !on; try { wanted ? start() : stop(); } catch (e) {} return wanted; },
     // which theme should play; switching cross-fades over about a second
     setTrack(name) {
       if (!(campus(name) || name === 'gameday')) return;
@@ -1282,6 +1282,8 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.25', when: '2026-12-17 12:10', title: 'Quiet start', items: [
+    ['tune', 'Music is off every time the game loads, including on the title screen, even if it was on last time. Turn it on with the Music button or M.'] ] },
   { v: '1.24', when: '2026-12-17 12:05', title: 'Study pays more', items: [
     ['tune', 'Studying alone now gives +4 Grades; class, office hours, group study and the group presentation give +3 (were +3 and +2).'],
     ['tune', 'The same-day penalty is gentler: your 2nd academic session that day counts 75% and your 3rd 50% (were 70% and 40%), and nothing academic ever shows less than +2.'],

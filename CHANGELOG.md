@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.25 · Quiet start
+
+_2026-12-17 12:10_
+
+- **Changed:** Music is off every time the game loads, including on the title screen, even if it was on last time. Turn it on with the Music button or M.
+
 ## v1.24 · Study pays more
 
 _2026-12-17 12:05_
