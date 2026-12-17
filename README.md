@@ -2,7 +2,7 @@
 
 A pixel-art campus life game for ITAO 20210 (Mendoza College of Business, University of Notre Dame). Keep every bar above zero for 14 days, pass the midterm and the final, and work through the bucket list.
 
-**Play it:** https://YOUR-USERNAME.github.io/under-the-dome/
+**Play it:** https://prof-joek.github.io/under-the-dome/
 
 The people in the game are real members of the campus community, but everything they say in it is fictional.
 
