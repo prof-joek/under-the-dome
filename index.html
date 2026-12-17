@@ -348,7 +348,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lbname input{font:700 18px var(--body);padding:8px 10px;min-height:44px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;width:100%}
 .lbname input:focus{outline:3px solid var(--gold);outline-offset:1px}
 .lbnote{font-size:14px;color:#55585f;margin:0}.lbnote a{color:var(--navy);font-weight:700}
-.hs{display:grid;grid-template-columns:30px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px dashed #b9b2a0}
+.hs{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px dashed #b9b2a0}
 .hs:last-child{border-bottom:0}.hs.me{background:rgba(226,181,42,.22);border-radius:2px}
 .hs .n{font:900 22px/1 var(--disp);text-align:center}
 .hs canvas{width:44px;height:55px;image-rendering:pixelated;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;display:block}
@@ -358,13 +358,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tier{font:700 12px/1 var(--body);padding:3px 6px;border-radius:2px;background:#e4dfd2;color:#3a3a3a;white-space:nowrap}
 .tier.gold{background:var(--gold);color:#1a1400}.tier.silver{background:#c9ced6;color:#1d2330}.tier.bronze{background:#c98a4b;color:#2a1606}
 .pennant{display:block;height:22px;width:auto}
-.lbplate .hs{grid-template-columns:22px 40px minmax(0,1fr) auto;padding:4px 2px}.lbplate .hs canvas{width:36px;height:45px}.lbplate .hs .pts b{font-size:21px}.lbplate .hs .who b{font-size:17px}
+.lbplate .hs{grid-template-columns:22px minmax(0,1fr) auto;padding:4px 2px}.lbplate .hs canvas{width:36px;height:45px}.lbplate .hs .pts b{font-size:21px}.lbplate .hs .who b{font-size:17px}
 #scores{position:absolute;inset:0;z-index:7;background:rgba(10,12,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 #scores .card{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;position:relative}
 #scores .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;padding-right:44px}
 #scores .x{position:absolute;top:10px;right:10px;width:44px;height:44px;font:900 22px/1 var(--disp);background:#15171c;color:var(--paper);border:0;border-radius:2px;cursor:pointer}
 .lbend{margin:12px 0;padding:12px;border:2px solid #15171c;border-radius:3px;background:#fff;display:flex;flex-direction:column;gap:8px}
-@media(max-width:520px){.hs{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:8px}.hs canvas{width:36px;height:45px}.hs .pts b{font-size:21px}}
+@media(max-width:520px){.hs{grid-template-columns:24px minmax(0,1fr) auto;gap:8px}.hs canvas{width:36px;height:45px}.hs .pts b{font-size:21px}}
 #loading{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gr) calc(var(--sb) + 34px) var(--gl);z-index:6}
 #loading h2{font:900 clamp(54px,14vw,110px)/.85 var(--disp);text-transform:uppercase;margin:0 0 10px}
 #loading .lbar{height:10px;background:rgba(255,255,255,.1);max-width:520px}#loading .lbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
@@ -1281,6 +1281,8 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.14', when: '2026-12-17 10:45', title: 'Simpler leaderboard', items: [
+    ['tune', 'The leaderboard lists rank, name, hall, grade and score, without avatar pictures. The game no longer sends avatar details at all.'] ] },
   { v: '1.13', when: '2026-12-17 10:40', title: 'Campus comes alive', items: [
     ['new', 'People do things when you are not talking to them: chat (with a picture of what is on their mind), laugh, read the paper, check their phone or think.'],
     ['new', 'People who roam stop now and then, and two who meet sometimes walk on together.'],
@@ -1410,7 +1412,7 @@ const LEGAL_HTML = `<div class="legal">
   <h3>No warranty</h3>
   <p>The game is provided "as is," without warranty of any kind. To the fullest extent the law allows, the author is not liable for any claim or damage arising from its use. Nothing in it is academic, financial, medical or career advice.</p>
   <h3>The class leaderboard</h3>
-  <p>If you enter a name, it is stored with your score, hall and avatar colors in a Google Sheet that the class can see. Use a first name and last initial, not your full name. Ask your instructor to remove an entry at any time.</p>
+  <p>If you enter a name, it is stored with your score and hall in a Google Sheet that the class can see. Use a first name and last initial, not your full name. Ask your instructor to remove an entry at any time.</p>
   <p class="lsmall">© 2026 Junyuan Ke. Questions or takedown requests: jke@nd.edu.</p>
 </div>`;
 
@@ -1466,16 +1468,9 @@ function pennant(hall) {
 function hsRow(p, i) {
   const me = lbName() && p.name.toLowerCase() === lbName().toLowerCase();
   const tier = p.rank || rankOf(p.score), letter = p.survived ? DL.GRADE_SCALE.find(([m]) => p.grade >= m)[1] : 'F';
-  return `<div class="hs${me ? ' me' : ''}"><span class="n">${i + 1}</span><canvas width="48" height="60" data-avatar="${esc(JSON.stringify(p.look || {}))}"></canvas>
+  return `<div class="hs${me ? ' me' : ''}"><span class="n">${i + 1}</span>
     <div class="who"><b>${esc(p.name)}</b><span>${pennant(p.hall)}<span>Grade ${esc(letter)} · ${p.bucket} bucket</span></span></div>
     <div class="pts"><b>${Number(p.score).toLocaleString()}</b><span class="tier ${TIER_CLASS[tier] || ''}">${esc(tier || 'Unranked')}</span></div></div>`;
-}
-function paintAvatars(root) {
-  for (const c of root.querySelectorAll('canvas[data-avatar]')) {
-    let l = {}; try { l = JSON.parse(c.dataset.avatar); } catch (e) {}
-    const lk = { skin: l.skin ?? AVATAR_OPTIONS.skin[0], hair: l.hair ?? AVATAR_OPTIONS.hair[1], shirt: l.shirt ?? AVATAR_OPTIONS.shirt[0], pants: 0x3a5a8a, shoes: 0xf0ede4, long: !!l.long };
-    try { world.portrait(c, 'player', lk, 0); } catch (e) {}
-  }
 }
 function lbStatus() {
   if (!LEADERBOARD_URL) return '<p class="lbnote">The leaderboard isn’t connected yet.</p>';
@@ -1487,16 +1482,15 @@ function lbStatus() {
 }
 function renderLB() {
   const mini = $('lbMini');
-  if (mini) { mini.innerHTML = lbStatus() || LB.top.slice(0, 3).map(hsRow).join(''); paintAvatars(mini); }
+  if (mini) { mini.innerHTML = lbStatus() || LB.top.slice(0, 3).map(hsRow).join(''); }
   const full = $('lbFull');
-  if (full) { full.innerHTML = lbStatus() || LB.top.map(hsRow).join(''); paintAvatars(full); }
+  if (full) { full.innerHTML = lbStatus() || LB.top.map(hsRow).join(''); }
   if ($('lbStats')) $('lbStats').textContent = LB.stats ? `${LB.stats.players} players · ${LB.stats.semesters} semesters` : '';
   if (!$('title').hidden) fitTitle();   // the panel's height changed: refit the title card
   const end = $('lbEndList');
   if (end) {
     const mine = LB.top && lbName() ? LB.top.findIndex(p => p.name.toLowerCase() === lbName().toLowerCase()) : -1;
     end.innerHTML = lbStatus() || LB.top.slice(0, 10).map(hsRow).join('') + (mine >= 10 ? hsRow(LB.top[mine], mine) : '');
-    paintAvatars(end);
   }
 }
 async function lbLoad() {
@@ -1515,7 +1509,7 @@ async function lbSubmit(r) {
   if (!name) return say('Add your name above to put this semester on the class leaderboard.');
   if (lsGet('underTheDome.sent') === key) { say(`Recorded as ${name}.`); return lbLoad(); }
   say(`Sending your score as ${name}…`);
-  const body = { name, score: r.score.total, grade: r.grades, bucket: r.bucket, survived: r.survived, days: r.daysCompleted, rank: rankOf(r.score.total), hall: game.dorm, look: { shirt: look.shirt, hair: look.hair, skin: look.skin, long: look.long ? 1 : 0, hs: look.hs, bottom: look.bottom, pants: look.pants, hat: look.hat, hatColor: look.hatColor, glasses: look.glasses ? 1 : 0, shades: look.shades ? 1 : 0, pack: look.pack || 0 }, version: '2026.12' };
+  const body = { name, score: r.score.total, grade: r.grades, bucket: r.bucket, survived: r.survived, days: r.daysCompleted, rank: rankOf(r.score.total), hall: game.dorm, version: '2026.12' };
   try {
     const res = await fetch(LEADERBOARD_URL, { method: 'POST', body: JSON.stringify(body) }), j = await res.json();
     if (j.ok) { lsSet('underTheDome.sent', key); say(`Recorded as ${name}.`); } else say('The leaderboard didn’t accept this score: ' + (j.error || 'unknown error'));

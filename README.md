@@ -22,7 +22,7 @@ The game is built in layers, with the rules first and the screen last:
 
 ## The class leaderboard
 
-Players type a name on the title screen. When a semester ends, the game sends the name, score, grade, bucket-list count, hall and avatar colors to a Google Apps Script web app (`leaderboard/Code.gs`), which adds a row to a Google Sheet. The board shows each player's best semester.
+Players type a name on the title screen. When a semester ends, the game sends the name, score, grade, bucket-list count and hall to a Google Apps Script web app (`leaderboard/Code.gs`), which adds a row to a Google Sheet. The board shows each player's best semester.
 
 The script recomputes the score from the grade and bucket list and rejects anything that doesn't add up, but a determined player could still send a fake grade from the browser. Checking scores on a server you trust is the real fix, and a good class discussion.
 

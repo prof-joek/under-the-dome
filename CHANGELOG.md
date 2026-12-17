@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.14 · Simpler leaderboard
+
+_2026-12-17 10:45_
+
+- **Changed:** The leaderboard lists rank, name, hall, grade and score, without avatar pictures. The game no longer sends avatar details at all.
+
 ## v1.13 · Campus comes alive
 
 _2026-12-17 10:40_
