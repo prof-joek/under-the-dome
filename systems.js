@@ -16,7 +16,7 @@
 
 const STATS = ['energy', 'happiness', 'health', 'money', 'social', 'grades'];
 const STAT_LABEL = { energy: 'Energy', happiness: 'Happiness', health: 'Health', money: 'Money', social: 'Social', grades: 'Grades' };
-const START = { energy: 75, happiness: 34, health: 72, money: 52, social: 30, grades: 58 };
+const START = { energy: 75, happiness: 30, health: 70, money: 50, social: 26, grades: 42 };   // Grades start low: you earn your grade over the semester
 
 const SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const NIGHT = 3;
@@ -39,41 +39,41 @@ const PLACES = {
     ] },
   library: { name: 'Hesburgh Library', blurb: 'Fourteen floors of quiet. Mostly quiet.',
     actions: [
-      { id: 'study', label: 'Study alone', fx: { grades: 8, energy: -9, happiness: -2 } },
-      { id: 'group', label: 'Group study with friends', fx: { grades: 6, social: 8, happiness: 3, energy: -9 } },
-      { id: 'cram', label: 'Cram with your floor until they close', fx: { grades: 10, social: 4, energy: -28, health: -5, happiness: -3 } },
+      { id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
+      { id: 'group', label: 'Group study with friends', fx: { grades: 2, social: 8, happiness: 3, energy: -9 } },
+      { id: 'cram', label: 'Cram with your floor until they close', fx: { grades: 4, social: 4, energy: -28, health: -5, happiness: -3 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
     actions: [
-      { id: 'class', label: 'Go to class', fx: { grades: 6, energy: -11, happiness: -3 } },
-      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 6, social: 5, energy: -28, happiness: -3 } },
+      { id: 'class', label: 'Go to class', fx: { grades: 2, energy: -11, happiness: -3 } },
+      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 2, social: 5, energy: -28, happiness: -3 } },
       { id: 'tutor', label: 'Tutor a classmate in Excel', fx: { money: 15, grades: 4, energy: -18, happiness: -3 } },
       { id: 'intern', label: 'Internship shift with Tom Mendoza\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
-      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 4, social: 1, happiness: -2, energy: -13 } },
+      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 2, social: 1, happiness: -2, energy: -13 } },
     ] },
   m101: { name: 'Mendoza 101', blurb: 'A small office next to Mendoza: advisors, clubs and Maximizing Mendoza.',
     actions: [
       { id: 'advisor', label: 'See your advisor', special: 'advisor', fx: { grades: 3, happiness: 2, energy: -5 }, note: 'Your advisor looks at your week and tells you what matters most right now.' },
       { id: 'maxmendoza', label: 'Enroll in Maximizing Mendoza', signup: 'maxmendoza', once: true, needsFlag: 'seat:maxmendoza', needsWhy: 'You need a seat first: ask Dean Wendelborn, outside Mendoza 101.' },
-      { id: 'sibc', label: 'Join SIBC (Student International Business Council)', signup: 'sibc' },
-      { id: 'ubac', label: 'Join UBAC (Undergraduate Business Analytics Club)', signup: 'ubac' },
+      { id: 'sibc', label: 'Join SIBC', note: 'Student International Business Council', signup: 'sibc' },
+      { id: 'ubac', label: 'Join UBAC', note: 'Undergraduate Business Analytics Club', signup: 'ubac' },
     ] },
   grotto: { name: 'The Grotto', blurb: 'Candles flicker by the lake. A quiet place to breathe.',
     actions: [
-      { id: 'candle', label: 'Light a candle', fx: { happiness: 7, health: 2, social: 1, money: -2, energy: -2 } },
+      { id: 'candle', label: 'Light a candle', fx: { happiness: 7, health: 2, social: 1, money: -3, energy: -2 } },
       { id: 'lakes', label: 'Walk around the lakes', fx: { health: 8, happiness: 3, energy: -6 } },
     ] },
   dining: { name: 'South Dining Hall', blurb: 'Your meal plan: food is included here, and a real meal is the best way to refuel during the day.',
     actions: [
-      { id: 'eat', label: 'A real meal on your meal plan', fx: { energy: 25, health: 2 } },
-      { id: 'friends', label: 'Eat at the long tables with friends', fx: { social: 7, happiness: 4, energy: 8 } },
+      { id: 'eat', label: 'A real meal on your meal plan', fx: { energy: 25, health: 3 } },
+      { id: 'friends', label: 'Eat at the long tables with friends', fx: { social: 7, happiness: 4, health: 3, energy: 8 } },
       { id: 'trivia', label: 'Wednesday trivia night with your section', weekday: 'Wednesday', slots: [2], fx: { happiness: 5, social: 7, grades: 1, energy: -8 } },
     ] },
   eddy: { name: 'Eddy Street Commons', blurb: 'Shops, coffee and pizza just south of campus. This is where your paycheck goes.',
     actions: [
       // quick: buying it takes no time slot (walking there still does).
-      { id: 'iced', label: 'Iced coffee to go', quick: true, fx: { energy: 10, money: -5 } },
-      { id: 'pizza', label: 'Pizza and a booth with friends', fx: { happiness: 7, social: 5, energy: 4, health: -2, money: -9 } },
+      { id: 'iced', label: 'Iced coffee to go', quick: true, fx: { energy: 10, money: -6 } },
+      { id: 'pizza', label: 'Pizza and a booth with friends', fx: { happiness: 8, social: 6, energy: 4, health: -2, money: -14 } },
       { id: 'shirt', label: 'Buy this year’s The Shirt (game-day shirt)', gives: 'shirt', once: true, quick: true, note: 'You wear it from now on: +1 Social every night, plus a game-day bonus.', fx: { money: -20, happiness: 3 } },
       { id: 'prepbook', label: 'Exam prep book from the bookstore', gives: 'prepbook', once: true, quick: true, note: 'Pass an exam (the midterm or the final) and get +6 more Grades.', fx: { money: -20 } },
     ] },
@@ -86,8 +86,8 @@ const PLACES = {
     ] },
   stadium: { name: 'Notre Dame Stadium', blurb: 'Nearly eighty thousand seats. Open on Saturdays.',
     actions: [
-      { id: 'tailgate', label: 'Tailgate in the stadium lots', weekday: 'Saturday', slots: [0, 1], fx: { social: 9, happiness: 8, energy: -10, money: -5, health: -3, grades: -2 } },
-      { id: 'game', label: 'Home football game (student section)', weekday: 'Saturday', slots: [1, 2], special: 'football', note: 'About a 70% chance the Irish win. A win is a huge happiness boost; a loss still counts. The Shirt adds a bonus.', fx: { energy: -20, money: -12 } },
+      { id: 'tailgate', label: 'Tailgate in the stadium lots', weekday: 'Saturday', slots: [0, 1], fx: { social: 9, happiness: 8, energy: -10, money: -10, health: -3, grades: -1 } },
+      { id: 'game', label: 'Home football game (student section)', weekday: 'Saturday', slots: [1, 2], special: 'football', note: 'About a 70% chance the Irish win. A win is a huge happiness boost; a loss still counts. The Shirt adds a bonus.', fx: { energy: -20, money: -18 } },
     ] },
   // The Main Building: student employment. A tour shift pays now; the others are week-long jobs that start tomorrow.
   dome: { name: 'Main Building', blurb: 'Student employment, under the Golden Dome. One job at a time.',
@@ -104,7 +104,7 @@ const PLACES = {
     ] },
   washington: { name: 'Washington Hall', blurb: 'The old theater on God Quad. Students swear it’s haunted.',
     actions: [
-      { id: 'play', label: 'Watch a student play', fx: { happiness: 8, social: 4, money: -4, energy: -5 } },
+      { id: 'play', label: 'Watch a student play', fx: { happiness: 9, social: 5, money: -10, energy: -5 } },
       { id: 'band', label: 'Join the Band of the Fighting Irish', signup: 'band', once: true },
     ] },
   taxi: { name: 'Taxi stand', blurb: 'Yellow cabs wait by the main gate. Chicago is two days away; home is three.',
@@ -117,7 +117,7 @@ const PLACES = {
 // Trips skip whole days. fx is the total change for the whole trip;
 // the nightly drift still happens while you are away.
 const TRIPS = {
-  chicago: { name: 'Chicago', place: 'Chicago', days: 2, fx: { happiness: 32, social: 22, energy: -10, money: -32, grades: 0 }, text: 'Deep dish, the Bean and a night on the river walk.' },
+  chicago: { name: 'Chicago', place: 'Chicago', days: 2, fx: { happiness: 30, social: 20, energy: -10, money: -45, grades: 0 }, text: 'Deep dish, the Bean and a night on the river walk.' },
   // excused: a school trip. Each day away counts as a day of class and of exam study.
   consulting: { name: 'an impact consulting project', place: 'the field with your consulting client', days: 5, drift: false, once: true, excused: true, fx: { grades: 20, social: 16, happiness: 14, money: 5, energy: -6, health: -2 }, text: 'Five days with a real client: long days, real impact, new friends, and travel and meals covered.' },
   home:    { name: 'home', place: 'your hometown', days: 3, fx: { health: 35, happiness: 30, social: 8, energy: 45, money: 15, grades: -3 }, text: 'Three days of home cooking, your own bed and the people who know you best. Your parents slip you some cash, but campus moves on without you.' },
@@ -1792,7 +1792,7 @@ const CONDITIONS = {
 // failing final grade to the floor (a D).
 // Study fatigue: the 1st class or study session each day counts in full, the 2nd
 // at 60% of its grade gain, the 3rd and later at 30%. Steady beats cramming.
-const STUDY_FATIGUE = [1, 0.6, 0.3];
+const STUDY_FATIGUE = [1, 0.7, 0.4];
 const ACADEMIC = ['library.study', 'library.group', 'library.cram', 'mendoza.class', 'mendoza.office', 'mendoza.rehearse'];
 // What counts as studying for Prof. Ke\u2019s AI challenge (going to class is attendance, not studying).
 const AI_STUDY = ['library.study', 'library.group', 'library.cram'];
@@ -1803,15 +1803,26 @@ const INVOLVEMENT = { maxSignups: 4 };
 // Exams: on the night of an exam day, did you go to class or study enough since the last one?
 // need: classes or study sessions since the last exam. Go to enough of them and you pass.
 const EXAMS = [
-  { day: 7, name: 'Midterm', need: 5, pass: { grades: 10, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
-  { day: 14, name: 'Final exam', need: 5, pass: { grades: 12, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
+  { day: 7, name: 'Midterm', need: 5, pass: { grades: 5, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
+  { day: 14, name: 'Final exam', need: 5, pass: { grades: 7, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
 ];
 
 
 // Every night life pulls every bar down. This is what makes it a struggle.
-const NIGHTLY_DRIFT = { happiness: -7, social: -7, grades: -4, money: -6, health: -7 };   // every night, for everyone: the life bars fall faster than Grades
+const NIGHTLY_DRIFT = {};   // nothing drops by itself any more: see NEEDS
+// Daily needs. Nothing falls overnight unless you neglected it that day.
+// A need is covered by something you DO (an activity, an offer that takes an action, a job shift or a club meeting)
+// that gives at least `min` of that bar. Sleep and small talk don't count, except an early night for Health.
+// Miss a need and that bar drops by NEGLECT.penalty (Grades by NEGLECT.grades) overnight.
+const NEEDS = {
+  social:    { label: 'People', min: 5, miss: 'You didn\u2019t spend real time with anyone today.' },
+  happiness: { label: 'Fun',    min: 5, miss: 'You did nothing just for fun today.' },
+  health:    { label: 'Health', min: 3, miss: 'No real meal, workout or early night today.' },
+  grades:    { label: 'Study',  miss: 'No class or studying today.' },
+};
+const NEGLECT = { penalty: 25, grades: 10 };   // every night, for everyone: the life bars fall faster than Grades
 // Once a week, Sunday night: a little money from home.
-const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for groceries.', fx: { money: 25, happiness: 2 } } };
+const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for groceries.', fx: { money: 15, happiness: 2 } } };
 
 // Low bars drag other bars down with them (checked every night).
 const STRESS_RULES = [
@@ -1871,12 +1882,13 @@ class Random {
 }
 
 class Student {
-  constructor(stats) { this.stats = { ...START, ...stats }; }
+  constructor(stats) { this.stats = { ...START, ...stats }; this.gained = {}; this.counting = false; }
   // The only way stats change. Keeps every value in 0..100 and
   // returns what actually changed.
   apply(fx) {
     const changed = {};
     for (const key in fx || {}) {
+      if (fx[key] > 0 && this.counting) this.gained[key] = (this.gained[key] || 0) + fx[key];   // what today's activities gave (for NEEDS)
       const before = this.stats[key];
       const after = Math.max(0, Math.min(100, before + fx[key]));
       if (after !== before) changed[key] = after - before;
@@ -1974,6 +1986,7 @@ class Game {
     this.story = save.story || null;                       // a story moment waiting for your choice
     this.prompt = save.prompt || null;                     // a follow-up decision waiting for your choice (plain data)
     this.echoes = save.echoes || [];                       // things you set in motion that come back later: [{ day, flag }]
+    this.student.gained = save.gained || {};
     this.blessedUntil = save.blessedUntil || 0;            // hidden: a visit to the Grotto or the Basilica keeps bad luck away today and tomorrow
     this.internShifts = save.internShifts || [];           // days you worked a shift of Tom Mendoza\u2019s internship
     if (!save.stats) this.rollSpawns();   // a brand-new game
@@ -2236,6 +2249,12 @@ class Game {
 
   // A tired brain learns less: grades from the 2nd and 3rd study session of the day shrink (STUDY_FATIGUE).
   fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) } : { ...fx }; }
+  // Which needs are covered so far today. earlyNight: sleeping 9 hours covers Health.
+  needs(earlyNight) {
+    const G = this.student.gained, out = {};
+    for (const k in NEEDS) out[k] = k === 'grades' ? this.academicToday : (G[k] || 0) >= NEEDS[k].min || (k === 'health' && !!earlyNight);
+    return out;
+  }
   get blessed() { return this.day <= this.blessedUntil; }
   // Use up n time slots (stops early at night or if the semester ends).
   spend(n) { for (let i = 0; i < n && !this.over && !this.isNight; i++) { if (this.checkZero()) return; this.advance(); } }
@@ -2501,25 +2520,18 @@ class Game {
   // The one warning worth acting on before tonight: which bar will cross a stress line, and what would fix it now.
   nightWarning() {
     if (this.over || this.isNight) return null;
-    const PENALTY = { social: 'the loneliness penalty', happiness: 'the stress penalty', health: 'the sick-day penalty', money: 'the money-worry penalty' };
-    let worst = null;
-    for (const r of STRESS_RULES) {
-      let tonight = this.student.stats[r.stat] + (NIGHTLY_DRIFT[r.stat] || 0);
-      for (const c of this.commitments) { const f = c.tonight(this.weekday); if (f && f[r.stat]) tonight += f[r.stat]; }
-      if (tonight >= r.below) continue;
-      const gap = r.below - tonight;
-      if (!worst || gap > worst.gap) worst = { stat: r.stat, below: r.below, tonight: Math.max(0, tonight), gap };
-    }
-    if (!worst) return null;
+    const need = this.needs(), missed = Object.keys(NEEDS).filter(k => !need[k]);
+    if (!missed.length) return null;
+    const drop = k => k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;
+    const k = missed.reduce((a, b) => this.student.stats[b] - drop(b) < this.student.stats[a] - drop(a) ? b : a);   // the bar that would end up lowest
     let fix = null;
     if (this.freeActions() > 0) for (const pid in PLACES) for (const a of this.actionsAt(pid)) {
       if (a.signup || a.trip || a.job || a.project || this.blocked(pid, a)) continue;
-      const v = (this.preview(a)[worst.stat] || 0); if (v > 0 && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
+      const v = this.preview(a)[k] || 0, ok = k === 'grades' ? ACADEMIC.includes(a.key) : v >= NEEDS[k].min;
+      if (ok && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
     }
-    const unit = worst.stat === 'money' ? '$' : '', name = STAT_LABEL[worst.stat];
-    const head = `${name} will fall to ${unit}${worst.tonight} tonight${worst.stat === 'money' ? '' : ''}.`;
-    const tail = !fix ? ` No time left today to fix it, so expect ${PENALTY[worst.stat]}.` : fix.v >= worst.gap ? ` ${fix.label} (${fix.place}) now would prevent ${PENALTY[worst.stat]}.` : ` ${fix.label} (${fix.place}) now would soften ${PENALTY[worst.stat]}.`;
-    return { stat: worst.stat, text: head + tail };
+    const tail = fix ? ` ${fix.label} (${fix.place}) would prevent it.` : k === 'health' ? ' An early night (9 hours) would still prevent it.' : ' No time left today to prevent it.';
+    return { stat: k, missed, text: `${NEEDS[k].miss.replace(/ today\.$/, ' yet today')}: ${STAT_LABEL[k]} will drop ${drop(k)} tonight.${tail}` };
   }
   // Tags for an activity button: what it counts toward.
   studyTags(key) {
@@ -2660,7 +2672,12 @@ class Game {
       if (plan.academic) { this.academicToday = true; this.studyCount++; }
     }
     // Away on a trip, your grades hold still (no class to miss), but everything else drifts.
-    if (!noDrift) { const d = { ...NIGHTLY_DRIFT }; if (away) delete d.grades; this.write('Another day goes by.', this.student.apply(d), 'drift'); }
+    // Neglect: each need you didn't cover today costs you tonight. (Not on trips: a trip's effects are its own.)
+    if (!noDrift && !away) {
+      const need = this.needs(plan && plan.id === 'sleep9'), missed = Object.keys(NEEDS).filter(k => !need[k]);
+      if (!missed.length) this.write('You looked after everything today, so nothing dropped overnight.', {}, 'drift');
+      for (const k of missed) this.write(NEEDS[k].miss, this.student.apply({ [k]: -(k === 'grades' ? NEGLECT.grades : NEGLECT.penalty) }), 'drift');
+    }
     for (const c of this.conditions) { const C = CONDITIONS[c.id]; this.write(`${C.name}: still recovering.`, this.student.apply(C.daily), 'bad'); c.nightsLeft--; }
     this.conditions = this.conditions.filter(c => c.nightsLeft > 0);
     const exam = EXAMS.find(e => e.day === this.day);
@@ -2686,7 +2703,7 @@ class Game {
     this.chatsToday = 0;
     this.studiedToday = 0;
     this.today = [];
-    this.academicToday = false;
+    this.academicToday = false; this.student.gained = {};
     if (this.job && !this.jobOn() && this.day >= this.job.startDay) { this.write(`Your job as ${JOBS[this.job.id].name} is done. Nice work.`); this.job = null; }
     if (this.project && !this.projectOn() && this.day >= this.project.startDay) this.project = null;
     if (this.runBlocks()) return;
@@ -2741,7 +2758,7 @@ class Game {
       seed: this.seed, rngState: this.rng.state, day: this.day, slot: this.slot,
       stats: { ...this.student.stats }, commitments: this.commitments.map(c => c.toJSON()),
       spawned: { ...this.spawned }, talked: [...this.talked], metOnce: [...this.metOnce], legends: JSON.parse(JSON.stringify(this.legends)), storyPlan: JSON.parse(JSON.stringify(this.storyPlan)), storiesDone: [...this.storiesDone], storyChoices: { ...this.storyChoices }, story: this.story,
-      prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts], blessedUntil: this.blessedUntil,
+      prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts], blessedUntil: this.blessedUntil, gained: { ...this.student.gained },
       rareSeen: [...this.rareSeen], trips: [...this.trips], items: [...this.items], games: [...this.games], snowDay: this.snowDay,
       conditions: this.conditions.map(c => ({ ...c })), job: this.job && { ...this.job }, project: this.project && { ...this.project }, rescued: [...this.rescued], lostDay: this.lostDay, lastPlace: this.lastPlace, academicToday: this.academicToday, studyCount: this.studyCount, exams: [...this.exams],
       dorm: this.dorm, metCount: { ...this.metCount }, metEver: [...this.metEver], doneList: [...this.doneList], today: [...this.today], chatsToday: this.chatsToday, studiedToday: this.studiedToday, classLog: [...this.classLog], flags: [...this.flags], bucketDone: [...this.bucketDone], over: this.over, overReason: this.overReason, zeroStat: this.zeroStat,
@@ -2775,6 +2792,13 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
   }
 })();
 
-const DomerLife = { STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
+// Needs are covered by things you DO: activities, offers that take an action, job shifts and club meetings.
+{ const counted = (proto, name, when) => { const f = proto[name]; proto[name] = function (...a) { const st = this.student || a[0], on = !when || when.apply(this, a), was = st.counting; if (on) st.counting = true; try { return f.apply(this, a); } finally { st.counting = was; } }; };
+  counted(Game.prototype, 'act');
+  counted(Game.prototype, 'talk', function (id, cid, spot, m) { try { const c = this.talkOptions(id, m).choices.find(c => c.id === cid); return !!c && this.actionsOf(c) > 0; } catch (e) { return false; } });
+  counted(Game.prototype, 'choosePrompt', function (cid) { const c = this.prompt && this.prompt.choices.find(c => c.id === cid); return !!c && !!c.actions; });
+  counted(Commitment.prototype, 'nightly');
+  const en = Game.prototype.endNight; Game.prototype.endNight = function (...a) { const was = this.student.counting; this.student.counting = false; try { return en.apply(this, a); } finally { this.student.counting = was; } }; }
+const DomerLife = { NEEDS, NEGLECT, STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
 if (typeof module !== 'undefined' && module.exports) module.exports = DomerLife;
 else window.DomerLife = DomerLife;

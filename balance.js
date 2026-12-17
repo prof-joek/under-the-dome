@@ -36,11 +36,13 @@ function persona(opts = {}) {
       if (ok && !opts.noStudy) { const acad = o.filter(x => DL.ACADEMIC.includes(x[0] + '.' + x[1].id) && x[1].id !== 'cram'); if (acad.length) { const best = acad.filter(x => !g.blocked(x[0], x[1])).sort((p, q) => (g.preview(q[1]).grades + g.preview(q[1]).energy / 4) - (g.preview(p[1]).grades + g.preview(p[1]).energy / 4))[0]; if (best) return [...best, true]; } }
       return greedy(o, g);
     },
-    night: g => { if (opts.hunt && g.student.stats.health >= 35 && g.student.stats.energy >= 25) { const ids = g.sleepOptions().map(p => p.id); if (ids.includes('drummers') && !g.bucketDone.includes('drummers')) return 'drummers'; if (ids.includes('snowball') && !g.bucketDone.includes('snow')) return 'snowball'; } let best = 'sleep7', bv = -1e9; for (const p of g.sleepOptions()) { const v = score(after(after(g.student.stats, p.fx), DL.NIGHTLY_DRIFT)); if (v > bv) { bv = v; best = p.id; } } return best; },
+    night: g => { if (opts.hunt && g.student.stats.health >= 35 && g.student.stats.energy >= 25) { const ids = g.sleepOptions().map(p => p.id); if (ids.includes('drummers') && !g.bucketDone.includes('drummers')) return 'drummers'; if (ids.includes('snowball') && !g.bucketDone.includes('snow')) return 'snowball'; } let best = 'sleep7', bv = -1e9; for (const p of g.sleepOptions()) { const v = score(after(g.student.stats, p.id === 'sleep9' && !g.needs().health ? { ...p.fx, health: (p.fx.health || 0) + DL.NEGLECT.penalty } : p.fx)); if (v > bv) { bv = v; best = p.id; } } return best; },
     talks: opts.talks ?? 3, casual: opts.casual, tripOffer: opts.tripOffer, tripDay: opts.tripDay, job: opts.job, signups: [].concat(opts.signup || []),
   };
 }
-function greedy(o, g) { let best = null, bv = -1e9; for (const x of o) { if (x[1].signup || x[1].trip) continue; const v = score(after(g.student.stats, g.preview(x[1]))); if (v > bv) { bv = v; best = x; } } return best; }
+// A player who understands the needs rule: covering a need that is still open today is worth the drop it avoids.
+function aware(g, fx) { fx = fx || {}; const G = g.student.gained, o = { ...fx }; for (const k of ['social', 'happiness', 'health']) if ((G[k] || 0) < DL.NEEDS[k].min && (G[k] || 0) + (fx[k] || 0) >= DL.NEEDS[k].min) o[k] = (o[k] || 0) + DL.NEGLECT.penalty; return o; }
+function greedy(o, g) { let best = null, bv = -1e9; for (const x of o) { if (x[1].signup || x[1].trip) continue; const v = score(after(g.student.stats, aware(g, g.preview(x[1])))); if (v > bv) { bv = v; best = x; } } return best; }
 function bestTalk(g, st) {
   let best = null, bv = -1e9;
   for (const p of g.npcsPresent()) {

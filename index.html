@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #leftcol{position:absolute;left:var(--gl);top:calc(var(--st) + 12px);width:min(250px,46vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 #leftcol>*{pointer-events:auto}
 #stats{padding:10px 12px 10px}
-#tip{position:relative;font-size:12.5px;font-weight:600;line-height:1.3;margin:2px 0 6px;padding:5px 24px 5px 7px;border-radius:2px;background:#e8eef6;color:#1d2a3c;border-left:4px solid #1f5fae}
+#tip{position:relative;font-size:12.5px;font-weight:600;line-height:1.3;margin:8px 0 0;padding:5px 24px 5px 7px;border-radius:2px;background:#e8eef6;color:#1d2a3c;border-left:4px solid #1f5fae}
 #tip b{font-weight:800}#tip.warn{background:#f8e3d4;color:#6e2a10;border-left-color:#c8322a}
 #tip button{all:unset;cursor:pointer;position:absolute;right:4px;top:3px;font:800 15px/1 var(--body);color:inherit;opacity:.6;padding:1px 3px}#tip button:hover{opacity:1}
 #bucketCard{all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 12px;background:#fff4cf;border:3px solid #c99700;border-radius:3px;box-shadow:0 0 0 2px #15171c,0 4px 0 #7a5a00,0 0 18px rgba(255,200,60,.55);color:#15171c;animation:bucketGlow 2.4s ease-in-out infinite}
@@ -75,9 +75,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cm{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#e4ddca;border-radius:2px;padding:3px 6px}
 .cm b{flex:1}.cm.hurt{background:#f2cfc6}
 .cm button{font-size:12px;text-decoration:underline;color:#55585f;padding:4px}
-#clock{position:absolute;right:var(--gr);top:calc(var(--st) + 12px);padding:9px 12px;text-align:right}
-#clock .day{font:900 26px/.95 var(--disp);text-transform:uppercase}
-#clock .slot{font:800 18px/1 var(--disp);text-transform:uppercase;color:var(--gold);margin-top:2px}
+#clock{position:absolute;right:var(--gr);top:calc(var(--st) + 12px);padding:12px 16px;text-align:right}
+#clock .day{font:900 32px/.95 var(--disp);text-transform:uppercase}
+#clock .slot{font:800 22px/1 var(--disp);text-transform:uppercase;color:var(--gold);margin-top:3px}
+#examTxt{font:700 15px/1.3 var(--body);color:var(--paper);margin-top:6px}#examTxt .ok{color:#8fe0a0}#examTxt .no{color:#ffb38a}
+#jobTxt{font:600 13px/1.35 var(--body);color:#9fc0f0;margin-top:3px}#jobTxt:empty{display:none}
+#clock .pips i{width:28px;height:8px}
+#menuPop{display:flex;flex-direction:column;gap:6px;align-items:flex-end}#menuPop[hidden]{display:none}
 .pips{display:flex;gap:3px;justify-content:flex-end;margin-top:6px}.pips i{width:20px;height:6px;background:rgba(255,255,255,.18)}.pips i.done{background:rgba(255,255,255,.5)}.pips i.on{background:var(--gold)}.sched{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.sched>.pix{min-width:64px;color:#55585f}.cm.inv{background:#dfeedd;justify-content:space-between}.cm.inv span{font-weight:700;color:#2f7a3a}.cm.inv.warn{background:#f6e2c8}.cm.inv.warn span{color:#b5561d}.pips i.job{background:repeating-linear-gradient(45deg,#2456c9 0 3px,#9fc0f0 3px 6px)}
 #examTxt b.ok{color:var(--good)}#examTxt b.no{color:var(--bad)}
 #tools{position:absolute;right:var(--gr);top:calc(var(--st) + 150px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -110,7 +114,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
   <div id="hud" hidden>
     <div id="leftcol">
-    <section id="stats" class="plate" aria-live="polite"><div class="goal"><span class="pix">Grade so far</span><b id="letter"></b></div><div id="tip" role="status" hidden><span id="tipTxt"></span><button id="tipClose" aria-label="Turn tips off" title="Turn tips off (T turns them back on)">×</button></div><div id="bars"></div><div id="commit"></div></section>
+    <section id="stats" class="plate" aria-live="polite"><div class="goal"><span class="pix">Grade earned so far</span><b id="letter"></b></div><div id="bars"></div><div id="commit"></div><div id="tip" role="status" hidden><span id="tipTxt"></span><button id="tipClose" aria-label="Turn tips off" title="Turn tips off (T turns them back on)">×</button></div></section>
     <button id="bucketCard" aria-label="Open your bucket list">
       <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
         <rect x="2" y="1" width="10" height="14" fill="#15171c"/><rect x="3" y="2" width="8" height="12" fill="#fdf8e8"/>
@@ -125,22 +129,23 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <span class="bc" id="bucketNum"></span>
     </button>
     </div>
-    <section id="clock" class="dark"><div class="day" id="dayTxt"></div><div class="slot" id="slotTxt"></div><div class="pix" id="examTxt" style="margin-top:5px;color:var(--paper);line-height:1.6"></div><div class="pix" id="jobTxt" style="margin-top:3px;color:#9fc0f0"></div><div class="pips" id="pips"></div></section>
+    <section id="clock" class="dark"><div class="day" id="dayTxt"></div><div class="slot" id="slotTxt"></div><div id="examTxt"></div><div id="jobTxt"></div><div class="pips" id="pips"></div></section>
     <div id="tools">
       <div style="display:flex;gap:6px">
         <button class="tool dark" id="rotL" aria-label="Turn camera left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
         <button class="tool dark" id="rotR" aria-label="Turn camera right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button>
       </div>
       <button class="tool dark pix" id="diaryBtn">Diary</button>
-      <button class="tool dark pix" id="inspectBtn">Inspect</button>
       <button class="tool dark pix" id="guideBtn">Guide</button>
-      <button class="tool dark pix" id="peopleBtn">People</button>
-      <button class="tool dark pix" id="offersBtn" title="Offers you can take (O)">Offers</button>
-      <button class="tool dark pix" id="eventsBtn">Events</button>
-      <button class="tool dark pix" id="restartBtn">New semester</button>
-      <button class="tool dark pix" id="howBtn">How it's built</button>
-      <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
-      <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: off</button>
+      <button class="tool dark pix" id="menuBtn" aria-expanded="false">Menu</button>
+      <div id="menuPop" hidden>
+        <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: off</button>
+        <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
+        <button class="tool dark pix" id="restartBtn">New semester</button>
+        <button class="tool dark pix" id="devBtn" title="Shows the tools for looking inside the game">Developer mode: off</button>
+        <button class="tool dark pix dev" id="inspectBtn" hidden>Inspect</button>
+        <button class="tool dark pix dev" id="howBtn" hidden>How it's built</button>
+      </div>
     </div>
     <div id="banner" hidden>Night · choose how long to sleep</div>
     <div id="toasts"></div>
@@ -210,6 +215,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .offer .on{font-size:12.5px;color:#7a4b00}.offer .pinb{align-self:flex-start;margin-top:2px}.offer .pinb.on{background:var(--gold);color:#15171c}
 .omore{font-size:13px;opacity:.85;margin-top:8px}
 .when{font:700 13px/1 var(--body);text-transform:none;letter-spacing:0;background:var(--gold);color:#15171c;padding:3px 8px;border-radius:3px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.needs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.needs span{font:700 12px/1 var(--body);padding:4px 6px;border-radius:3px}.needs .ok{background:#d9f0dd;color:#1d5c2a}.needs .no{background:#f6d9d4;color:#8a2416}
+.needs.inp{margin:8px 0 2px}.needs.inp span{font-size:14px;padding:5px 9px}#needsRow{margin-top:8px}
+.fx .needchip{background:#0c2340;color:#fff}.fx span.cov{box-shadow:0 0 0 2px var(--gold)}
 .fx .tm{background:#15171c;color:#fff}.fx .tm.free{background:#e7eef9;color:#0c2340}.fx .pr{background:#e7eef9;color:#0c2340}
 .act .sched .pix{font:700 12.5px/1 var(--body);text-transform:none;letter-spacing:0;color:#55585f;min-width:0}
 .act .tagrow{display:flex;flex-wrap:wrap;gap:4px}.act .tg{font:700 11.5px/1.2 var(--body);background:#e7eef9;color:#0c2340;border-radius:2px;padding:2px 6px}.act .tg.ai{background:#efe3ff;color:#4a1d8a}.act .tg.att{background:#e3f3e6;color:#1d5c2a}
@@ -240,9 +248,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .layer span{font-size:14px;color:var(--mute)}
 </style>
   <section id="diary" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Diary</h2><p>Every change the game made, newest first. This is <code>game.log</code>.</p><ol id="log"></ol></section>
-  <section id="offers" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>My offers</h2><p>What people have offered you: where to go, what it costs, how far along you are and the last day to start. Pin one to mark it on the map.</p><div id="offerList"></div></section>
   <section id="inspect" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Game state</h2><p>Everything the systems layer is tracking. The whole picture you see is drawn from this data, and nothing else.</p><pre id="state"></pre></section>
-  <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
+  <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="offers">Offers</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
   <section id="bucket" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Bucket list</h2><p id="bucketCount"></p><ol id="bucketList" class="bucket"></ol></section>
   <section id="how" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>How it's built</h2><p>Four layers, built from the bottom up. Each file only talks to the layer below it.</p>
     <div class="layers">
@@ -367,7 +374,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           <b>How it works</b>
           <ol class="steps4">
             <li><b>14 days, 3 activities a day.</b> Keep every bar above zero.</li>
-            <li><b>Every night, every bar drops.</b> <span id="howDrift"></span></li>
+            <li><b>Bars only drop when you neglect them.</b> <span id="howDrift"></span></li>
             <li><b>Pass two exams.</b> <span id="howClass"></span></li>
             <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
           </ol>
@@ -455,94 +462,150 @@ window.CampusMusic = (() => {
   // a third or sixth below m that fits the chord, for a second voice
   const below = (m, ch) => [3, 4, 5, 8, 9].find(k => ch.map(x => x % 12).includes((m - k + 120) % 12)) || 5;
 
-  // ---------- MORNING: an Irish jig in D, 6/8 ----------
-  const JIG = [['D', [['A5', 2], ['F#5', 1], ['D5', 2], ['F#5', 1]]], ['D', [['A5', 1], ['B5', 1], ['A5', 1], ['F#5', 2], ['E5', 1]]], ['G', [['D5', 2], ['B4', 1], ['G5', 2], ['B5', 1]]], ['A', [['A5', 2], ['G5', 1], ['F#5', 1], ['E5', 1], ['C#5', 1]]],
-    ['D', [['D5', 2], ['F#5', 1], ['A5', 2], ['D6', 1]]], ['Bm', [['B5', 1], ['A5', 1], ['F#5', 1], ['D5', 2], ['B4', 1]]], ['G/A', [['G5', 2], ['B5', 1], ['A5', 1], ['G5', 1], ['E5', 1]]], ['D', [['D5', 3], ['A4', 1], ['D5', 1], ['F#5', 1]]],
-    ['G', [['G5', 2], ['B5', 1], ['D6', 2], ['B5', 1]]], ['D', [['A5', 2], ['F#5', 1], ['A5', 1], ['B5', 1], ['A5', 1]]], ['G', [['G5', 1], ['A5', 1], ['B5', 1], ['D6', 2], ['B5', 1]]], ['A', [['C#6', 2], ['A5', 1], ['E5', 2], ['A5', 1]]],
-    ['Bm', [['D6', 2], ['B5', 1], ['F#5', 2], ['B5', 1]]], ['G', [['G5', 1], ['F#5', 1], ['E5', 1], ['D5', 2], ['B4', 1]]], ['Em/A', [['E5', 2], ['G5', 1], ['A5', 2], ['C#6', 1]]], ['D', [['D6', 3], ['A5', 1], ['F#5', 1], ['D5', 1]]]];
-  const JIG_CH = { D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'] };
-  // One bar of the campus jig, in the arrangement for this time of day. E: the length of an eighth note now.
-  function jigBar(i, t, lp, arr, E) {
-    const [chord, tune] = JIG[i], halves = chord.split('/');
+  // A cymbal: bright noise that rings.
+  function crash(t, vol = .09, ring = .9) { const n = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); n.buffer = noise; n.loop = true; f.type = 'highpass'; f.frequency.value = 5200; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + ring); n.connect(f); f.connect(g); g.connect(bus); n.start(t); n.stop(t + ring + .05); }
+
+  // ---------- THE CAMPUS SONG: an original hymn in D, 4/4, in the spirit of a school alma mater ----------
+  // A real song form: intro, verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, final chorus.
+  // Each bar: [chord (or two, 'Em/A'), melody as [note, length in eighth notes]].
+  const PARTS = {
+    intro:  [['D', [['A4', 2], ['D5', 2], ['F#5', 4]]], ['A', [['E5', 2], ['A5', 2], ['A5', 4]]]],
+    verse:  [['D', [['F#5', 4], ['F#5', 2], ['G5', 2]]], ['D', [['A5', 4], ['F#5', 2], ['D5', 2]]], ['G', [['B4', 2], ['D5', 2], ['G5', 4]]], ['A', [['F#5', 2], ['E5', 6]]],
+             ['D', [['F#5', 4], ['F#5', 2], ['G5', 2]]], ['Bm', [['B5', 4], ['A5', 2], ['F#5', 2]]], ['Em/A', [['G5', 2], ['F#5', 2], ['E5', 2], ['C#5', 2]]], ['D', [['D5', 8]]]],
+    pre:    [['G', [['B4', 2], ['D5', 2], ['G5', 2], ['B5', 2]]], ['D', [['A5', 6], ['F#5', 2]]], ['Em', [['G5', 2], ['B5', 2], ['E5', 2], ['G5', 2]]], ['A', [['A5', 4], ['B5', 2], ['C#6', 2]]]],
+    chorus: [['D', [['D6', 6], ['A5', 2]]], ['G', [['B5', 4], ['G5', 2], ['B5', 2]]], ['D', [['A5', 6], ['F#5', 2]]], ['A', [['E5', 4], ['F#5', 2], ['G5', 2]]],
+             ['Bm', [['F#5', 2], ['B5', 2], ['D6', 4]]], ['G', [['B5', 2], ['A5', 2], ['G5', 4]]], ['D/A', [['F#5', 2], ['A5', 2], ['E5', 2], ['C#5', 2]]], ['D', [['D5', 8]]]],
+    bridge: [['Bm', [['D5', 3], ['C#5', 1], ['B4', 4]]], ['F#m', [['C#5', 3], ['B4', 1], ['A4', 4]]], ['G', [['B4', 3], ['C#5', 1], ['D5', 2], ['G5', 2]]], ['D', [['F#5', 6], ['D5', 2]]],
+             ['Bm', [['D5', 3], ['E5', 1], ['F#5', 4]]], ['G', [['G5', 3], ['F#5', 1], ['E5', 2], ['D5', 2]]], ['Em', [['E5', 2], ['G5', 2], ['B5', 4]]], ['A', [['A5', 4], ['A5', 2], ['C#6', 2]]]],
+  };
+  const FORM = [['intro', 0], ['verse', 1], ['pre', 2], ['chorus', 3], ['verse', 1], ['pre', 2], ['chorus', 3], ['bridge', 1], ['chorus', 4]];   // [part, how full the band plays]
+  const SONG = []; { const seen = {}; for (const [part, full] of FORM) { const rep = seen[part] = (seen[part] || 0) + 1; PARTS[part].forEach((b, k) => SONG.push({ part, full, rep, k, n: PARTS[part].length, chord: b[0], tune: b[1] })); } }
+  const SONG_CH = { D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'], 'F#m': ['F#2', 'A2', 'C#3'] };
+  // One bar of the campus song, arranged for this time of day. E: the length of an eighth note right now.
+  function songBar(S, t, arr, E) {
+    const halves = S.chord.split('/'), big = S.full >= 3, last = S.k === S.n - 1;
     halves.forEach((c, h) => {
-      const ch = chordOf(JIG_CH, c), s = t + h * 3 * E, both = halves.length === 1;
+      const ch = chordOf(SONG_CH, c), s = t + h * 4 * E, n = halves.length === 1 ? 8 : 4;
+      // the organ underneath: every chorus gets it, whatever the hour (this is what makes it sound like a hymn)
+      if (big) for (const m of ch) { tone(s, hz(m + 12), n * E * .98, { wave: 'sine', vol: .03 + (S.full === 4 ? .012 : 0), attack: .12, release: .5 }); tone(s, hz(m), n * E * .98, { vol: .016, attack: .15, release: .5 }); }
       if (arr === 'morning') {
-        tone(s, hz(ch[0] - 12), E * 1.6, { vol: .17, release: .15 });
-        if (both) tone(s + 3 * E, hz(ch[2] - 12), E * 1.4, { vol: .12, release: .15 });
-        for (const e of both ? [1, 2, 4, 5] : [1, 2]) ch.forEach((m, k) => tone(s + e * E + k * .012, hz(m + 12), E * .7, { vol: .028, release: .12 }));
+        tone(s, hz(ch[0] - 12), E * 1.7, { vol: .17, release: .15 });
+        if (n === 8) tone(s + 4 * E, hz(ch[2] - 12), E * 1.5, { vol: S.full ? .12 : 0.0001, release: .15 });
+        // strummed chords: on beats 2 and 4 in a verse, on every off-beat once the song opens up
+        const hits = S.full === 0 ? [] : S.full <= 1 ? [2, 6] : [1, 2, 3, 5, 6, 7];
+        for (const e of hits) if (e < n) ch.forEach((m, k) => tone(s + e * E + k * .012, hz(m + 12), E * .7, { vol: e % 2 ? .02 : .03, release: .12 }));
       } else if (arr === 'afternoon') {
-        tone(s, hz(ch[0] - 12), E * (both ? 5 : 2.6), { vol: .13, attack: .03, release: .4 });
-        for (const m of ch) { tone(s, hz(m + 12), E * (both ? 6 : 3), { wave: 'sine', vol: .04, attack: .5, release: 1 }); tone(s, hz(m + 12), E * (both ? 6 : 3), { vol: .018, attack: .7, release: 1, detune: 7 }); }
-        const box = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1]];
-        for (let e = 0; e < (both ? 6 : 3); e++) tone(s + e * E, hz(box[e] + 24), .1, { wave: 'sine', vol: .028, attack: .005, release: .5 });
+        tone(s, hz(ch[0] - 12), E * (n - 1), { vol: .13, attack: .03, release: .4 });
+        for (const m of ch) { tone(s, hz(m + 12), E * n, { wave: 'sine', vol: .035, attack: .5, release: 1 }); tone(s, hz(m + 12), E * n, { vol: .016, attack: .7, release: 1, detune: 7 }); }
+        const box = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1], ch[2], ch[1] + 12];
+        if (S.full) for (let e = 0; e < n; e += (S.full >= 2 ? 1 : 2)) tone(s + e * E, hz(box[e] + 24), .1, { wave: 'sine', vol: .026, attack: .005, release: .5 });
       } else {   // evening
-        tone(s, hz(ch[0] - 12), E * (both ? 6 : 3), { wave: 'sine', vol: .09, attack: .2, release: .8 });
-        const harp = [ch[0], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2]];
-        for (let e = 0; e < (both ? 6 : 3); e++) tone(s + e * E, hz(harp[e] + 12), .1, { vol: .05, attack: .004, release: .9 });
+        tone(s, hz(ch[0] - 12), E * n, { wave: 'sine', vol: .09, attack: .2, release: .8 });
+        const harp = [ch[0], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2], ch[1] + 12, ch[2] + 12];
+        for (let e = 0; e < n; e += (big ? 1 : 2)) tone(s + e * E, hz(harp[e] + 12), .1, { vol: .05, attack: .004, release: .9 });
       }
     });
-    if (arr !== 'afternoon') tone(t, hz(N('D3')), 6 * E, { wave: 'sine', vol: arr === 'evening' ? .04 : .03, attack: .3, release: .6 });   // the drone
-    if (arr === 'morning') for (let e = 0; e < 6; e++) if (e === 0 || e === 3) drum(t + e * E, { pitch: 120, vol: .22, snap: .05 }); else if (e === 2 || (e === 5 && i % 2)) drum(t + e * E, { pitch: 160, vol: .09, snap: .025 });
-    let e = 0;
-    for (const [nm, len] of tune) {
-      const m = N(nm), s = t + e * E, d = len * E * .9, ch0 = chordOf(JIG_CH, halves[0]);
+    // rhythm section: nothing in the intro, light in the verses, building in the pre-chorus, full in the chorus, held back in the bridge
+    if (arr === 'morning' && S.part !== 'bridge') {
+      if (S.full >= 1) { drum(t, { pitch: 115, vol: .2, snap: .04 }); drum(t + 4 * E, { pitch: 115, vol: .15, snap: .03 }); }
+      if (S.full >= 2) for (const e of [2, 6]) drum(t + e * E, { vol: 0, snap: .06, snapHz: 1800 });
+      if (big) for (const e of [1, 3, 5, 7]) drum(t + e * E, { pitch: 170, vol: .06, snap: .02 });
+      if (S.part === 'pre' && last) for (let k = 0; k < 8; k++) drum(t + 6 * E + k * E / 4, { vol: 0, snap: .025 + k * .008, snapHz: 2000 });   // a roll into the chorus
+    }
+    if (arr === 'afternoon' && S.full >= 2 && S.part !== 'bridge') for (const e of [2, 6]) drum(t + e * E, { vol: 0, snap: .03, snapHz: 3000 });   // brushes
+    if (S.part === 'bridge' && last && arr !== 'evening') for (let k = 0; k < 8; k++) drum(t + 4 * E + k * E / 2, { pitch: 110, vol: .05 + k * .02, snap: .01 + k * .006 });   // the bridge swells back into the last chorus
+    if (big && S.k === 0) { tone(t, hz(N('D6')), .12, { wave: 'sine', vol: .05, attack: .003, release: 1.6 }); tone(t, hz(N('A6')), .1, { wave: 'sine', vol: .02, attack: .003, release: 1.2 }); if (arr === 'morning') crash(t, .045, 1.1); }   // a bell rings in each chorus
+    tone(t, hz(N('D3')), 8 * E, { wave: 'sine', vol: arr === 'afternoon' ? 0.0001 : arr === 'evening' ? .035 : .025, attack: .3, release: .6 });   // the drone
+    // the melody: one voice in the verses, two the second time and in every chorus, a high descant over the final chorus
+    let e = 0; const ch0 = chordOf(SONG_CH, halves[0]), two = big || S.rep > 1;
+    for (const [nm, len] of S.tune) {
+      const m = N(nm), s = t + e * E, d = len * E * .92, long = len >= 4;
+      if (S.part === 'intro') { tone(s, hz(m), .12, { wave: 'sine', vol: .07, attack: .004, release: 1.4 }); tone(s, hz(m + 12), .1, { wave: 'sine', vol: .02, attack: .004, release: 1 }); e += len; continue; }   // the intro is just bells
       if (arr === 'morning') {
-        if (len >= 2) tone(s - .035, hz(m + 2), .03, { wave: 'whistle', vol: .07, attack: .003, release: .02 });
-        tone(s, hz(m), d, { wave: 'whistle', vol: .085, attack: .012, release: .08, vibrato: .012, bend: len >= 2 ? -.02 : 0 });
-        if (lp % 2 && len >= 2) tone(s, hz(m - below(m, ch0)), d, { wave: 'whistle', vol: .045, attack: .02, release: .08 });
+        if (long) tone(s - .035, hz(m + 2), .03, { wave: 'whistle', vol: .06, attack: .003, release: .02 });
+        tone(s, hz(m), d, { wave: 'whistle', vol: .085, attack: .014, release: .1, vibrato: long ? .012 : 0, bend: long ? -.02 : 0 });
+        if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'whistle', vol: .04, attack: .02, release: .1 });
       } else if (arr === 'afternoon') {
         tone(s, hz(m), d, { vol: .1, attack: .04, release: .4, vibrato: .006 });
         tone(s, hz(m), d, { wave: 'square', vol: .01, attack: .04, release: .25 });
-        if (lp % 2 && len >= 2) tone(s, hz(m - below(m, ch0)), d, { wave: 'sine', vol: .04, attack: .06, release: .4 });
+        if (two) tone(s, hz(m - below(m, ch0)), d, { wave: 'sine', vol: .04, attack: .06, release: .4 });
       } else {
         tone(s, hz(m - 12), len * E * .97, { wave: 'sine', vol: .11, attack: .08, release: .7, vibrato: .008 });
-        tone(s, hz(m), len * E * .97, { wave: 'sine', vol: .012, attack: .12, release: .5 });   // a little breath on top
-        if (lp % 2 && len >= 2) tone(s, hz(m - 12 - below(m, ch0)), d, { wave: 'sine', vol: .035, attack: .15, release: .6 });
+        tone(s, hz(m), len * E * .97, { wave: 'sine', vol: .012, attack: .12, release: .5 });
+        if (two) tone(s, hz(m - 12 - below(m, ch0)), d, { wave: 'sine', vol: .035, attack: .15, release: .6 });
       }
+      if (S.full === 4 && long) tone(s, hz(m + 12 - (arr === 'evening' ? 12 : 0) + 0), d, { wave: 'sine', vol: .022, attack: .1, release: .8, vibrato: .006 });   // the descant
       e += len;
     }
   }
 
-  // ---------- GAME DAY: a marching band in Bb, 4/4 ----------
-  const GD_B = 60 / 116;
-  const GD = [['Bb', [['F4', .75], ['Bb4', .25], ['D5', 1], ['F5', 1.5], ['D5', .5]]], ['F', [['C5', 1], ['F5', 1], ['Eb5', .75], ['C5', .25], ['A4', 1]]], ['Bb', [['Bb4', 1.5], ['D5', .5], ['F5', 1], ['Bb5', 1]]], ['Eb', [['G5', 2], ['Eb5', 1], ['Bb4', 1]]],
-    ['Bb', [['D5', .75], ['F5', .25], ['Bb5', 1], ['A5', 1], ['F5', 1]]], ['Gm', [['G5', 1.5], ['F5', .5], ['D5', 1], ['Bb4', 1]]], ['C7', [['C5', 1], ['E5', 1], ['G5', 1], ['Bb5', 1]]], ['F', [['A5', 3], ['F5', 1]]],
-    ['Bb', [['Bb5', 1.5], ['F5', .5], ['D5', 1], ['F5', 1]]], ['Bb7', [['D5', 1], ['F5', 1], ['Ab5', 2]]], ['Eb', [['G5', 1.5], ['Eb5', .5], ['Bb4', 1], ['Eb5', 1]]], ['Cm', [['C5', 1], ['Eb5', 1], ['G5', 1.5], ['F5', .5]]],
-    ['Bb', [['F5', 2], ['D5', 1], ['Bb4', 1]]], ['Gm', [['Bb4', 1], ['D5', 1], ['G5', 1], ['F5', 1]]], ['F7', [['Eb5', 1.5], ['C5', .5], ['A4', 1], ['C5', 1]]], ['Bb', [['Bb4', 1], ['F4', 1], ['Bb4', 2]]]];
+  // ---------- GAME DAY: an original fight-song march in Bb, played by a marching band all Saturday ----------
+  // Fanfare, verse, chorus, a drumline break, then the chorus again with piccolos and the crowd clapping along.
+  const GD_B = 60 / 128;
+  const GPARTS = {
+    fanfare: [['Bb', [['F4', .5], ['F4', .25], ['F4', .25], ['Bb4', 1], ['D5', 1], ['F5', 1]]], ['F7', [['Eb5', .5], ['Eb5', .25], ['Eb5', .25], ['C5', 1], ['A4', 1], ['C5', 1]]], ['Bb', [['D5', .5], ['D5', .25], ['D5', .25], ['F5', 1], ['Bb5', 2]]], ['F7', [['A5', 1], ['C6', 1], ['F5', 2]]]],
+    verse: [['Bb', [['D5', 1.5], ['D5', .5], ['D5', 1], ['F5', 1]]], ['Bb', [['Bb5', 2], ['F5', 2]]], ['Eb', [['G5', 1.5], ['G5', .5], ['G5', 1], ['Bb5', 1]]], ['Bb', [['F5', 3], ['D5', 1]]],
+            ['Gm', [['Bb4', 1], ['D5', 1], ['G5', 1], ['D5', 1]]], ['C7', [['E5', 1.5], ['G5', .5], ['Bb5', 2]]], ['F', [['A5', 2], ['F5', 1], ['C5', 1]]], ['F7', [['Eb5', 1], ['C5', 1], ['A4', 1], ['F4', 1]]],
+            ['Bb', [['D5', 1.5], ['D5', .5], ['D5', 1], ['F5', 1]]], ['Bb7', [['Bb5', 2], ['Ab5', 2]]], ['Eb', [['G5', 1.5], ['G5', .5], ['G5', 1], ['Eb5', 1]]], ['Cm', [['C5', 1], ['Eb5', 1], ['G5', 2]]],
+            ['Bb', [['F5', 1], ['D5', 1], ['Bb4', 1], ['D5', 1]]], ['Gm', [['G5', 2], ['D5', 1], ['Bb4', 1]]], ['F7', [['C5', 1], ['Eb5', 1], ['A4', 1], ['C5', 1]]], ['Bb', [['Bb4', 2], ['Bb4', 1], ['F4', 1]]]],
+    chorus: [['Bb', [['F4', .75], ['Bb4', .25], ['D5', 1], ['F5', 1.5], ['D5', .5]]], ['F', [['C5', 1], ['F5', 1], ['Eb5', .75], ['C5', .25], ['A4', 1]]], ['Bb', [['Bb4', 1.5], ['D5', .5], ['F5', 1], ['Bb5', 1]]], ['Eb', [['G5', 2], ['Eb5', 1], ['Bb4', 1]]],
+             ['Bb', [['D5', .75], ['F5', .25], ['Bb5', 1], ['A5', 1], ['F5', 1]]], ['Gm', [['G5', 1.5], ['F5', .5], ['D5', 1], ['Bb4', 1]]], ['C7', [['C5', 1], ['E5', 1], ['G5', 1], ['Bb5', 1]]], ['F', [['A5', 3], ['F5', 1]]],
+             ['Bb', [['Bb5', 1.5], ['F5', .5], ['D5', 1], ['F5', 1]]], ['Bb7', [['D5', 1], ['F5', 1], ['Ab5', 2]]], ['Eb', [['G5', 1.5], ['Eb5', .5], ['Bb4', 1], ['Eb5', 1]]], ['Cm', [['C5', 1], ['Eb5', 1], ['G5', 1.5], ['F5', .5]]],
+             ['Bb', [['F5', 2], ['D5', 1], ['Bb4', 1]]], ['Gm', [['Bb4', 1], ['D5', 1], ['G5', 1], ['F5', 1]]], ['F7', [['Eb5', 1.5], ['C5', .5], ['A4', 1], ['C5', 1]]], ['Bb', [['Bb4', 1], ['F4', 1], ['Bb4', 2]]]],
+    drums: [[null, []], [null, []], [null, []], [null, []]],
+  };
+  const GSONG = []; { const seen = {}; for (const part of ['fanfare', 'verse', 'chorus', 'drums', 'chorus']) { const rep = seen[part] = (seen[part] || 0) + 1; GPARTS[part].forEach((b, k) => GSONG.push({ part, rep, k, n: GPARTS[part].length, chord: b[0], tune: b[1] })); } }
   const GD_CH = { Bb: ['Bb2', 'D3', 'F3'], F: ['F2', 'A2', 'C3'], Eb: ['Eb2', 'G2', 'Bb2'], Gm: ['G2', 'Bb2', 'D3'], C7: ['C3', 'E3', 'Bb3'], Bb7: ['Bb2', 'D3', 'Ab3'], Cm: ['C3', 'Eb3', 'G3'], F7: ['F2', 'A2', 'Eb3'] };
-  function gamedayBar(i, t, lp) {
-    const B = GD_B, [c, tune] = GD[i], ch = chordOf(GD_CH, c);
-    // tuba: root on 1, fifth on 3
-    tone(t, hz(ch[0] - 12), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .16, release: .1 });
-    tone(t + 2 * B, hz(ch[2] - 24 + 12 * (ch[2] - 24 < ch[0] - 12 ? 1 : 0)), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .13, release: .1 });
-    // horns on the off-beats (the oom-pah "pah")
-    for (const k of [1, 3]) ch.forEach(m => tone(t + k * B, hz(m + 12), B * .45, { wave: 'sawtooth', cutoff: 1400, vol: .022, release: .08 }));
-    // drums: bass drum on 1 and 3, snare on 2 and 4, a roll into every fourth bar
-    drum(t, { pitch: 90, vol: .26, snap: .02, decay: .3 }); drum(t + 2 * B, { pitch: 90, vol: .2, snap: .015, decay: .3 });
-    drum(t + B, { vol: 0, snap: .09, snapHz: 2400 }); drum(t + 3 * B, { vol: 0, snap: .09, snapHz: 2400 });
-    if (i % 4 === 3) for (let k = 0; k < 6; k++) drum(t + 3.5 * B + k * B / 12, { vol: 0, snap: .035 + k * .008, snapHz: 2600 });
-    else { drum(t + 1.5 * B, { vol: 0, snap: .03, snapHz: 2400 }); drum(t + 3.5 * B, { vol: 0, snap: .03, snapHz: 2400 }); }
-    // trumpets and a glockenspiel
+  const snare = (t, v = .09) => drum(t, { vol: 0, snap: v, snapHz: 2400 });
+  function gamedayBar(S, t) {
+    const B = GD_B;
+    if (S.part === 'drums') {   // the drumline alone: a cadence that gets busier, then a roll back into the song
+      const P = [[0, 1, 1.5, 2, 3, 3.5], [0, .5, 1, 1.5, 2, 2.75, 3, 3.5], [0, .75, 1, 1.5, 2, 2.5, 2.75, 3, 3.5], [0, 1, 2]][S.k];
+      for (const b of P) snare(t + b * B, b % 1 ? .06 : .1);
+      for (const b of S.k === 3 ? [0, 1, 2] : [0, 1.5, 2, 3.5]) drum(t + b * B, { pitch: 85, vol: .28, snap: .02, decay: .3 });
+      for (const b of [1, 3]) drum(t + b * B, { pitch: 200, vol: .09, snap: .03, snapHz: 1200, decay: .12 });   // tenor drums answer
+      if (S.k === 3) { for (let k = 0; k < 12; k++) snare(t + 3 * B + k * B / 12, .03 + k * .007); crash(t, .05, .5); }
+      return;
+    }
+    const ch = chordOf(GD_CH, S.chord), fan = S.part === 'fanfare', cho = S.part === 'chorus', again = cho && S.rep > 1;
+    // tuba: root on 1, fifth on 3 (held under the fanfare)
+    if (fan) tone(t, hz(ch[0] - 12), B * 3.6, { wave: 'sawtooth', cutoff: 600, vol: .15, release: .2 });
+    else { tone(t, hz(ch[0] - 12), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .17, release: .1 }); tone(t + 2 * B, hz(ch[2] - 24 + 12 * (ch[2] - 24 < ch[0] - 12 ? 1 : 0)), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .14, release: .1 }); }
+    // horns: long chords in the fanfare, off-beats everywhere else
+    if (fan) ch.forEach(m => tone(t, hz(m + 12), B * 3.6, { wave: 'sawtooth', cutoff: 1500, vol: .03, attack: .03, release: .15 }));
+    else for (const k of [1, 3]) ch.forEach(m => tone(t + k * B, hz(m + 12), B * .45, { wave: 'sawtooth', cutoff: 1400, vol: cho ? .028 : .022, release: .08 }));
+    // drums: bass on 1 and 3, snare on 2 and 4 with pick-ups, a roll into every fourth bar; cymbals open each strain
+    if (fan) { for (let k = 0; k < 16; k++) snare(t + k * B / 4, .02 + (S.k === 3 ? k * .005 : .012)); drum(t, { pitch: 85, vol: .3, snap: .02, decay: .35 }); if (S.k % 2 === 0) crash(t, .08, 1.2); }
+    else {
+      drum(t, { pitch: 88, vol: .27, snap: .02, decay: .3 }); drum(t + 2 * B, { pitch: 88, vol: .22, snap: .015, decay: .3 });
+      snare(t + B); snare(t + 3 * B);
+      if (S.k % 4 === 3) for (let k = 0; k < 6; k++) snare(t + 3.5 * B + k * B / 12, .035 + k * .008); else { snare(t + 1.5 * B, .03); snare(t + 3.5 * B, .03); if (cho) { snare(t + 1.75 * B, .02); snare(t + 3.75 * B, .02); } }
+      if (S.k % 8 === 0) crash(t, cho ? .09 : .06, 1.1);
+      if (again) for (const b of [1, 3]) { drum(t + b * B, { vol: 0, snap: .07, snapHz: 1500 }); drum(t + b * B + .012, { vol: 0, snap: .05, snapHz: 1100 }); }   // the crowd claps along
+    }
+    // trumpets carry the tune; glockenspiel and a second trumpet in the chorus; piccolos on top the last time through
     let b = 0;
-    for (const [nm, beats] of tune) {
+    for (const [nm, beats] of S.tune) {
       const m = N(nm), s = t + b * B, d = beats * B * .85;
-      tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 2600, vol: .06, attack: .02, release: .06, vibrato: .004 });
+      tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 2600, vol: fan ? .075 : .06, attack: .02, release: .06, vibrato: .004 });
       tone(s, hz(m), d, { wave: 'square', cutoff: 1800, vol: .025, attack: .02, release: .06 });
-      if (beats >= 1) tone(s, hz(m + 12), .1, { wave: 'sine', vol: .03, attack: .003, release: .6 });   // glock
-      if (lp % 2 && beats >= .75) tone(s, hz(m - below(m, ch)), d, { wave: 'sawtooth', cutoff: 2000, vol: .03, attack: .02, release: .06 });
+      if (fan) tone(s, hz(m - 12), d, { wave: 'sawtooth', cutoff: 1500, vol: .04, attack: .02, release: .06 });   // trombones double the fanfare
+      if ((cho || fan) && beats >= 1) tone(s, hz(m + 12), .1, { wave: 'sine', vol: .03, attack: .003, release: .6 });
+      if ((cho || S.k >= 8) && beats >= .75) tone(s, hz(m - below(m, ch)), d, { wave: 'sawtooth', cutoff: 2000, vol: .03, attack: .02, release: .06 });
+      if (again) { tone(s, hz(m + 12), d, { wave: 'whistle', vol: .035, attack: .01, release: .05, vibrato: beats >= 1 ? .01 : 0 }); if (beats >= 2) for (let k = 0; k < 4; k++) tone(s + k * B / 4, hz(m + 12 + (k % 2 ? 2 : 0)), B / 5, { wave: 'whistle', vol: .02, attack: .005, release: .03 }); }
       b += beats;
     }
   }
 
-  // The campus theme (one jig, three arrangements) and Saturday's own song.
-  const JIG_TEMPO = { morning: 92, afternoon: 80, evening: 66 };   // dotted quarters a minute
-  let arr = 'morning', E = 60 / 92 / 3;
+  // The campus song (one song, three arrangements that follow the time of day) and Saturday's own march.
+  const JIG_TEMPO = { morning: 104, afternoon: 90, evening: 74 };   // beats a minute
+  let arr = 'morning', E = 60 / 104 / 2;
   const campus = name => name in JIG_TEMPO;
   function tick() {
     while (barTime < ctx.currentTime + 1.2) {
-      if (track === 'gameday') { gamedayBar(bar % GD.length, barTime, loop); barTime += 4 * GD_B; bar = (bar + 1) % GD.length; if (!bar) loop++; continue; }
-      E += (60 / JIG_TEMPO[arr] / 3 - E) * .5;   // ease toward the new tempo over a couple of bars
-      jigBar(bar, barTime, loop, arr, E); barTime += 6 * E; bar = (bar + 1) % JIG.length; if (!bar) loop++;
+      if (track === 'gameday') { gamedayBar(GSONG[bar % GSONG.length], barTime); barTime += 4 * GD_B; bar = (bar + 1) % GSONG.length; if (bar === 0) bar = 4; continue; }   // after the first time, skip the fanfare
+      E += (60 / JIG_TEMPO[arr] / 2 - E) * .5;   // ease toward the new tempo over a couple of bars
+      songBar(SONG[bar % SONG.length], barTime, arr, E); barTime += 8 * E; bar = (bar + 1) % SONG.length; if (!bar) loop++;
     }
   }
   // A fresh bus for a different song; the old one fades out with whatever it had queued.
@@ -556,7 +619,7 @@ window.CampusMusic = (() => {
     if (ctx.state === 'suspended') ctx.resume();
     if (on) return; on = true;
     master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(.62, ctx.currentTime + 1.5);
-    E = 60 / (JIG_TEMPO[arr] || 92) / 3; freshBus(.4); tick(); timer = setInterval(tick, 250);
+    E = 60 / (JIG_TEMPO[arr] || 104) / 2; freshBus(.4); tick(); timer = setInterval(tick, 250);
   }
   function stop() {
     if (!ctx || !on) return; on = false; clearInterval(timer);
@@ -574,7 +637,7 @@ window.CampusMusic = (() => {
       const wasGame = track === 'gameday';
       if (campus(name)) { arr = name; track = 'campus'; } else track = 'gameday';
       // campus to campus: keep playing, the next bar just changes arrangement. To or from Saturday: cross-fade to the other song.
-      if (on && ctx && (wasGame || track === 'gameday')) { try { if (track === 'campus') E = 60 / JIG_TEMPO[arr] / 3; freshBus(1.6); } catch (e) {} }
+      if (on && ctx && (wasGame || track === 'gameday')) { try { if (track === 'campus') E = 60 / JIG_TEMPO[arr] / 2; freshBus(1.6); } catch (e) {} }
     },
   };
 })();
@@ -651,8 +714,8 @@ function hud() {
   $('bars').innerHTML = DL.STATS.map(k => `<div class="st${s[k] < 20 ? ' low' : ''}"><span class="pix">${DL.STAT_LABEL[k]}</span><div class="bar" role="meter" aria-label="${DL.STAT_LABEL[k]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s[k]}"><i style="width:${s[k]}%;background:${COLORS[k]}"></i></div><b>${s[k]}</b></div>`).join('');
   $('commit').innerHTML = game.conditions.map(c => `<div class="cm hurt"><b>${esc(DL.CONDITIONS[c.id].name)}</b><span>${c.nightsLeft} more night${c.nightsLeft > 1 ? 's' : ''}</span></div>`).join('') + game.commitments.map(c => `<div class="cm${c.injured ? ' hurt' : ''}"><b>${esc(c.def.name)}</b><span>${c.injured ? `hurt · ${c.injuredDaysLeft}n` : c.nightsLeft !== null ? `${c.nightsLeft} night${c.nightsLeft > 1 ? 's' : ''} left` : c.def.schedule ? dayList(DL.WEEKDAYS.filter(d => c.def.schedule[d])) : 'nightly'}</span><button data-drop="${c.id}">drop</button></div>`).join('');
   $('letter').textContent = DL.GRADE_SCALE.find(([m]) => s.grades >= m)[1];
-  $('dayTxt').textContent = `Day ${game.day}/${DL.DAYS_IN_GAME} · ${game.weekday.slice(0, 3)}`;
-  $('slotTxt').textContent = game.slotName;
+  $('dayTxt').textContent = `Day ${game.day} of ${DL.DAYS_IN_GAME}`;
+  $('slotTxt').textContent = `${game.weekday} ${game.slotName.toLowerCase()}`;
 
   const J = game.job && DL.JOBS[game.job.id], P = game.project && DL.PROJECTS[game.project.id], busyLines = [];
   if (J) { const n = game.shiftsLeft() + (game.blockAt(J.slot) && game.slot <= J.slot ? 1 : 0); busyLines.push(`Job: ${J.name.replace('Mendoza Instagram social media manager', 'Mendoza Instagram')} · ${game.day < game.job.startDay ? 'starts tomorrow' : n + ' shift' + (n === 1 ? '' : 's') + ' left'}`); }
@@ -666,12 +729,12 @@ function hud() {
   drawBucketCard();
   const ex = game.nextExam;
   const acts = game.isNight ? 0 : game.freeActions();
-  $('examTxt').innerHTML = (ex ? `${esc(ex.name)} on Day ${ex.day}${ex.day === game.day ? ' (TONIGHT)' : ''} \u00b7 Prep <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${Math.min(game.studyCount, ex.need)}/${ex.need}</b>` : 'Exams done') + `<br>${acts} action${acts === 1 ? '' : 's'} left today \u00b7 class ${new Set(game.classLog).size} day${new Set(game.classLog).size === 1 ? '' : 's'}`;
+  $('examTxt').innerHTML = ex ? `${esc(ex.name)} ${ex.day === game.day ? 'tonight' : 'day ' + ex.day}: prep <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${Math.min(game.studyCount, ex.need)}/${ex.need}</b>` : 'Exams done';
   $('pips').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < game.slot ? 'done' : i === game.slot ? 'on' : ''}${i < 3 && game.blockAt(i) ? ' job' : ''}"></i>`).join('');
   $('banner').hidden = !game.isNight || game.over;
   if (!$('diary').hidden) drawDiary();
   if (!$('inspect').hidden) drawState();
-  if (!$('offers').hidden) drawOffers();
+  if (!$('guide').hidden && guideTab === 'offers') drawOffers();
   if (open && open.type === 'place' && !game.isNight) openPlace(open.id);
 }
 function toast(text, kind) {
@@ -715,7 +778,6 @@ function showReport() {
   $('panelBody').innerHTML = `<h2>${nights > 1 ? `${nights} nights later` : 'Good morning'}</h2>
     <div class="sub">Day ${game.day}, ${game.weekday}. Here\u2019s what happened ${nights > 1 ? 'while you were away' : 'overnight'}:</div>
     <ul class="night">${R.entries.map(e => `<li class="${NIGHT_KIND[e.kind] || ''}"><span>${esc(e.text)}</span>${Object.keys(e.fx || {}).length ? fxChips(e.fx) : ''}</li>`).join('')}</ul>
-    <div class="nighttotal"><b>Overnight total</b>${fxChips(total)}</div>
     <div class="acts"><button class="act" data-close id="startDay"><b>Start day ${game.day}</b></button></div>`;
   $('panel').hidden = false;
   $('startDay').focus({ preventScroll: true });
@@ -724,7 +786,7 @@ function dayCard() {
   const d = $('daycard'); d.innerHTML = `Day ${game.day}<small>${game.weekday}</small>`; d.classList.add('on');
   clearTimeout(dayCard.t); dayCard.t = setTimeout(() => d.classList.remove('on'), 1600);
 }
-function fxChips(fx, extra = '') { return '<div class="fx">' + extra + Object.entries(fx || {}).filter(([, v]) => v).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v} ${DL.STAT_LABEL[k]}</span>`).join('') + '</div>'; }
+function fxChips(fx, extra = '', cover) { return '<div class="fx">' + extra + Object.entries(fx || {}).filter(([, v]) => v).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}${cover && cover(k, v) ? ' cov' : ''}">${v > 0 ? '+' : ''}${v} ${DL.STAT_LABEL[k]}</span>`).join('') + '</div>'; }
 
 // ---------- places ----------
 function openPlace(id) {
@@ -736,7 +798,7 @@ function openPlace(id) {
     const C = a.signup && DL.COMMITMENTS[a.signup], T = a.trip && DL.TRIPS[a.trip];
     const P = a.project && DL.PROJECTS[a.project], J = a.job && DL.JOBS[a.job];
     const info = J ? `<span class="note2">${esc(J.rhythm)}, for ${J.days} days from tomorrow</span><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>`
-      : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="note2">${Math.round(C.injuryChance * 100)}% injury risk each practice</span>` : '')
+      : C ? (a.note ? `<span class="note2">${esc(a.note)}</span>` : '') + (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="note2">${Math.round(C.injuryChance * 100)}% injury risk each practice</span>` : '')
       : T ? `<span class="note2">${T.days} days away.${game.tripConflict(a.trip) ? ` The ${game.tripConflict(a.trip).name.toLowerCase()} falls during it!` : ''}</span>${fxChips(T.fx)}`
       : P ? `<span class="note2">${esc(P.rhythm)}</span><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
       : fxChips(game.preview(a), timeBadge(a) + prepBadge(a.key)) + tagsHTML(a.key) + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note && !why ? `<span class="note2">${esc(a.note)}</span>` : '');
@@ -793,9 +855,9 @@ function typeLine(text) {
 // ---------- night: sleep wherever you are ----------
 function openSleep() {
   open = { type: 'sleep' };
-  $('panelBody').innerHTML = `<h2>Night ${game.day}</h2><div class="sub">How much sleep tonight? Sign-ups and the nightly drift happen while you sleep.</div><div class="acts">` +
+  $('panelBody').innerHTML = `<h2>Night ${game.day}</h2><div class="sub">How much sleep tonight?</div><div class="acts">` +
     game.sleepOptions().map(p => `<button class="act${p.when ? ' special' : ''}" data-sleep="${p.id}"><b>${esc(p.label)}</b>${fxChips(p.fx)}${p.note ? `<span class="note2">${esc(p.note)}</span>` : ''}</button>`).join('') +
-    `</div><p class="sub" style="margin-top:10px">Every night: ${Object.entries(DL.NIGHTLY_DRIFT).map(([k, v]) => `${v} ${DL.STAT_LABEL[k]}`).join(', ')}.</p>`;
+    `</div><p class="sub" style="margin-top:10px">${(() => { const n = game.needs(), miss = Object.keys(DL.NEEDS).filter(k => !n[k]); return miss.length ? 'Neglected today, so dropping tonight: ' + miss.map(k => DL.STAT_LABEL[k]).join(', ') + '.' + (miss.includes('health') ? ' An early night would save Health.' : '') : 'You looked after everything today. Nothing drops tonight.'; })()}</p>`;
   $('panel').hidden = false;
 }
 // ---------- taxi trips: animate, then run the command ----------
@@ -871,7 +933,8 @@ function drawGuide(tab) {
       'Your final grade is the Grades bar.',
       `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
     ['Every night', [
-      `Every bar drops: ${Object.entries(DL.NIGHTLY_DRIFT).sort((a, b) => a[1] - b[1]).map(([k, v]) => DL.STAT_LABEL[k] + ' ' + v).join(', ')}. Same for everyone, every night.`,
+      `Nothing drops by itself. But go a whole day with no time with people, no fun, no real meal or exercise, or no class or studying, and that bar falls ${DL.NEGLECT.penalty} overnight (Grades ${DL.NEGLECT.grades}).`,
+      'It takes something real: an activity, a club meeting or a job shift. Small talk and sleep don\u2019t count, except that an early night looks after Health.',
       'Sleep refills Energy: early nights help Health, late nights help friends.',
       'A bar below 20 starts dragging the others down. Some nights bring luck, good or bad.']],
     ['Exams', [
@@ -896,6 +959,7 @@ function drawGuide(tab) {
   ];
   const sortName = n => n.name.replace(/^the\s+/i, ''), TIER_ORDER = ['common', 'uncommon', 'rare', 'legendary'], ppl = Object.entries(DL.NPCS).sort(([, a], [, b]) => (TIER_ORDER.indexOf(DL.tierOf(a)) - TIER_ORDER.indexOf(DL.tierOf(b))) || sortName(a).localeCompare(sortName(b), 'en', { sensitivity: 'base' }));
   if (guideTab === 'events') { $('guideBody').innerHTML = eventsHTML(); return; }
+  if (guideTab === 'offers') { $('guideBody').innerHTML = '<p style="margin:0 0 8px">What people have offered you so far. Pin one to mark it on the map.</p><div id="offerList"></div>'; drawOffers(); return; }
   $('guideBody').innerHTML = guideTab === 'rules' ? `<div class="rulegrid">${rules.map(([t, items]) => `<section class="rulebox"><h3>${esc(t)}</h3><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`
     : `<h3>Who's who</h3><p class="tiers">${Object.entries(DL.TIERS).map(([k, t]) => `<span class="tag ${k}">${t.label}</span> ${esc(t.note)}`).join(' &nbsp; ')}</p><div class="ppl">${ppl.map(([id, n]) => `<div class="pp"><canvas class="av" width="48" height="60" data-npc="${id}" aria-hidden="true"></canvas><div><b>${esc(n.name)}</b><span class="tag ${DL.tierOf(n)}">${DL.TIERS[DL.tierOf(n)].label}</span><div class="w">${esc(whereText(n))}</div><div class="a">${esc(n.about || n.title)}</div></div></div>`).join('')}</div>`;
   if (guideTab !== 'rules') { const L = window.DomerWorld.LOOKS; for (const c of $('guideBody').querySelectorAll('canvas[data-npc]')) { try { world.portrait(c, c.dataset.npc, L[c.dataset.npc] || L.roommate, 0); } catch (e) {} } }
@@ -903,8 +967,8 @@ function drawGuide(tab) {
 function toggleDrawer(id, tab) {
   // the Guide and People buttons share one drawer: switching tabs keeps it open
   const keepOpen = id === 'guide' && tab && tab !== guideTab && !$('guide').hidden;
-  for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
-  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'offers') drawOffers(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
+  for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
+  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
 }
 
 // ---------- title, avatar, end ----------
@@ -979,10 +1043,10 @@ function currentTip() {
   if (low) return { warn: true, text: LOW_TIPS[low] };
   const ex = game.nextExam;
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
-  if (game.isNight) return { text: `Tonight every bar drops: Happiness, Social and Health by ${-DL.NIGHTLY_DRIFT.happiness}. More sleep means more Energy tomorrow.` };
+  if (game.isNight) return { text: 'Only the needs you skipped today drop tonight. More sleep means more Energy tomorrow.' };
   if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
   if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: 'New: the bucket list (top right) is the biggest way to raise your score. 20 things a Domer does, +25 each. Open it to pick a goal.' };
-  return { text: `Every bar drops each night, and Grades the slowest. Grades only count if every other bar stays above zero.` };
+  return { text: 'You\u2019ve looked after everything today, so nothing drops tonight.' };
 }
 function drawTip() {
   const el = $('tip'); el.hidden = !tipsOn || !game || game.over; if (el.hidden) return;
@@ -1003,7 +1067,7 @@ function drawBucketCard() {
 // The title card's "How it works", filled from the rules themselves so the numbers are always right.
 function fillHowTo() {
   const d = DL.NIGHTLY_DRIFT;
-  $('howDrift').innerHTML = fxChips({ grades: d.grades, happiness: d.happiness, social: d.social, money: d.money, health: d.health }) + '<span style="display:block;margin-top:4px">Every night, for everyone. Sleep refills Energy.</span>';
+  $('howDrift').innerHTML = `<span style="display:block;margin-top:2px">Go a whole day without friends, fun, a real meal or studying, and that bar falls overnight. Do a little of each and nothing drops.</span>`;
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
   $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
 }
@@ -1022,6 +1086,15 @@ function drawOffers() {
     </div>`).join('') : '<p>No offers yet. Talk to people: most of them have something to offer.</p>')
     ;   // offers from people you haven't met stay hidden until you meet them
 }
+// Today's four needs: which are covered, which will cost you tonight.
+function needsHTML(inPanel) {
+  const n = game.needs();
+  return `<div class="needs${inPanel ? ' inp' : ''}">` + Object.keys(DL.NEEDS).map(k => `<span class="${n[k] ? 'ok' : 'no'}" title="${n[k] ? 'Covered today' : esc(DL.NEEDS[k].miss)}">${n[k] ? '\u2713' : '\u2717'} ${DL.NEEDS[k].label}</span>`).join('') + '</div>';
+}
+// Developer mode: the tools for looking inside the game (Inspect, How it's built) stay out of the way until you want them.
+let devOn = false; try { devOn = localStorage.getItem('underTheDome.dev') === 'on'; } catch (e) {}
+function setDev(on) { devOn = on; try { localStorage.setItem('underTheDome.dev', on ? 'on' : 'off'); } catch (e) {} $('devBtn').textContent = 'Developer mode: ' + (on ? 'on' : 'off'); for (const b of document.querySelectorAll('#menuPop .dev')) b.hidden = !on; if (!on) { $('inspect').hidden = true; $('how').hidden = true; } }
+setDev(devOn);
 function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');
   $('bucketCount').textContent = `${game.bucketDone.length} of ${DL.BUCKET.length} done. Each one gives +3 Happiness now and +${DL.SCORE.perBucketItem} points on your final score (+${DL.SCORE.fullBucket} for all ${DL.BUCKET.length}).`;
@@ -1148,7 +1221,7 @@ function showEnd() {
 // Every choice in the open sheet (not its × button), in order: W/S or the arrows move between them, Space or Enter picks.
 function sheetButtons() { const s = !$('talk').hidden ? $('talk') : !$('panel').hidden ? $('panel') : null; return s ? [...s.querySelectorAll('button')].filter(b => !b.classList.contains('x') && !b.hidden && b.offsetParent !== null) : []; }
 // Keyboard-only play outside the map: menus get a highlighted first choice; drawers scroll; screens move focus.
-const DRAWERS = ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers'];
+const DRAWERS = ['diary', 'inspect', 'how', 'bucket', 'guide'];
 const openDrawer = () => DRAWERS.map($).find(d => !d.hidden) || null;
 function scrollerOf(d) { return [...d.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) || d; }
 function moveFocus(list, d) { const on = list.filter(b => !b.disabled && b.offsetParent !== null), i = on.indexOf(document.activeElement); if (on.length) on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus(); }
@@ -1189,7 +1262,7 @@ addEventListener('keydown', e => {
   if (dr && (up || down || left || right) && !open) {
     e.preventDefault();
     if (up || down) scrollerOf(dr).scrollBy({ top: (down ? 1 : -1) * 120, behavior: 'smooth' });
-    else if (dr.id === 'guide') { const tabs = ['rules', 'people', 'events']; drawGuide(tabs[(tabs.indexOf(guideTab) + (right ? 1 : 2)) % 3]); }
+    else if (dr.id === 'guide') { const tabs = ['rules', 'people', 'offers', 'events']; drawGuide(tabs[(tabs.indexOf(guideTab) + (right ? 1 : 3)) % 4]); }
     return;
   }
   // Title and end screens: W/S or the arrows move between buttons; Space or Enter presses one.
@@ -1198,14 +1271,14 @@ addEventListener('keydown', e => {
   }
   if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
   if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
-  if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide', 'offers']) $(d).hidden = true; return; }
+  if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = true; return; }
   if (open) return sheetKey(e);
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) { e.preventDefault(); interact(); }
   if (e.code === 'KeyL') toggleDrawer('diary');
-  if (e.code === 'KeyI') toggleDrawer('inspect');
-  if (e.code === 'KeyH') toggleDrawer('how');
+  if (e.code === 'KeyI' && devOn) toggleDrawer('inspect');
+  if (e.code === 'KeyH' && devOn) toggleDrawer('how');
   if (e.code === 'KeyB') toggleDrawer('bucket');
-  if (e.code === 'KeyO') toggleDrawer('offers');
+  if (e.code === 'KeyO') toggleDrawer('guide', 'offers');
   if (e.code === 'KeyR') askRestart();
   if (e.code === 'KeyG') toggleDrawer('guide', 'rules');
   if (e.code === 'KeyP') toggleDrawer('guide', 'people');
@@ -1263,7 +1336,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'guideBtn' || t.id === 'guideBtn2') toggleDrawer('guide', 'rules');
   else if (t.id === 'peopleBtn') toggleDrawer('guide', 'people');
   else if (t.id === 'eventsBtn') toggleDrawer('guide', 'events');
-  else if (t.id === 'offersBtn') toggleDrawer('offers');
+  else if (t.id === 'menuBtn') { const p = $('menuPop'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', !p.hidden); }
+  else if (t.id === 'devBtn') setDev(!devOn);
   else if (t.dataset.pin !== undefined) { world.pin = world.pin === t.dataset.pin ? null : t.dataset.pin; drawOffers(); }
   else if (t.id === 'tipClose') setTips(false);
   else if (t.dataset && t.dataset.gtab) drawGuide(t.dataset.gtab);
