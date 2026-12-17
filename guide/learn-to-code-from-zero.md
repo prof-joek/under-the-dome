@@ -36,7 +36,7 @@ Every game, and most business software, is built from the same four pieces:
 
 | Piece | In *Under the Dome* | In a business |
 |---|---|---|
-| **State**: what is true right now | Your bars: energy 75, happiness 40, grades 58 | Inventory, account balances, a customer's order status |
+| **State**: what is true right now | Your bars: energy 75, happiness 30, grades 42 | Inventory, account balances, a customer's order status |
 | **Rules**: how state changes | "Go to class: grades +6, energy −11" | "A sale lowers inventory by 1 and raises revenue by the price" |
 | **Time**: when rules run | Morning, afternoon, evening, night; 14 days | Each transaction, each day, each quarter |
 | **Goal**: what counts as doing well | Keep every bar above zero; score = grade × 10 + 25 per bucket item | Profit, customer satisfaction, on-time delivery |
@@ -139,7 +139,7 @@ Changing a variable by some amount is so common that it has a shorthand:
 ```python
 grades = 58
 grades += 6      # same as: grades = grades + 6
-grades -= 5      # same as: grades = grades - 5   (the nightly drop)
+grades -= 5      # same as: grades = grades - 5   (a penalty)
 print(grades)
 ```
 
@@ -548,6 +548,8 @@ Here is an idea that separates a quick script from a well-designed system: **kee
 
 All the numbers that define the game live in one place, as data:
 
+> **A note on the nightly drop.** The small game in this guide makes some bars drop a little every night (`NIGHTLY_DRIFT`). That's the simplest rule to code, so it's the right place to start. The real *Under the Dome* began that way too, then replaced it with a smarter rule: a bar only drops if you neglected it that day. Chapter 18 tells that story, and Appendix D asks you to build it yourself.
+
 ```python
 START = {"energy": 70, "happiness": 50, "grades": 60, "money": 50}
 
@@ -574,7 +576,7 @@ Why bother? Because now **changing the balance of the game doesn't touch any log
 The real *Under the Dome* works the same way. Its file `systems.js` is mostly tables like this one, written in JavaScript instead of Python:
 
 ```text
-{ id: 'study', label: 'Study alone', fx: { grades: 8, energy: -9, happiness: -2 } },
+{ id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
 ```
 
 Same idea, slightly different punctuation. Once you can read one language, the next is mostly new spelling.
@@ -775,7 +777,7 @@ bucket hunter  survived 100.0%   average grade  43.6   average score    486
 
 A *lower* grade but a *higher* score. The hunter found that two quick bucket items are worth more points than the grades it gave up. Nobody told it to. It just followed the scoring rule.
 
-This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400. In the current version a determined bucket hunter gets there in about 1 semester in 20: it rewards effort, and it's no longer a checklist. (Notice that this number moved when *other* rules changed. A balance number is never finished; you re-run the report after every change.)
+This happened in the real game. The top rank, Golden Dome, was set at 1,300 points, meant to be "very hard." Every simulated player came in under it, so it looked hard. Then a bucket-hunting player was added, one that simply ticked off cheap bucket items (light a candle, go to Mass, lead a tour) whenever its bars were healthy. It reached 1,300 in **74%** of semesters. The rank wasn't hard. The earlier test players just hadn't tried. After rebalancing, the top rank moved to 1,400. A determined bucket hunter then got there in about 3 of 10 semesters. Later rule changes pushed that down to about 1 in 50. (Notice that this number moved when *other* rules changed. A balance number is never finished; you re-run the report after every change.)
 
 There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a target, it stops being a good measure."* It's one of the most important ideas in business:
 
@@ -787,7 +789,18 @@ There's a name for this: **Goodhart's law**, roughly *"when a measure becomes a 
 
 A second real example: after an update made chatting more rewarding, simulated players spent **44%** of their moves talking to people, and chats became the main source of happiness and friends. The designer wanted activities to be the core of the game, with chats as a bonus. Chat rewards were cut and the library made more social. Afterward, activities gave more total bar points per semester than chats (218 to 180, where chats used to lead 230 to 204). The goal was in words; the check was in numbers.
 
-A third real example, and the cleanest. A planner who never talked to anyone averaged a final grade of **78**; the same planner with two chats a day averaged **96**. The designer wanted chatting to be a small bonus, a few points at most. Measuring where the grade points came from (one line of code wrapped around each command) showed two causes: chats handed out Grades directly, and chats kept the other bars healthy, so the chatter had more time left to study. The fix had three parts: everyday chats no longer raise Grades at all (people matter through their offers: an internship, a referral, office hours), chat rewards shrank, and passing an exam became worth more. Result: **87** without chats, **94** with two. Bar points per semester now come mostly from activities (279) rather than chats (109). Notice the method: measure, find the cause, change the smallest thing, measure again.
+A third real example, and the cleanest. A planner who never talked to anyone averaged a final grade of **78**; the same planner with two chats a day averaged **96**. The designer wanted chatting to be a small bonus, a few points at most. Measuring where the grade points came from (one line of code wrapped around each command) showed two causes: chats handed out Grades directly, and chats kept the other bars healthy, so the chatter had more time left to study. The fix had three parts: everyday chats no longer raise Grades at all (people matter through their offers: an internship, a referral, office hours), chat rewards shrank, and passing an exam became worth more. Result: **87** without chats, **94** with two. Bar points per semester then came mostly from activities (279) rather than chats (109). Notice the method: measure, find the cause, change the smallest thing, measure again.
+
+A fourth real example changed the game's central rule. At first every bar dropped a few points every night, whatever the player did. Testers could not answer a simple question: *"Why did my Happiness go down?"* The honest answer was "because the game takes some every night," which teaches nothing. So the nightly drop was replaced with a **neglect rule**: nothing drops by itself, but go a whole day with no time with people, no fun, no real meal, or no studying, and that bar falls overnight. In code, it's one `if` per bar:
+
+```text
+if social_gained_today < 5:
+    stats["social"] -= 25      # "You didn't spend real time with anyone today."
+```
+
+The first version of this rule made the game far too easy: penalties fired on only 2 to 24% of nights. Counting where the "gains" came from showed why. Sleeping and small talk were quietly counting as time with people. The fix was to count only real activities. After retuning, the right players struggled: a careful planner had a close call in **0%** of semesters (it had been 20%), while a player who only studied and patched bars at the last minute survived just **15%** of the time (it had been 42%). The new rule punishes neglect rather than everyone, and every drop now comes with a reason the player can name.
+
+Two lessons. A rule the player can explain is better than a rule that is merely balanced. And a new rule is never right the first time: you find out by measuring.
 
 **Try it.** In `mini_dome.py`, change the bucket items to be worth 10 points instead of 25. Re-run the report. Does the hunter still beat the planner? What's the smallest value where it does?
 
@@ -1032,5 +1045,6 @@ Each project uses only what's in this guide. Do them in order; each builds on th
 1. **A better planner.** The planner survives but ends with a 45 grade. Write `planner2` that survives at least 95% of the time with an average grade above 70. Explain in two sentences why your rule works.
 2. **Weekends.** Make Saturday (`day % 7 == 6`) the only day `"game"` is allowed. What does that do to the hunter?
 3. **A health bar.** Add `health` to `START`, a nightly drop, and an action that raises it. Run the neglect test: does a player who ignores health lose?
-4. **Luck with choices.** Add a random event where the player chooses: "A friend needs help moving. Help (−10 energy, +8 happiness) or skip (−4 happiness)?" Which choice do your players make, and is it the right one?
-5. **Your own scoring rule.** Change `score` to reward something you think matters: balance between bars, say. Run every player. Did any of them find a strategy you didn't intend? Write one paragraph on what that teaches you about designing incentives at work.
+4. **The neglect rule.** Replace `NIGHTLY_DRIFT` for happiness with a neglect rule: happiness drops 10 overnight only if nothing the player did that day raised it. You'll need to remember what was gained each day (a dictionary works). Run the report again. Who gets better, who gets worse, and why? This is the change the real game made.
+5. **Luck with choices.** Add a random event where the player chooses: "A friend needs help moving. Help (−10 energy, +8 happiness) or skip (−4 happiness)?" Which choice do your players make, and is it the right one?
+6. **Your own scoring rule.** Change `score` to reward something you think matters: balance between bars, say. Run every player. Did any of them find a strategy you didn't intend? Write one paragraph on what that teaches you about designing incentives at work.
