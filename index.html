@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Under the Dome</title>
+<meta name="claude:search" content="A pixel-art campus life RPG built with sprite-stacked voxel graphics. You customize a small avatar, walk around a college campus with a golden dome, library, stadium and dining hall, talk to professors, coaches and rare characters like a leprechaun and a ghost, and balance energy, happiness, health, money, social life and grades over two weeks. Built as a teaching example of separating data, systems and interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@700;800;900&family=Silkscreen&display=swap">
+<style>
+:root{--ink:#11131a;--ink2:#1b1e28;--navy:#0c2340;--gold:#e2b52a;--paper:#f3f0e6;--mute:#9ba1ae;--line:rgba(255,255,255,.16);--good:#46d98a;--bad:#ff6a5a;
+  --disp:'Saira Extra Condensed','Arial Narrow',Impact,sans-serif;--body:'Barlow Semi Condensed','Segoe UI',system-ui,sans-serif;--pix:'Silkscreen','Courier New',monospace;
+  --gl:max(12px,env(safe-area-inset-left,0px));--gr:max(12px,env(safe-area-inset-right,0px));--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);font:16px/1.4 var(--body);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.pix{font-family:var(--pix);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.plate{position:relative;background:var(--paper);color:#15171c;border-radius:3px;background-image:radial-gradient(circle at 7px 7px,rgba(0,0,0,.3) 0 2px,transparent 2.6px),radial-gradient(circle at calc(100% - 7px) 7px,rgba(0,0,0,.3) 0 2px,transparent 2.6px),radial-gradient(circle at 7px calc(100% - 7px),rgba(0,0,0,.3) 0 2px,transparent 2.6px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),rgba(0,0,0,.3) 0 2px,transparent 2.6px)}
+.dark{background:rgba(17,19,26,.86);border:1px solid var(--line);border-radius:4px;color:var(--paper)}
+.btn{font:800 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;padding:10px 18px;min-height:46px;border-radius:4px;border:2px solid var(--line);background:rgba(27,30,40,.9);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.btn:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;touch-action:none}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.lbl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 13px/1 var(--body);padding:3px 7px 4px;border-radius:3px;background:rgba(17,19,26,.82);color:var(--paper);border:1px solid var(--line)}
+.lbl.place{font:800 13px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;background:#0c2340;color:#f1e6c8;border:0;padding:4px 8px 5px;border-radius:3px;box-shadow:0 3px 0 #04101f,0 6px 10px rgba(0,0,0,.35);opacity:.92;transition:transform .15s}
+.lbl.place::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:#0c2340;border-bottom:0}
+.lbl.place.here{background:var(--gold);color:#1a1400;font-size:16px;opacity:1;box-shadow:0 3px 0 #7a5a00,0 8px 14px rgba(0,0,0,.4);z-index:2}.lbl.place.here::after{border-top-color:var(--gold)}
+.lbl.npc{font:700 11.5px/1 var(--body);padding:2px 6px 3px}.lbl.npc::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(17,19,26,.82);border-bottom:0}
+.lbl.npc.uncommon::after{border-top-color:#1f5fae}.lbl.npc.rare::after{border-top-color:#6b2fb3}.lbl.npc.legendary::after{border-top-color:var(--gold)}
+.lbl.npc.met{opacity:.5}.lbl.npc.target{font-size:13px;opacity:1}
+.lbl.target{outline:3px solid #fff;outline-offset:1px;z-index:3}.lbl.target::before{content:'\25B6  ';}.lbl.uncommon{background:#1f5fae;color:#fff;border:0}.lbl.rare{background:#6b2fb3;color:#fff;border:0;box-shadow:0 0 0 1px #b77cff}.lbl.legendary{background:var(--gold);color:#1a1400;border:0;box-shadow:0 0 0 2px #fff1b0,0 0 14px #ffd257}
+</style>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+
+<style>
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#leftcol{position:absolute;left:var(--gl);top:calc(var(--st) + 12px);width:min(250px,46vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#leftcol>*{pointer-events:auto}
+#stats{padding:10px 12px 10px}
+#tip{position:relative;font-size:12.5px;font-weight:600;line-height:1.3;margin:2px 0 6px;padding:5px 24px 5px 7px;border-radius:2px;background:#e8eef6;color:#1d2a3c;border-left:4px solid #1f5fae}
+#tip b{font-weight:800}#tip.warn{background:#f8e3d4;color:#6e2a10;border-left-color:#c8322a}
+#tip button{all:unset;cursor:pointer;position:absolute;right:4px;top:3px;font:800 15px/1 var(--body);color:inherit;opacity:.6;padding:1px 3px}#tip button:hover{opacity:1}
+#bucketCard{all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:9px 12px;background:#fff4cf;border:3px solid #c99700;border-radius:3px;box-shadow:0 0 0 2px #15171c,0 4px 0 #7a5a00,0 0 18px rgba(255,200,60,.55);color:#15171c;animation:bucketGlow 2.4s ease-in-out infinite}
+#bucketCard:hover,#bucketCard:focus-visible{background:#ffefb0;outline:3px solid #fff;outline-offset:2px}
+#bucketCard svg{width:44px;height:44px;image-rendering:pixelated;display:block}
+#bucketCard .bt{display:block;font:900 19px/1 var(--disp);text-transform:uppercase;letter-spacing:.3px}
+#bucketCard .bs{display:block;font-size:11.5px;font-weight:600;color:#5a4a10;margin-top:3px;line-height:1.25}
+#bucketCard .bc{font:900 24px/1 var(--disp);color:#7a5a00;text-align:right;white-space:nowrap}
+#bucketCard .bc small{display:block;font:9px var(--pix);color:#7a5a00;margin-top:3px}
+#bucketCard.pop{animation:bucketPop .7s ease-out}
+@keyframes bucketGlow{50%{box-shadow:0 0 0 2px #15171c,0 4px 0 #7a5a00,0 0 26px rgba(255,200,60,.85)}}
+@keyframes bucketPop{0%{transform:scale(1)}30%{transform:scale(1.07)}100%{transform:scale(1)}}
+.st{display:grid;grid-template-columns:62px minmax(0,1fr) 24px;gap:7px;align-items:center;margin:3px 0}
+.st .pix{font-size:9px;color:#55585f}
+.st .bar{height:9px;background:#d9d3c2;border:1px solid #15171c;position:relative;overflow:hidden}
+.st .bar i{position:absolute;inset:0 auto 0 0;transition:width .4s}
+.st .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(21,23,28,.5) calc(10% - 1px) 10%)}
+.st b{font:800 17px/1 var(--disp);text-align:right;font-variant-numeric:tabular-nums}
+.st.low b{color:#c8322a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.goal{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #15171c;margin-bottom:5px;padding-bottom:3px}.goal .pix{font-size:9px;color:#55585f}.goal b{font:900 26px/1 var(--disp);color:var(--navy)}
+#commit{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.cm{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#e4ddca;border-radius:2px;padding:3px 6px}
+.cm b{flex:1}.cm.hurt{background:#f2cfc6}
+.cm button{font-size:12px;text-decoration:underline;color:#55585f;padding:4px}
+#clock{position:absolute;right:var(--gr);top:calc(var(--st) + 12px);padding:9px 12px;text-align:right}
+#clock .day{font:900 26px/.95 var(--disp);text-transform:uppercase}
+#clock .slot{font:800 18px/1 var(--disp);text-transform:uppercase;color:var(--gold);margin-top:2px}
+.pips{display:flex;gap:3px;justify-content:flex-end;margin-top:6px}.pips i{width:20px;height:6px;background:rgba(255,255,255,.18)}.pips i.done{background:rgba(255,255,255,.5)}.pips i.on{background:var(--gold)}.sched{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.sched>.pix{min-width:64px;color:#55585f}.cm.inv{background:#dfeedd;justify-content:space-between}.cm.inv span{font-weight:700;color:#2f7a3a}.cm.inv.warn{background:#f6e2c8}.cm.inv.warn span{color:#b5561d}.pips i.job{background:repeating-linear-gradient(45deg,#2456c9 0 3px,#9fc0f0 3px 6px)}
+#examTxt b.ok{color:var(--good)}#examTxt b.no{color:var(--bad)}
+#tools{position:absolute;right:var(--gr);top:calc(var(--st) + 150px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tool{min-width:44px;height:40px;padding:0 10px;display:inline-flex;align-items:center;gap:6px}
+.tool svg{width:18px;height:18px}
+#prompt{position:absolute;left:50%;bottom:calc(var(--sb) + 22px);transform:translateX(-50%);font:900 24px/1 var(--disp);text-transform:uppercase;padding:10px 18px 11px;min-height:48px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#prompt kbd{font:10px var(--pix);background:#15171c;color:var(--paper);padding:5px 7px;border-radius:2px}
+#banner{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);padding:6px 14px;font:800 20px/1 var(--disp);text-transform:uppercase;white-space:nowrap;background:var(--navy);border:2px solid var(--gold);color:var(--gold);border-radius:3px;pointer-events:none}
+#daycard{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;font:900 clamp(54px,13vw,110px)/.85 var(--disp);text-transform:uppercase;text-shadow:0 5px 0 rgba(0,0,0,.4);transform:skewX(-8deg);opacity:0;transition:opacity .5s}
+#daycard small{display:block;font-size:.38em;color:var(--gold);margin-top:8px}
+#daycard.on{opacity:1}
+#story{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px) scale(.96);width:min(600px,calc(100% - 24px));padding:16px 22px 12px;background:var(--paper);color:#15171c;border-radius:4px;border:4px solid #15171c;box-shadow:0 8px 0 rgba(0,0,0,.35);font:800 26px/1.15 var(--disp);text-transform:uppercase;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:4;cursor:pointer}
+#story b{display:block;font:900 40px/1 var(--disp);margin-bottom:6px}
+#story small{display:block;font:9px var(--pix);color:#55585f;margin-top:10px}
+#story.on{pointer-events:auto}
+@media(max-width:620px){#story{font-size:21px;top:30%}#story b{font-size:32px}}
+.night{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:5px}
+.night li{display:flex;flex-direction:column;gap:3px;padding:7px 10px;border-radius:3px;background:#ece5d3;font-weight:600;font-size:15px}
+.night li.bad{background:#f4d0c8;border-left:5px solid #c8322a}.night li.good{background:#d4f2df;border-left:5px solid #2f8f4e}.night li.big{background:#fff1c2;border-left:5px solid #c99700}.night li.drift{background:#e4ddca;color:#55585f}
+.nighttotal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;padding:8px 10px;background:#15171c;color:var(--paper);border-radius:3px}.nighttotal b{font:800 18px/1 var(--disp);text-transform:uppercase;margin-right:4px}
+#story.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#story.unlucky,#story.wrong{background:#f4d0c8;box-shadow:0 0 0 3px #c8322a}#story.luck{background:#fff1c2;box-shadow:0 0 0 3px #c99700}#story.story{background:#e8eef6;box-shadow:0 0 0 3px #1f5fae}#story.legendary{background:#fff4cf;box-shadow:0 0 0 3px #c99700,0 0 30px #ffd257}#story.job{background:#dde6f4;box-shadow:0 0 0 3px #2456c9}#story.right{background:#d4f2df;box-shadow:0 0 0 3px #2f8f4e}
+#toasts{position:absolute;left:50%;top:calc(var(--st) + 118px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.toast{font:900 24px/1 var(--disp);text-transform:uppercase;padding:4px 12px 5px;border-radius:2px;animation:rise 5s forwards}
+.toast.up{background:var(--good);color:#06240f}.toast.down{background:var(--bad);color:#2a0606}.toast.note{background:var(--paper);color:#15171c;font-size:18px}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}6%{transform:none;opacity:1}85%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@media (max-width:620px){#leftcol{width:46vw}#clock{max-width:50vw;padding:7px 9px}#clock .pix{font-size:8px}#bucketCard{grid-template-columns:30px 1fr auto;gap:7px;padding:6px 8px}#bucketCard svg{width:30px;height:30px}#bucketCard .bt{font-size:15px}#bucketCard .bs{display:none}#bucketCard .bc{font-size:18px}#tip{font-size:11px}#stats{width:auto;right:auto;padding:8px 10px}.st{grid-template-columns:54px 70px 22px;margin:2px 0}#clock .day{font-size:21px}#tools{top:calc(var(--st) + 140px)}#prompt{font-size:20px}#banner{top:auto;bottom:calc(var(--sb) + 84px);font-size:16px}}
+</style>
+  <div id="hud" hidden>
+    <div id="leftcol">
+    <section id="stats" class="plate" aria-live="polite"><div class="goal"><span class="pix">Grade so far</span><b id="letter"></b></div><div id="tip" role="status" hidden><span id="tipTxt"></span><button id="tipClose" aria-label="Turn tips off" title="Turn tips off (T turns them back on)">×</button></div><div id="bars"></div><div id="commit"></div></section>
+    <button id="bucketCard" aria-label="Open your bucket list">
+      <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="1" width="10" height="14" fill="#15171c"/><rect x="3" y="2" width="8" height="12" fill="#fdf8e8"/>
+        <rect x="5" y="0" width="4" height="3" fill="#15171c"/><rect x="6" y="1" width="2" height="1" fill="#c99700"/>
+        <rect x="4" y="4" width="1" height="1" fill="#2f8f3e"/><rect x="5" y="5" width="1" height="1" fill="#2f8f3e"/><rect x="6" y="4" width="1" height="1" fill="#2f8f3e"/><rect x="7" y="4" width="3" height="1" fill="#8a8f99"/>
+        <rect x="4" y="7" width="1" height="1" fill="#2f8f3e"/><rect x="5" y="8" width="1" height="1" fill="#2f8f3e"/><rect x="6" y="7" width="1" height="1" fill="#2f8f3e"/><rect x="7" y="7" width="3" height="1" fill="#8a8f99"/>
+        <rect x="4" y="10" width="2" height="2" fill="none" stroke="#8a8f99" stroke-width=".6"/><rect x="7" y="10" width="3" height="1" fill="#8a8f99"/>
+        <rect x="11" y="9" width="1" height="1" fill="#15171c"/><rect x="12" y="8" width="1" height="7" fill="#15171c"/><rect x="10" y="11" width="5" height="1" fill="#15171c"/>
+        <rect x="11" y="10" width="3" height="3" fill="#ffc93a"/><rect x="12" y="9" width="1" height="5" fill="#ffc93a"/><rect x="10" y="11" width="5" height="1" fill="#ffc93a"/><rect x="12" y="11" width="1" height="1" fill="#fff6d8"/>
+      </svg>
+      <span><span class="bt">Bucket list</span><span class="bs" id="bucketNext"></span></span>
+      <span class="bc" id="bucketNum"></span>
+    </button>
+    </div>
+    <section id="clock" class="dark"><div class="day" id="dayTxt"></div><div class="slot" id="slotTxt"></div><div class="pix" id="examTxt" style="margin-top:5px;color:var(--paper);line-height:1.6"></div><div class="pix" id="jobTxt" style="margin-top:3px;color:#9fc0f0"></div><div class="pips" id="pips"></div></section>
+    <div id="tools">
+      <div style="display:flex;gap:6px">
+        <button class="tool dark" id="rotL" aria-label="Turn camera left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+        <button class="tool dark" id="rotR" aria-label="Turn camera right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button>
+      </div>
+      <button class="tool dark pix" id="diaryBtn">Diary</button>
+      <button class="tool dark pix" id="inspectBtn">Inspect</button>
+      <button class="tool dark pix" id="guideBtn">Guide</button>
+      <button class="tool dark pix" id="peopleBtn">People</button>
+      <button class="tool dark pix" id="eventsBtn">Events</button>
+      <button class="tool dark pix" id="restartBtn">New semester</button>
+      <button class="tool dark pix" id="howBtn">How it's built</button>
+      <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
+      <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: on</button>
+    </div>
+    <div id="banner" hidden>Night · choose how long to sleep</div>
+    <div id="toasts"></div>
+    <button id="prompt" class="plate" hidden><kbd>Space</kbd><span id="promptTxt"></span></button>
+  </div>
+  <div id="daycard"></div>
+  <div id="story"></div>
+
+<style>
+.sheet{position:absolute;left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px 16px;touch-action:pan-y}
+.sheet h2{font:900 34px/.9 var(--disp);text-transform:uppercase;margin:0;padding-right:66px}
+.sheet .sub{font-weight:600;color:#55585f;margin:4px 0 10px;padding-right:66px}
+.x{position:absolute;right:10px;top:10px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid currentColor;border-radius:4px;font:900 34px/0.8 var(--disp);cursor:pointer;z-index:2}
+.x::after{content:'ESC';font:8px/1 var(--pix);letter-spacing:.5px}
+.x:hover,.x:focus-visible{background:var(--gold);color:#1a1400;border-color:#1a1400}
+.sheet .x{color:#33363d;background:#fff}#talk .row{padding-right:62px}
+.acts{display:flex;flex-direction:column;gap:7px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;background:#fff;border:2px solid #15171c;border-radius:3px;padding:9px 12px;min-height:46px;box-shadow:0 3px 0 #15171c}
+.act:hover:not([disabled]){background:#fff7dc}
+.act:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 #15171c}
+.note2{font-size:13.5px;font-weight:600;color:#55585f}
+.act.special{background:#fff1c2;border-color:#b8860b}
+.act[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.act:focus-visible{background:#fff7dc}
+.acts{counter-reset:k}
+@media (hover:hover){.acts .act{position:relative;padding-right:40px;counter-increment:k}.acts .act::after{content:counter(k);position:absolute;right:9px;top:9px;font:9px var(--pix);background:#15171c;color:var(--paper);padding:3px 5px;border-radius:2px}}
+.act b{font:800 20px/1 var(--disp);text-transform:uppercase}
+.fx{display:flex;gap:4px;flex-wrap:wrap}
+.fx span{font:800 14px/1 var(--disp);padding:2px 6px 3px;border-radius:2px;background:#d4f2df;color:#0e5a2c;text-transform:uppercase}
+.fx span.neg{background:#f8d9d4;color:#8a1d12}
+.why{font-size:13px;font-weight:700;color:#b2321f}
+#talk .row{display:flex;gap:12px;align-items:flex-start}
+#portrait{width:96px;height:120px;flex:none;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;image-rendering:pixelated}
+#talk .name{font:900 28px/.9 var(--disp);text-transform:uppercase;padding-right:34px}
+#talk .title{font:10px var(--pix);color:#55585f;margin-top:3px}
+#talk .line{font-weight:600;font-size:17px;margin:8px 0 10px;min-height:2.6em}
+#talk .note{font-size:14px;font-weight:700;color:#55585f;margin:0 0 8px}
+</style>
+  <section id="panel" class="sheet plate" hidden><button class="x" data-close aria-label="Close">×</button><div id="panelBody"></div></section>
+  <section id="talk" class="sheet plate" hidden><button class="x" data-close aria-label="Close">×</button>
+    <div class="row"><canvas id="portrait" width="48" height="60"></canvas><div style="flex:1"><div class="name" id="tName"></div><div class="title" id="tTitle"></div><div class="line" id="tLine"></div></div></div>
+    <div id="tChoices" class="acts"></div>
+  </section>
+
+<style>
+.drawer{position:absolute;right:var(--gr);top:calc(var(--st) + 12px);bottom:calc(var(--sb) + 12px);width:min(420px,calc(100% - 24px));display:flex;flex-direction:column;padding:14px 16px;z-index:3}
+.drawer h2{font:900 30px/.9 var(--disp);text-transform:uppercase;margin:0 0 4px;padding-right:66px}
+.drawer p{color:var(--mute);font-weight:500;margin:0 0 10px;font-size:15px}
+.drawer .x{color:var(--paper);background:transparent}
+#log{list-style:none;margin:0;padding:0;overflow:auto;flex:1;touch-action:pan-y}
+#log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-weight:500}
+#log li small{font:9px var(--pix);color:var(--mute)}
+#log li.legendary span:first-of-type{color:var(--gold)}#log li.good span:first-of-type{color:var(--good)}#log li.rare span:first-of-type,#log li.luck span:first-of-type{color:var(--gold)}#log li.unlucky span:first-of-type,#log li.wrong span:first-of-type{color:var(--bad)}#log li.right span:first-of-type{color:var(--good)}#log li.bad span:first-of-type{color:var(--bad)}
+#log .fx span{background:rgba(70,217,138,.18);color:var(--good)}#log .fx span.neg{background:rgba(255,106,90,.16);color:var(--bad)}
+.drawer{z-index:6}.drawer.wide{width:min(560px,calc(100% - 24px))}
+.gtabs{display:flex;gap:6px;margin:2px 0 8px}.gtabs button{all:unset;cursor:pointer;font:800 15px/1 var(--disp);text-transform:uppercase;padding:7px 14px 8px;border-radius:3px;background:#2a2d36;color:var(--paper);border:1px solid var(--line)}.gtabs button[aria-selected=true]{background:var(--gold);color:#1a1400;border-color:var(--gold)}.gtabs button:focus-visible{outline:2px solid #fff}
+#guideBody{overflow:auto;flex:1;touch-action:pan-y;padding-right:4px}
+#guideBody h3{font:900 22px/1 var(--disp);text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
+#guideBody ul{margin:0;padding-left:18px}#guideBody li{margin:0 0 6px;font-weight:500}
+.evrow{background:var(--ink2);border:1px solid var(--line);border-left:4px solid #2f8f3e;border-radius:3px;padding:7px 10px}.evrow.bad{border-left-color:#c8322a}.evrow.story{border-left-color:#1f5fae}
+.evrow b{font:800 16px/1 var(--disp);text-transform:uppercase}.evrow .when{font:9px var(--pix);color:var(--mute);margin-left:8px}.evrow .a{font-size:13.5px;margin:4px 0}.evrow .safe{font-size:13px;font-weight:700;color:#8fd19e;margin-top:4px}.evrow.bad .safe{color:#f2c230}.evnote{font-size:13.5px;color:var(--mute);margin:-2px 0 8px}
+.rulegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rulebox{background:var(--ink2);border:1px solid var(--line);border-radius:3px;padding:8px 12px 4px}.rulebox h3{margin:2px 0 6px!important;font-size:18px!important}.rulebox li{font-size:14px;line-height:1.35}
+.ppl{display:flex;flex-direction:column;gap:6px}
+.pp{background:var(--ink2);border:1px solid var(--line);border-radius:3px;padding:8px 10px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start}
+.pp .av{width:56px;height:70px;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;border-radius:2px;image-rendering:pixelated}
+.pp b{font:800 18px/1 var(--disp);text-transform:uppercase}.pp .tag{font:9px var(--pix);background:var(--gold);color:#1a1400;padding:2px 5px;border-radius:2px;margin-left:6px;vertical-align:2px}.tiers{font-size:13px;color:var(--mute);line-height:2}.tiers .tag{font:9px var(--pix);padding:2px 5px;border-radius:2px}.tiers .tag.common,.pp .tag.common{background:#f4f1ea;color:#3a3a3a;box-shadow:inset 0 0 0 1px #b9b2a0}.tiers .tag.uncommon,.pp .tag.uncommon{background:#1f5fae;color:#fff}.tiers .tag.rare,.pp .tag.rare{background:#6b2fb3;color:#fff}.tiers .tag.legendary,.pp .tag.legendary{background:var(--gold);color:#1a1400}.pp:has(.tag.legendary){box-shadow:inset 4px 0 0 var(--gold)}.pp:has(.tag.rare){box-shadow:inset 4px 0 0 #8a4fe0}
+.pp .w{font-size:13.5px;color:var(--mute);margin-top:3px}.pp .a{font-size:14.5px;margin-top:3px}
+.bucket{list-style:none;margin:0;padding:0;overflow:auto;flex:1}.bucket li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}
+.bucket li span{width:22px;height:22px;flex:none;border:2px solid var(--line);border-radius:2px;display:grid;place-items:center;color:#15171c;font-weight:900}
+.bucket li.done span{background:var(--gold);border-color:var(--gold)}.bucket li.done{color:var(--mute)}
+#state{flex:1;overflow:auto;margin:0;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfe0f5;background:#0a0c12;border-radius:3px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+.layers{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.layer{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;background:var(--ink2);border:1px solid var(--line);border-radius:3px;padding:10px}
+.layer .n{font:900 30px/1 var(--disp);color:var(--gold)}
+.layer b{font:800 20px/1 var(--disp);text-transform:uppercase;display:block}
+.layer code{font-size:13px;color:#cfe0f5}
+.layer span{font-size:14px;color:var(--mute)}
+</style>
+  <section id="diary" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Diary</h2><p>Every change the game made, newest first. This is <code>game.log</code>.</p><ol id="log"></ol></section>
+  <section id="inspect" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Game state</h2><p>Everything the systems layer is tracking. The whole picture you see is drawn from this data, and nothing else.</p><pre id="state"></pre></section>
+  <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
+  <section id="bucket" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Bucket list</h2><p id="bucketCount"></p><ol id="bucketList" class="bucket"></ol></section>
+  <section id="how" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>How it's built</h2><p>Four layers, built from the bottom up. Each file only talks to the layer below it.</p>
+    <div class="layers">
+      <div class="layer"><div class="n">1</div><div><b>Data</b><code>systems.js</code> · top half<br><span>Tables of places, activities, NPC schedules, rare spawns, sign-ups and sleep. Change a number here to rebalance the game.</span></div></div>
+      <div class="layer"><div class="n">2</div><div><b>Systems</b><code>systems.js</code> · classes<br><span><code>Student</code>, <code>Commitment</code>, <code>Game</code>. Rules such as "places close at night" or "the ghost appears once". Tested in <code>systems.test.js</code> with no screen, and balanced with <code>balance.js</code>, which plays hundreds of semesters as different kinds of students.</span></div></div>
+      <div class="layer"><div class="n">3</div><div><b>Input and commands</b><code>index.html</code> · script<br><span>Keys and taps become <code>game.act()</code>, <code>game.talk()</code> and <code>game.drop()</code>. Nothing here edits a stat directly.</span></div></div>
+      <div class="layer"><div class="n">4</div><div><b>Interface</b><code>world.js</code> + HUD<br><span>Voxel models sliced into sprite stacks, the camera, lighting by time of day. Built last; swap it out and the game still works.</span></div></div>
+      <p style="margin-top:6px">Try it: open the browser console and type <code>game.act('library', 'study')</code> or <code>game.npcsPresent()</code>. The game runs without the picture.</p>
+    </div>
+  </section>
+
+<style>
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--st) + 18px) var(--gr) calc(var(--sb) + 18px) var(--gl);background:linear-gradient(180deg,rgba(13,15,21,.55) 0%,rgba(13,15,21,.05) 38%,rgba(13,15,21,.86) 78%);z-index:4;overflow:auto;touch-action:pan-y}
+.logo h1{font:900 clamp(56px,13vw,128px)/.8 var(--disp);text-transform:uppercase;margin:0;transform:skewX(-9deg);transform-origin:left bottom;text-shadow:0 5px 0 rgba(0,0,0,.4)}
+.logo h1 span{color:var(--gold)}
+.logo .dust{display:flex;gap:8px;margin-top:10px;transform:skewX(-9deg)}.logo .dust i{height:9px;background:var(--gold)}.logo .dust i:nth-child(1){width:clamp(110px,32vw,280px)}.logo .dust i:nth-child(2){width:24px;opacity:.7}.logo .dust i:nth-child(3){width:10px;opacity:.45}
+.logo p{font-weight:600;font-size:18px;max-width:34ch;margin:12px 0 0;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.make{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.creator{padding:12px 14px;display:flex;gap:14px;align-items:center}
+#preview{width:110px;height:138px;image-rendering:pixelated;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;flex:none}
+.sw{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c}
+.swatch.on{outline:3px solid var(--gold);outline-offset:1px}
+.make{flex-wrap:nowrap}.creator{flex:0 1 640px}.startcol{flex:0 1 330px}
+@media (max-width:900px){.make{flex-wrap:wrap}.creator{flex-basis:100%}}
+@media (max-height:900px){.logo h1{font-size:clamp(44px,9vh,92px)}.logo p{margin-top:8px}}
+@media (max-height:860px){.logo p{display:none}.swatch{width:28px;height:28px}.sw{margin:3px 0 5px}.style{height:30px}.dormb{height:25px}#preview{width:96px;height:120px}}
+.dorms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 4px}
+.dormgroup{grid-column:1/-1;font:9px var(--pix);text-transform:uppercase;letter-spacing:.05em;color:#55585f;margin-top:2px}
+.dormb{display:flex;align-items:center;gap:4px;height:27px;padding:0 5px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;font:800 14px/1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.dormb i{width:10px;height:18px;flex:none;border:1px solid #15171c}.dormb.on{background:var(--gold)}
+.dormnote{font-size:13px;font-weight:600;color:#55585f;max-width:52ch}
+.style{height:34px;padding:0 12px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c;font:800 17px/1 var(--disp);text-transform:uppercase;background:#fff;color:#15171c}.style.on{background:var(--gold)}
+.startcol{display:flex;flex-direction:column;gap:8px;min-width:220px}
+.howto{padding:10px 12px 8px;font-size:13.5px;line-height:1.35}
+.howto>b{font:900 20px/1 var(--disp);text-transform:uppercase}
+.btn.sm{font-size:17px;min-height:38px;padding:6px 10px;background:#15171c;color:var(--paper);border-color:#15171c}
+.howto ul{margin:6px 0 0;padding-left:16px}.howto li{margin:0 0 5px}.howto li b{font-weight:700}
+.steps4{margin:8px 0 4px;padding-left:20px}.steps4 li{margin:0 0 8px}.steps4 li::marker{font:900 16px var(--disp);color:var(--navy)}
+.steps4 .fx{margin-top:4px}.steps4 .fx span{font-size:12.5px}
+.steps4 .bucketline{display:inline-block;background:#fff4cf;border:2px solid #c99700;border-radius:2px;padding:1px 5px;font-weight:700}
+.startcol .btn.go{font-size:32px;min-height:64px}
+.keys{font-size:14px;color:var(--mute);font-weight:600}
+.keys kbd{font:9px var(--pix);background:var(--paper);color:#15171c;padding:3px 5px;border-radius:2px}
+#end .card{margin:auto;width:min(560px,100%);padding:18px}
+#end .big{font:900 120px/.8 var(--disp);color:var(--navy);flex:none}
+#endCard{max-height:calc(100vh - 32px);overflow:auto}.score{display:flex;gap:18px;align-items:center;background:#15171c;color:var(--paper);padding:10px 14px;margin:8px 0;border-radius:3px}.score>div{display:flex;flex-direction:column;gap:4px;min-width:130px}.score>div .pix{color:var(--gold)}.score>div b{font:900 40px/1 var(--disp)}.score ul{list-style:none;margin:0;padding:0;flex:1;font-size:14px}.score li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed #3a3d45}.score li b{font-family:var(--disp)}
+.endtop{display:flex;gap:16px;align-items:center;margin:6px 0 4px}.endtxt{font-weight:600;color:#55585f;margin:4px 0 0}
+.verdict{font:800 20px/1.15 var(--disp);text-transform:uppercase;background:#15171c;color:var(--paper);padding:8px 10px;border-radius:2px;margin:10px 0}
+.rows{display:flex;flex-direction:column;gap:5px}
+.erow{display:grid;grid-template-columns:76px minmax(0,1fr) 28px 150px;gap:8px;align-items:center}
+.erow .pix{font-size:9px;color:#55585f}.erow .bar{height:10px;background:#d9d3c2;border:1px solid #15171c;position:relative}.erow .bar i{position:absolute;inset:0 auto 0 0}
+.erow b{font:800 18px/1 var(--disp);text-align:right}.erow em{font-style:normal;font-weight:700;font-size:13.5px}
+.lv-critical em{color:#c8322a}.lv-struggling em{color:#b86a10}.lv-okay em{color:#55585f}.lv-thriving em{color:#1d7a45}
+@media(max-width:520px){.erow{grid-template-columns:70px minmax(0,1fr) 26px}.erow em{grid-column:1/-1;margin-top:-3px}}
+#end h2{font:900 40px/.9 var(--disp);text-transform:uppercase;margin:0 0 6px}
+#loading{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gr) calc(var(--sb) + 34px) var(--gl);z-index:6}
+#loading h2{font:900 clamp(54px,14vw,110px)/.85 var(--disp);text-transform:uppercase;margin:0 0 10px}
+#loading .lbar{height:10px;background:rgba(255,255,255,.1);max-width:520px}#loading .lbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+</style>
+  <section id="title" class="screen" hidden>
+    <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+    <div class="make">
+      <div class="creator plate">
+        <canvas id="preview" width="44" height="56"></canvas>
+        <div><div class="pix" style="color:#55585f">Shirt</div><div class="sw" id="swShirt"></div><div class="pix" style="color:#55585f">Hair</div><div class="sw" id="swHair"></div><div class="pix" style="color:#55585f">Skin</div><div class="sw" id="swSkin"></div><div class="pix" style="color:#55585f">Hair length</div><div class="sw" id="swStyle"></div><div class="pix" style="color:#55585f">Your dorm</div><div class="dorms" id="swDorm"></div><div class="dormnote" id="dormNote"></div></div>
+      </div>
+      <div class="startcol">
+        <div class="howto plate">
+          <b>How it works</b>
+          <ol class="steps4">
+            <li><b>14 days, 3 activities a day.</b> Keep every bar above zero.</li>
+            <li><b>Every night, every bar drops 5.</b> <span id="howDrift"></span></li>
+            <li><b>Pass two exams.</b> <span id="howClass"></span></li>
+            <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
+          </ol>
+          <button class="btn sm" id="guideBtn2" style="width:100%;margin-top:4px">Full rules and who's who</button>
+          <button class="btn sm" id="fullBtn2" style="width:100%;margin-top:4px">Play full screen</button>
+          <button class="btn sm" id="musicBtn2" style="width:100%;margin-top:4px">Music: on</button>
+        </div>
+        <button class="btn go" id="startBtn">Start semester</button>
+        <button class="btn" id="continueBtn" hidden>Continue</button>
+        <div class="keys">Keyboard only: <kbd>WASD</kbd> walk, and choose in menus · <kbd>Space</kbd> or <kbd>Enter</kbd> talk, enter, pick · <kbd>Esc</kbd> or <kbd>X</kbd> back · <kbd>Q</kbd> <kbd>E</kbd> turn</div>
+        <div class="keys"><kbd>1</kbd>–<kbd>9</kbd> or <kbd>W</kbd> <kbd>S</kbd> pick · <kbd>Esc</kbd> close · <kbd>L</kbd> diary · <kbd>G</kbd> guide · <kbd>P</kbd> people · <kbd>T</kbd> tips · <kbd>M</kbd> music · <kbd>B</kbd> bucket list · <kbd>R</kbd> restart · <kbd>I</kbd> inspect · <kbd>H</kbd> how it's built · <kbd>Tab</kbd> everything else</div>
+        <div class="keys" style="font-size:12.5px">A class project. All characters' lines are fictional.</div>
+      </div>
+    </div>
+  </section>
+  <section id="end" class="screen" hidden><div class="card plate" id="endCard"></div></section>
+  <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Under the Dome</h2><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
+</div>
+
+<script src="systems.js"></script>
+<script src="world.js"></script>
+<script>
+// =====================================================================
+// MUSIC · original themes, synthesized live (no audio files).
+// The campus theme is one Irish jig that changes clothes through the day:
+//   morning   bright: tin whistle, bodhrán, strummed guitar, boom-chick bass
+//   afternoon softer and a little slower: flute, warm pad, music box
+//   evening   slowest: harp and a low flute over a drone (also at night)
+// Between these the tune never restarts: the new arrangement starts at the
+// next bar and the tempo eases over a couple of bars.
+// Saturdays have their own song all day: a marching band. Switching to or from
+// it cross-fades.
+// Toggle with the Music button or M.
+// =====================================================================
+window.CampusMusic = (() => {
+  const N = name => { const m = name.match(/^([A-G])([#b]?)(\d)$/); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  let ctx = null, master = null, bus = null, timer = null, bar = 0, barTime = 0, loop = 0, on = false, track = 'campus', whistle = null, noise = null;
+  let wanted = true; try { wanted = localStorage.getItem('underTheDome.music') !== 'off'; } catch (e) {}
+
+  function setup() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    const verb = ctx.createConvolver(), len = ctx.sampleRate * 2.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
+    verb.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .25;
+    master.connect(lp); master.connect(verb); verb.connect(wet); wet.connect(lp); lp.connect(ctx.destination);
+    const re = new Float32Array(16), im = new Float32Array(16);   // a tin whistle: a thin pulse wave
+    for (let k = 1; k < 16; k++) im[k] = Math.sin(Math.PI * k * .3) / k / (k > 3 ? 1.8 : 1);
+    whistle = ctx.createPeriodicWave(re, im);
+    noise = ctx.createBuffer(1, ctx.sampleRate * .4, ctx.sampleRate); const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  // One note. wave: a basic shape or 'whistle'; cutoff: soften bright waves (brass).
+  function tone(t, freq, dur, { wave = 'triangle', vol = .2, attack = .01, release = .2, vibrato = 0, bend = 0, detune = 0, cutoff = 0 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    if (wave === 'whistle') o.setPeriodicWave(whistle); else o.type = wave;
+    o.detune.value = detune;
+    o.frequency.setValueAtTime(freq * (1 + bend), t); if (bend) o.frequency.exponentialRampToValueAtTime(freq, t + .06);
+    if (vibrato && dur > .3) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(freq * vibrato, t + dur); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + release); }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack);
+    g.gain.setValueAtTime(vol, t + Math.max(attack, dur - .03)); g.gain.exponentialRampToValueAtTime(.0005, t + dur + release);
+    let src = o; if (cutoff) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff; o.connect(f); src = f; }
+    src.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + release + .05);
+  }
+  // Drums: a pitched thump (low = kick/bodhrán) plus a noise burst (snare/tap).
+  function drum(t, { pitch = 120, vol = .2, snap = .04, snapHz = 900, decay = .2 } = {}) {
+    if (vol) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .45, t + .12);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + decay); o.connect(g); g.connect(bus); o.start(t); o.stop(t + decay + .05); }
+    if (snap) { const n = ctx.createBufferSource(), ng = ctx.createGain(), f = ctx.createBiquadFilter(); n.buffer = noise; f.type = 'bandpass'; f.frequency.value = snapHz;
+      ng.gain.setValueAtTime(snap, t); ng.gain.exponentialRampToValueAtTime(.0005, t + .09); n.connect(f); f.connect(ng); ng.connect(bus); n.start(t); n.stop(t + .1); }
+  }
+  const chordOf = (CH, name) => CH[name].map(N);
+  // a third or sixth below m that fits the chord, for a second voice
+  const below = (m, ch) => [3, 4, 5, 8, 9].find(k => ch.map(x => x % 12).includes((m - k + 120) % 12)) || 5;
+
+  // ---------- MORNING: an Irish jig in D, 6/8 ----------
+  const JIG = [['D', [['A5', 2], ['F#5', 1], ['D5', 2], ['F#5', 1]]], ['D', [['A5', 1], ['B5', 1], ['A5', 1], ['F#5', 2], ['E5', 1]]], ['G', [['D5', 2], ['B4', 1], ['G5', 2], ['B5', 1]]], ['A', [['A5', 2], ['G5', 1], ['F#5', 1], ['E5', 1], ['C#5', 1]]],
+    ['D', [['D5', 2], ['F#5', 1], ['A5', 2], ['D6', 1]]], ['Bm', [['B5', 1], ['A5', 1], ['F#5', 1], ['D5', 2], ['B4', 1]]], ['G/A', [['G5', 2], ['B5', 1], ['A5', 1], ['G5', 1], ['E5', 1]]], ['D', [['D5', 3], ['A4', 1], ['D5', 1], ['F#5', 1]]],
+    ['G', [['G5', 2], ['B5', 1], ['D6', 2], ['B5', 1]]], ['D', [['A5', 2], ['F#5', 1], ['A5', 1], ['B5', 1], ['A5', 1]]], ['G', [['G5', 1], ['A5', 1], ['B5', 1], ['D6', 2], ['B5', 1]]], ['A', [['C#6', 2], ['A5', 1], ['E5', 2], ['A5', 1]]],
+    ['Bm', [['D6', 2], ['B5', 1], ['F#5', 2], ['B5', 1]]], ['G', [['G5', 1], ['F#5', 1], ['E5', 1], ['D5', 2], ['B4', 1]]], ['Em/A', [['E5', 2], ['G5', 1], ['A5', 2], ['C#6', 1]]], ['D', [['D6', 3], ['A5', 1], ['F#5', 1], ['D5', 1]]]];
+  const JIG_CH = { D: ['D3', 'F#3', 'A3'], G: ['G2', 'B2', 'D3'], A: ['A2', 'C#3', 'E3'], Bm: ['B2', 'D3', 'F#3'], Em: ['E2', 'G2', 'B2'] };
+  // One bar of the campus jig, in the arrangement for this time of day. E: the length of an eighth note now.
+  function jigBar(i, t, lp, arr, E) {
+    const [chord, tune] = JIG[i], halves = chord.split('/');
+    halves.forEach((c, h) => {
+      const ch = chordOf(JIG_CH, c), s = t + h * 3 * E, both = halves.length === 1;
+      if (arr === 'morning') {
+        tone(s, hz(ch[0] - 12), E * 1.6, { vol: .17, release: .15 });
+        if (both) tone(s + 3 * E, hz(ch[2] - 12), E * 1.4, { vol: .12, release: .15 });
+        for (const e of both ? [1, 2, 4, 5] : [1, 2]) ch.forEach((m, k) => tone(s + e * E + k * .012, hz(m + 12), E * .7, { vol: .028, release: .12 }));
+      } else if (arr === 'afternoon') {
+        tone(s, hz(ch[0] - 12), E * (both ? 5 : 2.6), { vol: .13, attack: .03, release: .4 });
+        for (const m of ch) { tone(s, hz(m + 12), E * (both ? 6 : 3), { wave: 'sine', vol: .04, attack: .5, release: 1 }); tone(s, hz(m + 12), E * (both ? 6 : 3), { vol: .018, attack: .7, release: 1, detune: 7 }); }
+        const box = [ch[0], ch[1], ch[2], ch[1] + 12, ch[2], ch[1]];
+        for (let e = 0; e < (both ? 6 : 3); e++) tone(s + e * E, hz(box[e] + 24), .1, { wave: 'sine', vol: .028, attack: .005, release: .5 });
+      } else {   // evening
+        tone(s, hz(ch[0] - 12), E * (both ? 6 : 3), { wave: 'sine', vol: .09, attack: .2, release: .8 });
+        const harp = [ch[0], ch[2], ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2]];
+        for (let e = 0; e < (both ? 6 : 3); e++) tone(s + e * E, hz(harp[e] + 12), .1, { vol: .05, attack: .004, release: .9 });
+      }
+    });
+    if (arr !== 'afternoon') tone(t, hz(N('D3')), 6 * E, { wave: 'sine', vol: arr === 'evening' ? .04 : .03, attack: .3, release: .6 });   // the drone
+    if (arr === 'morning') for (let e = 0; e < 6; e++) if (e === 0 || e === 3) drum(t + e * E, { pitch: 120, vol: .22, snap: .05 }); else if (e === 2 || (e === 5 && i % 2)) drum(t + e * E, { pitch: 160, vol: .09, snap: .025 });
+    let e = 0;
+    for (const [nm, len] of tune) {
+      const m = N(nm), s = t + e * E, d = len * E * .9, ch0 = chordOf(JIG_CH, halves[0]);
+      if (arr === 'morning') {
+        if (len >= 2) tone(s - .035, hz(m + 2), .03, { wave: 'whistle', vol: .07, attack: .003, release: .02 });
+        tone(s, hz(m), d, { wave: 'whistle', vol: .085, attack: .012, release: .08, vibrato: .012, bend: len >= 2 ? -.02 : 0 });
+        if (lp % 2 && len >= 2) tone(s, hz(m - below(m, ch0)), d, { wave: 'whistle', vol: .045, attack: .02, release: .08 });
+      } else if (arr === 'afternoon') {
+        tone(s, hz(m), d, { vol: .1, attack: .04, release: .4, vibrato: .006 });
+        tone(s, hz(m), d, { wave: 'square', vol: .01, attack: .04, release: .25 });
+        if (lp % 2 && len >= 2) tone(s, hz(m - below(m, ch0)), d, { wave: 'sine', vol: .04, attack: .06, release: .4 });
+      } else {
+        tone(s, hz(m - 12), len * E * .97, { wave: 'sine', vol: .11, attack: .08, release: .7, vibrato: .008 });
+        tone(s, hz(m), len * E * .97, { wave: 'sine', vol: .012, attack: .12, release: .5 });   // a little breath on top
+        if (lp % 2 && len >= 2) tone(s, hz(m - 12 - below(m, ch0)), d, { wave: 'sine', vol: .035, attack: .15, release: .6 });
+      }
+      e += len;
+    }
+  }
+
+  // ---------- GAME DAY: a marching band in Bb, 4/4 ----------
+  const GD_B = 60 / 116;
+  const GD = [['Bb', [['F4', .75], ['Bb4', .25], ['D5', 1], ['F5', 1.5], ['D5', .5]]], ['F', [['C5', 1], ['F5', 1], ['Eb5', .75], ['C5', .25], ['A4', 1]]], ['Bb', [['Bb4', 1.5], ['D5', .5], ['F5', 1], ['Bb5', 1]]], ['Eb', [['G5', 2], ['Eb5', 1], ['Bb4', 1]]],
+    ['Bb', [['D5', .75], ['F5', .25], ['Bb5', 1], ['A5', 1], ['F5', 1]]], ['Gm', [['G5', 1.5], ['F5', .5], ['D5', 1], ['Bb4', 1]]], ['C7', [['C5', 1], ['E5', 1], ['G5', 1], ['Bb5', 1]]], ['F', [['A5', 3], ['F5', 1]]],
+    ['Bb', [['Bb5', 1.5], ['F5', .5], ['D5', 1], ['F5', 1]]], ['Bb7', [['D5', 1], ['F5', 1], ['Ab5', 2]]], ['Eb', [['G5', 1.5], ['Eb5', .5], ['Bb4', 1], ['Eb5', 1]]], ['Cm', [['C5', 1], ['Eb5', 1], ['G5', 1.5], ['F5', .5]]],
+    ['Bb', [['F5', 2], ['D5', 1], ['Bb4', 1]]], ['Gm', [['Bb4', 1], ['D5', 1], ['G5', 1], ['F5', 1]]], ['F7', [['Eb5', 1.5], ['C5', .5], ['A4', 1], ['C5', 1]]], ['Bb', [['Bb4', 1], ['F4', 1], ['Bb4', 2]]]];
+  const GD_CH = { Bb: ['Bb2', 'D3', 'F3'], F: ['F2', 'A2', 'C3'], Eb: ['Eb2', 'G2', 'Bb2'], Gm: ['G2', 'Bb2', 'D3'], C7: ['C3', 'E3', 'Bb3'], Bb7: ['Bb2', 'D3', 'Ab3'], Cm: ['C3', 'Eb3', 'G3'], F7: ['F2', 'A2', 'Eb3'] };
+  function gamedayBar(i, t, lp) {
+    const B = GD_B, [c, tune] = GD[i], ch = chordOf(GD_CH, c);
+    // tuba: root on 1, fifth on 3
+    tone(t, hz(ch[0] - 12), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .16, release: .1 });
+    tone(t + 2 * B, hz(ch[2] - 24 + 12 * (ch[2] - 24 < ch[0] - 12 ? 1 : 0)), B * .8, { wave: 'sawtooth', cutoff: 600, vol: .13, release: .1 });
+    // horns on the off-beats (the oom-pah "pah")
+    for (const k of [1, 3]) ch.forEach(m => tone(t + k * B, hz(m + 12), B * .45, { wave: 'sawtooth', cutoff: 1400, vol: .022, release: .08 }));
+    // drums: bass drum on 1 and 3, snare on 2 and 4, a roll into every fourth bar
+    drum(t, { pitch: 90, vol: .26, snap: .02, decay: .3 }); drum(t + 2 * B, { pitch: 90, vol: .2, snap: .015, decay: .3 });
+    drum(t + B, { vol: 0, snap: .09, snapHz: 2400 }); drum(t + 3 * B, { vol: 0, snap: .09, snapHz: 2400 });
+    if (i % 4 === 3) for (let k = 0; k < 6; k++) drum(t + 3.5 * B + k * B / 12, { vol: 0, snap: .035 + k * .008, snapHz: 2600 });
+    else { drum(t + 1.5 * B, { vol: 0, snap: .03, snapHz: 2400 }); drum(t + 3.5 * B, { vol: 0, snap: .03, snapHz: 2400 }); }
+    // trumpets and a glockenspiel
+    let b = 0;
+    for (const [nm, beats] of tune) {
+      const m = N(nm), s = t + b * B, d = beats * B * .85;
+      tone(s, hz(m), d, { wave: 'sawtooth', cutoff: 2600, vol: .06, attack: .02, release: .06, vibrato: .004 });
+      tone(s, hz(m), d, { wave: 'square', cutoff: 1800, vol: .025, attack: .02, release: .06 });
+      if (beats >= 1) tone(s, hz(m + 12), .1, { wave: 'sine', vol: .03, attack: .003, release: .6 });   // glock
+      if (lp % 2 && beats >= .75) tone(s, hz(m - below(m, ch)), d, { wave: 'sawtooth', cutoff: 2000, vol: .03, attack: .02, release: .06 });
+      b += beats;
+    }
+  }
+
+  // The campus theme (one jig, three arrangements) and Saturday's own song.
+  const JIG_TEMPO = { morning: 92, afternoon: 80, evening: 66 };   // dotted quarters a minute
+  let arr = 'morning', E = 60 / 92 / 3;
+  const campus = name => name in JIG_TEMPO;
+  function tick() {
+    while (barTime < ctx.currentTime + 1.2) {
+      if (track === 'gameday') { gamedayBar(bar % GD.length, barTime, loop); barTime += 4 * GD_B; bar = (bar + 1) % GD.length; if (!bar) loop++; continue; }
+      E += (60 / JIG_TEMPO[arr] / 3 - E) * .5;   // ease toward the new tempo over a couple of bars
+      jigBar(bar, barTime, loop, arr, E); barTime += 6 * E; bar = (bar + 1) % JIG.length; if (!bar) loop++;
+    }
+  }
+  // A fresh bus for a different song; the old one fades out with whatever it had queued.
+  function freshBus(fadeIn) {
+    if (bus) { const old = bus; old.gain.cancelScheduledValues(ctx.currentTime); old.gain.setValueAtTime(old.gain.value, ctx.currentTime); old.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5); setTimeout(() => old.disconnect(), 3000); }
+    bus = ctx.createGain(); bus.gain.setValueAtTime(0, ctx.currentTime); bus.gain.linearRampToValueAtTime(1, ctx.currentTime + fadeIn); bus.connect(master);
+    bar = 0; loop = 0; barTime = ctx.currentTime + .3;
+  }
+  function start() {
+    if (!ctx) setup();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (on) return; on = true;
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(.62, ctx.currentTime + 1.5);
+    E = 60 / (JIG_TEMPO[arr] || 92) / 3; freshBus(.4); tick(); timer = setInterval(tick, 250);
+  }
+  function stop() {
+    if (!ctx || !on) return; on = false; clearInterval(timer);
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0, ctx.currentTime + .6);
+    setTimeout(() => { if (!on && ctx) ctx.suspend(); }, 700);
+  }
+  document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; document.hidden ? ctx.suspend() : ctx.resume(); });
+  return {
+    get on() { return on; }, get wanted() { return wanted; }, get track() { return track === 'gameday' ? 'gameday' : arr; },
+    begin() { try { if (wanted) start(); } catch (e) {} },
+    toggle() { wanted = !on; try { localStorage.setItem('underTheDome.music', wanted ? 'on' : 'off'); } catch (e) {} try { wanted ? start() : stop(); } catch (e) {} return wanted; },
+    // which theme should play; switching cross-fades over about a second
+    setTrack(name) {
+      if (!(campus(name) || name === 'gameday') || (name === track && (name === 'gameday' || name === arr))) return;
+      const wasGame = track === 'gameday';
+      if (campus(name)) { arr = name; track = 'campus'; } else track = 'gameday';
+      // campus to campus: keep playing, the next bar just changes arrangement. To or from Saturday: cross-fade to the other song.
+      if (on && ctx && (wasGame || track === 'gameday')) { try { if (track === 'campus') E = 60 / JIG_TEMPO[arr] / 3; freshBus(1.6); } catch (e) {} }
+    },
+  };
+})();
+</script>
+<script>
+{
+// =====================================================================
+// LAYER 3 · INPUT AND COMMANDS, plus the HUD.
+// Every change to the game goes through a Game method (act, talk, drop).
+// =====================================================================
+const DL = window.DomerLife, { World, LOOKS, AVATAR_OPTIONS, BUILDINGS, LANDMARKS } = window.DomerWorld;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const world = new World($('cv'));
+let game = null, mode = 'loading', open = null, look = { skin: AVATAR_OPTIONS.skin[0], hair: AVATAR_OPTIONS.hair[1], shirt: AVATAR_OPTIONS.shirt[0], pants: 0x3a5a8a, shoes: 0xf0ede4, long: false, dorm: 'keenan' };
+const keys = {}, TAU_ = Math.PI * 2;
+const COLORS = { energy: '#e2b52a', happiness: '#e07a3f', health: '#2f9f55', money: '#3f7fbf', social: '#8a5ac7', grades: '#0c2340' };
+
+// ---------- the one doorway into the game ----------
+// Runs a command, then shows what changed and redraws the HUD.
+// A sign-up's weekly rhythm as chip rows: which weekdays it meets, and what each night does.
+const dayList = days => days.join() === DL.MON_FRI.join() ? 'Mon–Fri' : days.map(d => d.slice(0, 3)).join(', ');
+function rhythmHTML(def) {
+  if (def.classStreak) return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}</div><div class="sched"><span class="pix">Each class</span>${fxChips(def.classStreak.each)}</div><div class="sched"><span class="pix">All ${def.days}</span>${fxChips(def.classStreak.finale)}</div>`;
+  if (!def.schedule) return `<div class="pix" style="color:#55585f">${def.days ? `Every night for ${def.days} nights, starting tonight` : 'Every night'}</div>${fxChips(def.daily)}`;
+  const groups = {};
+  for (const d of DL.WEEKDAYS) { const fx = def.schedule[d]; if (fx) (groups[JSON.stringify(fx)] = groups[JSON.stringify(fx)] || []).push(d); }
+  return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}${def.days ? ` · ${def.days} nights` : ''}</div>` + Object.entries(groups).map(([k, days]) => `<div class="sched"><span class="pix">${dayList(days)}</span>${fxChips(JSON.parse(k))}</div>`).join('');
+}
+const fxText = fx => Object.entries(fx).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + DL.STAT_LABEL[k]).join(', ');
+function command(fn) {
+  const before = { ...game.student.stats }, day = game.day, logLen = game.log.length;
+  const r = fn();
+  const fresh = game.log.slice(0, game.log.length - logLen).reverse();
+  const nightPassed = game.day !== day || (game.over && fresh.some(e => e.kind === 'drift'));
+  if (r && !r.ok && r.why) toast(r.why, 'note');
+  if (r && r.free) toast('Signed up · no time used', 'up');
+  if (nightPassed) {
+    // a night (or a trip) went by: everything that happened goes into the morning report
+    pendingReport = { from: day, entries: fresh.filter(e => e.kind !== 'legendary'), before, after: { ...game.student.stats } };   // legends only announce themselves on screen
+  } else {
+    for (const e of fresh) if (e.kind !== 'legendary' && (BIG_KINDS.includes(e.kind) || startsCondition(e))) story(e.text, e.kind);
+    for (const k of DL.STATS) { const d = game.student.stats[k] - before[k]; if (d) toast(`${d > 0 ? '+' : ''}${d} ${DL.STAT_LABEL[k]}`, d > 0 ? 'up' : 'down'); }
+  }
+  if (game.day !== day && !game.over && mode !== 'travel') { closeAll(); world.warp('dorm'); showReport(); }
+  if (game.isNight && !game.over && mode === 'play') { closeAll(); openSleep(); }
+  world.syncActors(game.npcsPresent(), DL.NPCS);
+  // A legend appeared: announce it only if they're actually on screen right now.
+  for (const e of fresh) if (e.kind === 'legendary') {
+    const id = Object.keys(DL.NPCS).find(k => DL.NPCS[k].legendary && e.text.includes(DL.NPCS[k].name)), a = id && world.actors[id];
+    if (a) { const [sx, sy] = world.toScreen(a.x, a.y); if (sx > 0 && sx < world.W && sy > 0 && sy < world.H) story(e.text, 'legendary'); }
+  }
+  dressPlayer(); if (!$('bucket').hidden) drawBucket();
+  if (game.over) showEnd();
+  hud(); save();
+  return r;
+}
+
+// ---------- HUD ----------
+function hud() {
+  if (!game) return;
+  const s = game.student.stats;
+  $('bars').innerHTML = DL.STATS.map(k => `<div class="st${s[k] < 20 ? ' low' : ''}"><span class="pix">${DL.STAT_LABEL[k]}</span><div class="bar" role="meter" aria-label="${DL.STAT_LABEL[k]}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s[k]}"><i style="width:${s[k]}%;background:${COLORS[k]}"></i></div><b>${s[k]}</b></div>`).join('');
+  $('commit').innerHTML = game.conditions.map(c => `<div class="cm hurt"><b>${esc(DL.CONDITIONS[c.id].name)}</b><span>${c.nightsLeft} more night${c.nightsLeft > 1 ? 's' : ''}</span></div>`).join('') + game.commitments.map(c => `<div class="cm${c.injured ? ' hurt' : ''}"><b>${esc(c.def.name)}</b><span>${c.injured ? `hurt · ${c.injuredDaysLeft}n` : c.nightsLeft !== null ? `${c.nightsLeft} night${c.nightsLeft > 1 ? 's' : ''} left` : c.def.schedule ? dayList(DL.WEEKDAYS.filter(d => c.def.schedule[d])) : 'nightly'}</span><button data-drop="${c.id}">drop</button></div>`).join('');
+  $('letter').textContent = DL.GRADE_SCALE.find(([m]) => s.grades >= m)[1];
+  $('dayTxt').textContent = `Day ${game.day}/${DL.DAYS_IN_GAME} · ${game.weekday.slice(0, 3)}`;
+  $('slotTxt').textContent = game.slotName;
+
+  const J = game.job && DL.JOBS[game.job.id], P = game.project && DL.PROJECTS[game.project.id], busyLines = [];
+  if (J) { const n = game.shiftsLeft() + (game.blockAt(J.slot) && game.slot <= J.slot ? 1 : 0); busyLines.push(`Job: ${J.name.replace('Mendoza Instagram social media manager', 'Mendoza Instagram')} · ${game.day < game.job.startDay ? 'starts tomorrow' : n + ' shift' + (n === 1 ? '' : 's') + ' left'}`); }
+  if (P) busyLines.push(`${P.name}: ${game.day < game.project.startDay ? 'starts tomorrow ' + DL.SLOTS[P.slot].toLowerCase() : `day ${Math.min(P.days, (game.project.done || 0) + (game.slot <= P.slot ? 1 : 0))} of ${P.days}`}`);
+  if (game.lostDay >= game.day) busyLines.push(`${DL.WEEKDAYS[(game.lostDay - 1) % 7].slice(0, 3)} (day ${game.lostDay}): promised to move boxes`);
+  $('jobTxt').innerHTML = busyLines.map(esc).join('<br>');
+  drawTip();
+  drawBucketCard();
+  const ex = game.nextExam;
+  $('examTxt').innerHTML = ex ? `${esc(ex.name)} · ${ex.day === game.day ? 'TONIGHT' : DL.WEEKDAYS[(ex.day - 1) % 7].slice(0, 3) + ' (day ' + ex.day + ')'}<br>studied <b class="${game.studyCount >= ex.need ? 'ok' : 'no'}">${game.studyCount}/${ex.need}</b>` : 'Exams done';
+  $('pips').innerHTML = [0, 1, 2, 3].map(i => `<i class="${i < game.slot ? 'done' : i === game.slot ? 'on' : ''}${i < 3 && game.blockAt(i) ? ' job' : ''}"></i>`).join('');
+  $('banner').hidden = !game.isNight || game.over;
+  if (!$('diary').hidden) drawDiary();
+  if (!$('inspect').hidden) drawState();
+  if (open && open.type === 'place' && !game.isNight) openPlace(open.id);
+}
+function toast(text, kind) {
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = text;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 5000);
+}
+// ---------- big banners: one at a time, in order, so nothing gets missed ----------
+const BIG_KINDS = ['legendary', 'event', 'trip', 'luck', 'unlucky', 'right', 'wrong', 'bucket', 'job'];
+const startsCondition = e => /flu|ankle/i.test(e.text) && e.kind !== 'bad';
+const PREFIX = { legendary: '', unlucky: 'Bad luck!', luck: 'Lucky!', right: 'Right!', wrong: 'Wrong!', bucket: 'Bucket list!', job: 'At work', event: '', trip: '' };
+const storyQueue = [];
+function story(text, kind, fx) { storyQueue.push({ text, kind, fx }); if (!story.busy) nextStory(); }
+function nextStory() {
+  const el = $('story'), s = storyQueue.shift();
+  if (!s) { story.busy = false; el.classList.remove('on'); return; }
+  story.busy = true;
+  el.className = 'on ' + (s.kind || '');
+  el.innerHTML = `${PREFIX[s.kind] ? `<b>${PREFIX[s.kind]}</b>` : ''}<span>${esc(s.text.replace(/^Bucket list: /, ''))}</span><small>click or press Space</small>`;
+  clearTimeout(story.t); story.t = setTimeout(nextStory, 7000);
+}
+function dismissStory() { if (!story.busy) return false; clearTimeout(story.t); nextStory(); return true; }
+
+// ---------- the morning report: what happened overnight ----------
+let pendingReport = null;
+const NIGHT_KIND = { story: 'big', bad: 'bad', unlucky: 'bad', wrong: 'bad', luck: 'good', good: 'good', right: 'good', bucket: 'good', event: 'big', trip: 'big', drift: 'drift' };
+function showReport() {
+  const R = pendingReport; if (!R) return; pendingReport = null;
+  if (game.over) return;
+  open = { type: 'report' };
+  const total = Object.fromEntries(DL.STATS.map(k => [k, R.after[k] - R.before[k]]).filter(([, v]) => v));
+  const nights = game.day - R.from;
+  $('panelBody').innerHTML = `<h2>${nights > 1 ? `${nights} nights later` : 'Good morning'}</h2>
+    <div class="sub">Day ${game.day} · ${game.weekday}. Here\u2019s what happened ${nights > 1 ? 'while you were away' : 'overnight'}:</div>
+    <ul class="night">${R.entries.map(e => `<li class="${NIGHT_KIND[e.kind] || ''}"><span>${esc(e.text)}</span>${Object.keys(e.fx || {}).length ? fxChips(e.fx) : ''}</li>`).join('')}</ul>
+    <div class="nighttotal"><b>Overnight total</b>${fxChips(total)}</div>
+    <div class="acts"><button class="act" data-close id="startDay"><b>Start day ${game.day}</b></button></div>`;
+  $('panel').hidden = false;
+  $('startDay').focus({ preventScroll: true });
+}
+function dayCard() {
+  const d = $('daycard'); d.innerHTML = `Day ${game.day}<small>${game.weekday}</small>`; d.classList.add('on');
+  clearTimeout(dayCard.t); dayCard.t = setTimeout(() => d.classList.remove('on'), 1600);
+}
+function fxChips(fx) { return '<div class="fx">' + Object.entries(fx || {}).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v} ${DL.STAT_LABEL[k]}</span>`).join('') + '</div>'; }
+
+// ---------- places ----------
+function openPlace(id) {
+  const P = DL.PLACES[id];
+  open = { type: 'place', id };
+  const fi = [...$('panelBody').querySelectorAll('.act')].indexOf(document.activeElement);
+  $('panelBody').innerHTML = `<h2>${esc(P.name)}</h2><div class="sub">${esc(P.blurb)} · ${game.slotName}</div><div class="acts">` + game.actionsAt(id).map(a => {
+    const why = game.blocked(id, a);
+    const C = a.signup && DL.COMMITMENTS[a.signup], T = a.trip && DL.TRIPS[a.trip];
+    const P = a.project && DL.PROJECTS[a.project], J = a.job && DL.JOBS[a.job];
+    const info = J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow · signing on takes no time</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>`
+      : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}${a.quick ? '<span class="note2">Quick: uses no time slot</span>' : ''}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="why">${Math.round(C.injuryChance * 100)}% injury risk each practice · injured: ${fxText(C.injuredDaily)} a night for ${C.injuryDays} nights</span>` : '')
+      : T ? `<div class="pix" style="color:#55585f">${T.days} days away · nightly drift still applies${game.tripConflict(a.trip) ? ` · ${game.tripConflict(a.trip).name} falls during it!` : ''}</div>${fxChips(T.fx)}`
+      : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
+      : fxChips(game.preview(a)) + (a.quick ? `<span class="note2">Quick: uses no time slot</span>` : '') + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note ? `<span class="note2">${esc(a.note)}</span>` : '');
+    return `<button class="act" data-act="${a.id}" ${why ? 'disabled' : ''}><b>${esc(a.label)}</b>${info}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
+  }).join('') + '</div>';
+  $('panel').hidden = false;
+  if (fi >= 0) { const bs = [...$('panelBody').querySelectorAll('.act')]; (bs[fi] && !bs[fi].disabled ? bs[fi] : bs.find(b => !b.disabled))?.focus(); }
+}
+
+// ---------- story moments: you must choose (the outcome is a surprise) ----------
+function openStory() {
+  const S = DL.STORIES[game.story]; if (!S) return;
+  closeAll2(); open = { type: 'story', id: game.story };
+  $('tName').textContent = S.title; $('tTitle').textContent = 'A moment in your semester'; $('tLine').textContent = S.text;
+  const pc = $('portrait'); pc.hidden = !S.who; if (S.who) world.portrait(pc, S.who, LOOKS[S.who] || LOOKS.roommate, 0);
+  $('talk').querySelector('.x').hidden = true;
+  $('tChoices').innerHTML = `<p class="note">What do you do?</p>` + S.choices.map(c => `<button class="act" data-story="${c.id}"><b>${esc(c.label)}</b></button>`).join('');
+  $('talk').hidden = false; $('tChoices').querySelector('.act').focus({ preventScroll: true });
+}
+
+// ---------- conversations ----------
+function openTalk(id, spot, actor) {
+  const N = DL.NPCS[id], a = actor && world.actors[actor];
+  open = { type: 'talk', id, spot, actor, look: a ? a.look : LOOKS[id] };
+  $('tName').textContent = a && a.name ? a.name : N.name; $('tTitle').textContent = a && a.name ? N.name : N.title;
+  const convo = game.talkOptions(id), why = game.canTalk(id, spot);
+  typeLine(convo.line);
+  const cc = -(game.chatCost().energy || 0);
+  const info = (cc ? `Chatting uses no time, but this chat costs ${cc} Energy (your free chat today is used).` : 'Chatting is free: no time, no energy.') + (convo.quiz ? ' It\u2019s a quiz: a right answer helps, a wrong one hurts. Or pick one of their other options below.' : ' You won\u2019t know how it goes until you answer.');
+  $('tChoices').innerHTML = `<p class="note">${esc(why || info)}</p>` + (why ? '' : convo.choices.map(c => {
+    const cw = game.choiceBlocked(c), T = c.trip && DL.TRIPS[c.trip];
+    // Outcomes are a surprise; only trips and sign-ups say what they commit you to.
+    const J = c.job && DL.JOBS[c.job], P = c.project && DL.PROJECTS[c.project];
+    const chips = T ? `<div class="pix" style="color:#55585f">${T.days} days away</div>` + fxChips(T.fx) : c.signup ? (c.fx ? `<div class="sched"><span class="pix">Now</span>${fxChips(c.fx)}</div>` : '') + rhythmHTML(DL.COMMITMENTS[c.signup])
+      : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}${P.academic ? ' · counts as studying' : ''}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
+      : c.academic ? `<div class="pix" style="color:#55585f">Counts as studying today</div>${fxChips(c.fx)}` : J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>` : '';
+    const takes = c.slot && !game.isNight ? `<div class="pix" style="color:#b5561d">Takes your ${game.slotName.toLowerCase()}</div>` : '';
+    return `<button class="act" data-say="${c.id}" ${cw ? 'disabled' : ''}><b>${esc(c.label)}</b>${takes}${chips}${cw ? `<span class="why">${esc(cw)}</span>` : ''}</button>`;
+  }).join('')) + `<button class="act" data-close><b>Goodbye</b></button>`;
+  $('talk').hidden = false;
+}
+function typeLine(text) {
+  const el = $('tLine'); let i = 0; clearInterval(typeLine.t);
+  el.textContent = '';
+  typeLine.t = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typeLine.t); }, 18);
+}
+
+// ---------- night: sleep wherever you are ----------
+function openSleep() {
+  open = { type: 'sleep' };
+  $('panelBody').innerHTML = `<h2>Night ${game.day}</h2><div class="sub">How much sleep tonight? Sign-ups and the nightly drift happen while you sleep.</div><div class="acts">` +
+    game.sleepOptions().map(p => `<button class="act${p.when ? ' special' : ''}" data-sleep="${p.id}"><b>${esc(p.label)}</b>${fxChips(p.fx)}${p.note ? `<span class="note2">${esc(p.note)}</span>` : ''}</button>`).join('') +
+    `</div><p class="sub" style="margin-top:10px">Every night: ${Object.entries(DL.NIGHTLY_DRIFT).map(([k, v]) => `${v} ${DL.STAT_LABEL[k]}`).join(', ')}.</p>`;
+  $('panel').hidden = false;
+}
+// ---------- taxi trips: animate, then run the command ----------
+// Before leaving, say clearly if the trip makes you miss a midterm, and let the player choose.
+let pendingTrip = null;
+function confirmTrip(tripId, go) {
+  const ex = game.tripConflict(tripId);
+  if (!ex) return go();
+  const T = DL.TRIPS[tripId];
+  pendingTrip = go; closeAll(); open = { type: 'confirm' };
+  $('panelBody').innerHTML = `<h2>Midterm conflict</h2><div class="sub">You\u2019ll be in ${esc(T.place || T.name)} during ${esc(ex.name)} (${game.weekdayOf(ex.day)}, day ${ex.day}). Missing it counts as failing it: ${esc(fxText(ex.fail))}, however much you studied.</div><div class="acts"><button class="act" id="tripGo"><b>Leave today and miss ${esc(ex.name)}</b></button><button class="act" data-close><b>Postpone the trip</b></button></div>`;
+  $('panel').hidden = false; $('tripGo').focus();
+}
+function takeTrip(actionId) {
+  const T = DL.TRIPS[actionId];
+  if (game.blocked('taxi', DL.PLACES.taxi.actions.find(a => a.id === actionId))) return command(() => game.act('taxi', actionId));
+  closeAll(); mode = 'travel';
+  world.taxiLeave(() => {
+    const d = $('daycard'); d.innerHTML = `${T.days} days in ${T.name === 'home' ? 'your hometown' : T.name}<small>${esc(T.text)}</small>`; d.classList.add('on');
+    setTimeout(() => {
+      command(() => game.act('taxi', actionId));
+      d.classList.remove('on');
+      if (game.over) { world.player.hidden = false; return; }
+      world.taxiReturn(() => { mode = 'play'; showReport(); });
+    }, 1800);
+  });
+}
+
+function closeAll() { if (open && open.type === 'report') setTimeout(dayCard, 50); closeAll2(); }
+function closeAll2() { if (document.activeElement && document.activeElement.closest('.sheet')) document.activeElement.blur(); open = null; $('panel').hidden = true; $('talk').hidden = true; $('talk').querySelector('.x').hidden = false; $('portrait').hidden = false; }
+function interact() {
+  if (!game || game.over || mode !== 'play') return;
+  const n = world.nearby();
+  if (game.isNight && (!n || n.type !== 'npc')) return openSleep();
+  if (!n) return;
+  if (n.type === 'npc') openTalk(n.id, n.spot, n.actor); else openPlace(n.id);
+}
+
+// ---------- drawers ----------
+function drawDiary() { $('log').innerHTML = game.log.slice(0, 80).map(e => `<li class="${e.kind || ''}"><small>Day ${e.day} · ${e.when}</small><span>${esc(e.text)}</span>${Object.keys(e.fx || {}).length ? fxChips(e.fx) : ''}</li>`).join(''); }
+function drawState() {
+  const s = game.save();
+  $('state').textContent = '// game.save()\n' + JSON.stringify({ ...s, log: `[${s.log.length} entries]`, history: `[${s.history.length} nightly snapshots]` }, null, 2) + '\n\n// game.npcsPresent()\n' + JSON.stringify(game.npcsPresent());
+}
+// ---------- the guide: rules and every character, built from the game's own data ----------
+const SPOT_NAME = s => s === 'roam' ? 'walking around campus' : s === 'quad' ? 'the Main Quad' : DL.PLACES[s] ? DL.PLACES[s].name : s;
+function whereText(n) {
+  if (n.spawn) return `Rare: sometimes at ${SPOT_NAME(n.spawn.spot)} (${n.spawn.slots.map(i => DL.SLOTS[i].toLowerCase()).join(', ')})${n.spawn.weekday ? ', ' + n.spawn.weekday + 's only' : ''}${n.spawn.oncePerGame ? ', once per semester' : ''}`;
+  const by = {};
+  n.schedule.forEach((s, i) => { if (s) (by[s] = by[s] || []).push(DL.SLOTS[i].toLowerCase()); });
+  let t = Object.entries(by).map(([s, ts]) => `${SPOT_NAME(s)} (${ts.join(', ')})`).join(' · ');
+  for (const d of DL.WEEKDAYS) if (n[d]) t += ` · ${d}s: ${[...new Set(n[d].filter(Boolean))].map(SPOT_NAME).join(', ')}`;
+  return t;
+}
+let guideTab = 'rules';
+// The Events tab: story moments, then luck. Every line comes from systems.js.
+function eventsHTML() {
+  const ev = (e, when) => `<div class="evrow${Object.values(e.fx).reduce((a, v) => a + v, 0) < 0 ? ' bad' : ''}"><b>${esc(e.name)}</b><span class="when">${when}</span><div class="a">${esc(e.text)}</div>${fxChips(e.fx)}${e.condition ? `<div class="pix" style="margin-top:3px">Lingers for ${DL.CONDITIONS[e.condition].nights} nights</div>` : ''}<div class="safe">${e.safe ? `\u2714 Safe if: ${esc(e.safeText)}` : Object.values(e.fx).reduce((a, v) => a + v, 0) < 0 ? 'Can\u2019t be avoided. Pure bad luck.' : 'Pure luck.'}</div></div>`;
+  const all = [...DL.RARE_EVENTS.map(e => [e, 'Day']), ...DL.NIGHT_EVENTS.map(e => [e, 'Night'])];
+  const good = all.filter(([e]) => Object.values(e.fx).reduce((a, v) => a + v, 0) >= 0), bad = all.filter(([e]) => Object.values(e.fx).reduce((a, v) => a + v, 0) < 0);
+  return `<h3>Story moments</h3><p class="evnote">Once a semester each. You choose what to do, and the outcome is a surprise.</p><div class="ppl">${Object.values(DL.STORIES).map(S => `<div class="evrow story"><b>${esc(S.title)}</b><span class="when">${S.day ? 'Night before the midterm' : `Some day between day ${S.days[0]} and ${S.days[1]}`}</span><div class="a">${esc(S.text)}</div><div class="safe">${S.choices.length} choices</div></div>`).join('')}</div>
+    <h3>Bad luck</h3><p class="evnote">Can happen on any day. Keep your bars high and some of it can\u2019t touch you.</p><div class="ppl">${bad.map(([e, w]) => ev(e, w)).join('')}</div>
+    <h3>Good luck</h3><div class="ppl">${good.map(([e, w]) => ev(e, w)).join('')}</div>`;
+}
+function drawGuide(tab) {
+  if (tab) guideTab = tab;
+  for (const b of document.querySelectorAll('[data-gtab]')) b.setAttribute('aria-selected', b.dataset.gtab === guideTab);
+  // The rules, in a few short sections. Every number comes from systems.js.
+  const E = DL.EXAMS, S = DL.SCORE, drift = -DL.NIGHTLY_DRIFT.grades;
+  const rules = [
+    ['The goal', [
+      `Last ${DL.DAYS_IN_GAME} days without any bar (except Energy) hitting zero.`,
+      'Your final grade is the Grades bar.',
+      `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
+    ['Every night', [
+      `Every bar drops ${drift}. Same for everyone, every night.`,
+      'Sleep refills Energy: early nights help Health, late nights help friends.',
+      'A bar below 20 starts dragging the others down. Some nights bring luck, good or bad.']],
+    ['Exams', [
+      E.map(e => `${e.name}: day ${e.day}`).join(' \u00b7 ') + '.',
+      `Go to class or study ${E[0].need} times before each one to pass. Missing one is a big Grades hit.`,
+      'Your first study session each day counts most.']],
+    ['Your day', [
+      `Morning, afternoon, evening: each activity uses one. Chatting takes no time (up to ${DL.TALK_RULE.maxPerDay} chats a day), and meeting someone new gives ${fxText(DL.FIRST_MEET)}.`,
+      'The same fun thing twice in a day gives half the good stuff.',
+      'Quick buys (iced coffee, The Shirt) take no time.']],
+    ['Getting involved', [
+      `Join up to ${DL.INVOLVEMENT.maxSignups} clubs or sports. Each meets on its own nights.`,
+      'Jobs are at the Main Building: a tour shift that pays now, or a job of 2 to 5 days.',
+      'Professors offer the big stuff: CPA study, a consulting trip, the AI challenge.',
+      'Trips take days. If an exam falls during one, you\u2019re warned first.']],
+    ['Safety nets', [
+      'One safety net per semester: the first time any bar hits zero, you get rescued. The second time, it\u2019s over.',
+      'Energy at zero: you collapse and lose the rest of the day.']],
+    ['Controls', [
+      'WASD or arrows: walk, and move through menus \u00b7 Space or Enter: talk, enter, pick \u00b7 Esc (or X): back \u00b7 In the Guide: W/S scroll, A/D switch tabs \u00b7 1\u20139 to pick \u00b7 Q/E turn \u00b7 G guide \u00b7 P people \u00b7 B bucket list \u00b7 T tips on/off \u00b7 M music on/off']],
+  ];
+  const sortName = n => n.name.replace(/^the\s+/i, ''), TIER_ORDER = ['common', 'uncommon', 'rare', 'legendary'], ppl = Object.entries(DL.NPCS).sort(([, a], [, b]) => (TIER_ORDER.indexOf(DL.tierOf(a)) - TIER_ORDER.indexOf(DL.tierOf(b))) || sortName(a).localeCompare(sortName(b), 'en', { sensitivity: 'base' }));
+  if (guideTab === 'events') { $('guideBody').innerHTML = eventsHTML(); return; }
+  $('guideBody').innerHTML = guideTab === 'rules' ? `<div class="rulegrid">${rules.map(([t, items]) => `<section class="rulebox"><h3>${esc(t)}</h3><ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`
+    : `<h3>Who's who</h3><p class="tiers">${Object.entries(DL.TIERS).map(([k, t]) => `<span class="tag ${k}">${t.label}</span> ${esc(t.note)}`).join(' &nbsp; ')}</p><div class="ppl">${ppl.map(([id, n]) => `<div class="pp"><canvas class="av" width="48" height="60" data-npc="${id}" aria-hidden="true"></canvas><div><b>${esc(n.name)}</b><span class="tag ${DL.tierOf(n)}">${DL.TIERS[DL.tierOf(n)].label}</span><div class="w">${esc(whereText(n))}</div><div class="a">${esc(n.about || n.title)}</div></div></div>`).join('')}</div>`;
+  if (guideTab !== 'rules') { const L = window.DomerWorld.LOOKS; for (const c of $('guideBody').querySelectorAll('canvas[data-npc]')) { try { world.portrait(c, c.dataset.npc, L[c.dataset.npc] || L.roommate, 0); } catch (e) {} } }
+}
+function toggleDrawer(id, tab) {
+  // the Guide and People buttons share one drawer: switching tabs keeps it open
+  const keepOpen = id === 'guide' && tab && tab !== guideTab && !$('guide').hidden;
+  for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
+  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
+}
+
+// ---------- title, avatar, end ----------
+function swatches() {
+  for (const [el, key] of [['swShirt', 'shirt'], ['swHair', 'hair'], ['swSkin', 'skin']])
+    $(el).innerHTML = AVATAR_OPTIONS[key].map(c => `<button class="swatch${look[key] === c ? ' on' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" data-look="${key}" data-c="${c}" aria-label="${key} colour"></button>`).join('');
+  const dormBtn = ([id, d]) => `<button class="dormb${look.dorm === id ? ' on' : ''}" data-dorm="${id}" aria-label="${esc(d.name)}"><i style="background:linear-gradient(#${d.colors[0].toString(16).padStart(6, '0')} 50%,#${d.colors[1].toString(16).padStart(6, '0')} 50%)"></i>${esc(d.short || d.name.replace(' Family Hall', '').replace(' Hall', ''))}</button>`;
+  const halls = Object.entries(DL.DORMS);
+  $('swDorm').innerHTML = [['women', 'Women\u2019s halls'], ['men', 'Men\u2019s halls'], ['mixed', 'Co-ed community']].map(([t, name]) => `<div class="dormgroup">${name}</div>` + halls.filter(([, d]) => d.type === t).map(dormBtn).join('')).join('');
+  const D = DL.DORMS[look.dorm]; $('dormNote').textContent = `${D.name}${D.mascot ? ' ' + D.mascot : ''} (${D.type === 'women' ? 'women\u2019s hall' : D.type === 'men' ? 'men\u2019s hall' : 'co-ed community'}). Signature event: ${D.event.label} (${D.event.weekday}s). Friday to Sunday nights: ${Object.entries(D.nightly).map(([k, v]) => '+' + v + ' ' + DL.STAT_LABEL[k]).join(', ')}.`;
+  $('swStyle').innerHTML = [['Short', false], ['Long', true]].map(([t, v]) => `<button class="style${look.long === v ? ' on' : ''}" data-hairstyle="${v}">${t}</button>`).join('');
+}
+// Restart: ask first, since the current semester will be lost.
+function askRestart() {
+  if (!game || mode !== 'play') return;
+  closeAll(); open = { type: 'restart' };
+  $('panelBody').innerHTML = `<h2>Start over?</h2><div class="sub">Your current semester (day ${game.day}, grade so far ${DL.GRADE_SCALE.find(([m]) => game.student.stats.grades >= m)[1]}) will be lost. You can pick a new avatar and dorm.</div><div class="acts"><button class="act" id="restartYes"><b>Yes, start a new semester</b></button><button class="act" data-close><b>Keep playing</b></button></div>`;
+  $('panel').hidden = false;
+  $('restartYes').focus();
+}
+function restart() { game = null; save(); showTitle(); }
+// Shrink the avatar/start panel so the whole title screen fits the window.
+function fitTitle() {
+  const t = $('title'), m = t.querySelector('.make');
+  if (t.hidden || !m) return;
+  m.style.zoom = 1;
+  const free = t.clientHeight - (t.scrollHeight - m.offsetHeight);
+  m.style.zoom = Math.max(.55, Math.min(.9, free / m.offsetHeight));
+}
+function showTitle() {
+  mode = 'title'; closeAll(); $('end').hidden = true; $('hud').hidden = true; $('title').hidden = false;
+  $('continueBtn').hidden = !(game && !game.over);
+  swatches(); fillHowTo(); musicLabel(); fitTitle();
+  ($('continueBtn').hidden ? $('startBtn') : $('continueBtn')).focus({ preventScroll: true });
+}
+function startGame(fresh) {
+  if (fresh || !game) { game = new DL.Game({ dorm: look.dorm || 'keenan' }); game.write(`Welcome to ${game.dormInfo.name}${game.dormInfo.mascot ? `, home of the ${game.dormInfo.mascot}` : ''}. Keep every bar above zero for 14 days and finish with the best grade you can.`); world.warp('dorm'); }
+  dressPlayer();
+  // Default view: north-facing 3/4, so building fronts (south faces) are toward you.
+  // The title screen spins the camera, so turn to the nearest matching angle.
+  const VIEW = -Math.PI / 4; world.cam.target = VIEW + TAU_ * Math.round((world.cam.ang - VIEW) / TAU_);
+  mode = 'play'; $('title').hidden = true; $('hud').hidden = false;
+  world.cam.ang = world.cam.target = DEFAULT_VIEW;   // a three-quarter view
+  world.syncActors(game.npcsPresent(), DL.NPCS); hud(); dayCard(); save();
+}
+// The camera starts turned 45°, so you see two sides of every building.
+const DEFAULT_VIEW = -Math.PI / 4;
+// The player wears The Shirt once they own it.
+const SHIRT_COLOR = 0x1f7a3a;
+function dressPlayer() { world.player.look = game && game.items.includes('shirt') ? { ...look, shirt: SHIRT_COLOR } : { ...look }; }
+// ---------- tips: one short hint under the grade, most urgent first. × turns them off, T turns them back on. ----------
+let tipsOn = true; try { tipsOn = localStorage.getItem('underTheDome.tips') !== 'off'; } catch (e) {}
+const LOW_TIPS = {
+  energy: 'Energy is low. Eat at South Dining Hall, grab an iced coffee at Eddy Street, or nap in your dorm.',
+  health: 'Health is low. Work out at Rockne Memorial, walk around the lakes, or go to bed early.',
+  happiness: 'Happiness is low. Light a candle at the Grotto, catch a show at Washington Hall, or find the Leprechaun.',
+  social: 'Social is low. Eat with friends at South Dining Hall, tailgate on Saturday, or say hi to people (it\u2019s free).',
+  money: 'Money is low. Take a job at the Main Building, tutor at Mendoza, or answer Prof. Battalio\u2019s quiz.',
+  grades: 'Grades are low. Go to class at Mendoza or study at the library.',
+};
+function currentTip() {
+  const s = game.student.stats, d = -DL.NIGHTLY_DRIFT.grades;
+  const low = DL.STATS.filter(k => s[k] < (k === 'grades' ? 45 : k === 'energy' ? 20 : 25)).sort((a, b) => s[a] - s[b])[0];
+  if (low) return { warn: true, text: LOW_TIPS[low] };
+  const ex = game.nextExam;
+  if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
+  if (game.isNight) return { text: `Every bar drops ${d} tonight. More sleep means more Energy tomorrow.` };
+  if (!game.bucketDone.length && game.day >= 2) return { text: 'The bucket list is the biggest way to raise your score. Open it to pick a goal.' };
+  return { text: `Every bar drops ${d} each night. Sleep refills Energy.` };
+}
+function drawTip() {
+  const el = $('tip'); el.hidden = !tipsOn || !game || game.over; if (el.hidden) return;
+  const t = currentTip(); el.className = t.warn ? 'warn' : ''; $('tipTxt').innerHTML = `<b>Tip:</b> ${esc(t.text)}`;
+}
+function musicLabel() { for (const id of ['musicBtn', 'musicBtn2']) { const b = $(id); if (b) b.textContent = 'Music: ' + (CampusMusic.wanted ? 'on' : 'off'); } }
+function setTips(on) { tipsOn = on; try { localStorage.setItem('underTheDome.tips', on ? 'on' : 'off'); } catch (e) {} drawTip(); toast(on ? 'Tips on' : 'Tips off. Press T to turn them back on.', 'note'); }
+let bucketSeen = -1;
+function drawBucketCard() {
+  const done = game.bucketDone, next = DL.BUCKET.find(b => !done.includes(b.id) && !['deans', 'midterms', 'pushups', 'legend', 'quiz', 'snow', 'observer'].includes(b.id));   // only things you can go do
+  $('bucketNum').innerHTML = `${done.length}<span style="font-size:15px">/${DL.BUCKET.length}</span><small>+${DL.SCORE.perBucketItem} each</small>`;
+  $('bucketNext').textContent = next ? `Biggest score boost. Next: ${next.text}` : 'All done! +' + DL.SCORE.fullBucket + ' bonus';
+  if (bucketSeen >= 0 && done.length > bucketSeen) { const c = $('bucketCard'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  bucketSeen = done.length;
+}
+// The title card's "How it works", filled from the rules themselves so the numbers are always right.
+function fillHowTo() {
+  const d = DL.NIGHTLY_DRIFT;
+  $('howDrift').innerHTML = fxChips({ grades: d.grades, happiness: d.happiness, social: d.social, money: d.money, health: d.health }) + '<span style="display:block;margin-top:4px">The same every night. Sleep refills Energy.</span>';
+  $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
+  $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
+}
+function drawBucket() {
+  $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');
+  $('bucketCount').textContent = `${game.bucketDone.length} of ${DL.BUCKET.length} done. Each one gives +3 Happiness now and +${DL.SCORE.perBucketItem} points on your final score (+${DL.SCORE.fullBucket} for all ${DL.BUCKET.length}).`;
+}
+function showEnd() {
+  mode = 'end'; closeAll();
+  const r = game.report(), h = game.history, W = 460, H = 120;
+  const X = i => 8 + i / Math.max(1, h.length - 1) * (W - 16), Y = v => H - 8 - v / 100 * (H - 16);
+  const weak = r.rows.filter(x => x.stat !== 'grades' && x.value < 45);
+  const verdict = !r.survived ? `Your ${DL.STAT_LABEL[game.zeroStat]} bar hit zero on day ${game.day}. A bar at zero ends the semester, whatever your grades.`
+    : weak.length ? `Grade ${r.letter}, but ${weak.map(x => `${x.label} is ${x.level.toLowerCase()} (${x.value})`).join(', ')}.` : `Grade ${r.letter}, and every bar is in good shape.`;
+  $('endCard').innerHTML = `<div class="pix" style="color:#55585f">Report card · ${r.daysCompleted} of ${DL.DAYS_IN_GAME} days</div>
+    <div class="endtop"><div class="big">${r.letter}</div><div><h2>${esc(r.title)}</h2><p class="endtxt">${esc(r.survived ? r.text : r.reason)}</p></div></div>
+    <div class="score"><div><span class="pix">Total score</span><b>${r.score.total.toLocaleString()}</b>${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1], next = [...DL.SCORE.ranks].reverse().find(([m]) => m > r.score.total); return `<span class="pix">${rank ? rank + ' rank' : 'No rank yet'}${next ? ` · ${next[1]} at ${next[0].toLocaleString()}` : ''}</span>`; })()}</div><ul>
+      ${r.survived ? `<li><span>Grade ${r.grades} × ${DL.SCORE.perGradePoint}</span><b>${r.score.grade}</b></li>` : `<li><span>${r.daysCompleted} days lasted × ${DL.SCORE.perDayIfOut} (no grade points: a bar hit zero)</span><b>${r.score.days}</b></li>`}
+      <li><span>Bucket list ${r.bucket} of ${r.bucketTotal} × ${DL.SCORE.perBucketItem}${r.bucket === r.bucketTotal ? ` + ${DL.SCORE.fullBucket} full-list bonus` : ''}</span><b>${r.score.bucket}</b></li></ul></div>
+    <p class="verdict">${esc(verdict)}</p>
+    <div class="rows">${r.rows.map(x => `<div class="erow lv-${x.level.toLowerCase()}"><span class="pix">${x.label}</span><div class="bar"><i style="width:${x.value}%;background:${COLORS[x.stat]}"></i></div><b>${x.value}</b><em>${x.level}${x.note ? ' · ' + x.note : ''}</em></div>`).join('')}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin:10px 0 4px;background:#fff;border:2px solid #15171c" role="img" aria-label="Stats over the semester">${DL.STATS.map(k => `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="3" points="${h.map((q, i) => `${X(i)},${Y(q[k])}`).join(' ')}"/>`).join('')}</svg>
+    <p class="endtxt" style="font-size:14px">Each line is one bar from <code>game.history</code>, saved every night. Bucket list: ${r.bucket} of ${r.bucketTotal}. Trips taken: ${r.trips}. Rare moments: ${r.rare}.</p>
+    <button class="btn go" id="againBtn" style="width:100%">New semester</button>`;
+  $('end').hidden = false;
+  $('againBtn').focus({ preventScroll: true });
+}
+
+// ---------- keyboard inside a sheet: 1-9 pick, W/S or arrows move, Space/Enter choose ----------
+// Every choice in the open sheet (not its × button), in order: W/S or the arrows move between them, Space or Enter picks.
+function sheetButtons() { const s = !$('talk').hidden ? $('talk') : !$('panel').hidden ? $('panel') : null; return s ? [...s.querySelectorAll('button')].filter(b => !b.classList.contains('x') && !b.hidden && b.offsetParent !== null) : []; }
+// Keyboard-only play outside the map: menus get a highlighted first choice; drawers scroll; screens move focus.
+const DRAWERS = ['diary', 'inspect', 'how', 'bucket', 'guide'];
+const openDrawer = () => DRAWERS.map($).find(d => !d.hidden) || null;
+function scrollerOf(d) { return [...d.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) || d; }
+function moveFocus(list, d) { const on = list.filter(b => !b.disabled && b.offsetParent !== null), i = on.indexOf(document.activeElement); if (on.length) on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus(); }
+let focusedFor = null;
+function focusFirstChoice() {
+  const key = open ? open.type + ':' + (open.id || '') : null;
+  if (key === focusedFor) return; focusedFor = key; if (!open) return;
+  const bs = sheetButtons().filter(b => !b.disabled);
+  if (bs.length && !bs.includes(document.activeElement)) bs[0].focus({ preventScroll: true });
+}
+function sheetKey(e) {
+  const bs = sheetButtons(), on = bs.filter(b => !b.disabled), i = on.indexOf(document.activeElement);
+  const n = /^Digit[1-9]$/.test(e.code) ? +e.code[5] : /^Numpad[1-9]$/.test(e.code) ? +e.code[6] : 0;
+  if (n) { e.preventDefault(); const b = bs[n - 1]; if (b && !b.disabled) b.click(); return; }
+  if (['ArrowDown', 'KeyS', 'ArrowUp', 'KeyW'].includes(e.code)) {
+    e.preventDefault(); if (!on.length) return;
+    const d = e.code === 'ArrowDown' || e.code === 'KeyS' ? 1 : -1;
+    on[i < 0 ? (d > 0 ? 0 : on.length - 1) : (i + d + on.length) % on.length].focus();
+    return;
+  }
+  // a focused button handles Space/Enter itself; otherwise finish if only one choice is left
+  if ((e.code === 'Space' || e.code === 'Enter') && i < 0) { e.preventDefault(); if (on.length === 1) on[0].click(); else if (on[0]) on[0].focus(); }
+}
+
+// ---------- input: keyboard, pointer, buttons ----------
+const KEYMAP = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+addEventListener('keydown', e => {
+  if ((e.code === 'KeyX' || e.code === 'Backspace') && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); e = { code: 'Escape', target: e.target, preventDefault() {} }; }   // X and Backspace close things, like Esc
+  const up = e.code === 'ArrowUp' || e.code === 'KeyW', down = e.code === 'ArrowDown' || e.code === 'KeyS', left = e.code === 'ArrowLeft' || e.code === 'KeyA', right = e.code === 'ArrowRight' || e.code === 'KeyD';
+  // A drawer (Guide, Bucket list, Diary...) is open: W/S scroll it, A/D switch the Guide's tabs, Esc closes. The student stays put.
+  const dr = openDrawer();
+  if (dr && (up || down || left || right) && !open) {
+    e.preventDefault();
+    if (up || down) scrollerOf(dr).scrollBy({ top: (down ? 1 : -1) * 120, behavior: 'smooth' });
+    else if (dr.id === 'guide') { const tabs = ['rules', 'people', 'events']; drawGuide(tabs[(tabs.indexOf(guideTab) + (right ? 1 : 2)) % 3]); }
+    return;
+  }
+  // Title and end screens: W/S or the arrows move between buttons; Space or Enter presses one.
+  if ((mode === 'title' || mode === 'end') && (up || down || left || right) && !(dr && dr.contains(document.activeElement))) {
+    e.preventDefault(); moveFocus([...$(mode === 'title' ? 'title' : 'end').querySelectorAll('button')], down || right ? 1 : -1); return;
+  }
+  if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
+  if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
+  if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = true; return; }
+  if ((e.code === 'Space' || e.code === 'Enter') && !open && story.busy) { e.preventDefault(); dismissStory(); return; }
+  if (open) return sheetKey(e);
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) { e.preventDefault(); interact(); }
+  if (e.code === 'KeyL') toggleDrawer('diary');
+  if (e.code === 'KeyI') toggleDrawer('inspect');
+  if (e.code === 'KeyH') toggleDrawer('how');
+  if (e.code === 'KeyB') toggleDrawer('bucket');
+  if (e.code === 'KeyR') askRestart();
+  if (e.code === 'KeyG') toggleDrawer('guide', 'rules');
+  if (e.code === 'KeyP') toggleDrawer('guide', 'people');
+  if (e.code === 'KeyT') setTips(!tipsOn);
+  if (e.code === 'KeyM') { CampusMusic.toggle(); musicLabel(); }
+  if (e.code === 'KeyF') toggleFull();
+  if (e.code === 'KeyQ') world.cam.target -= Math.PI / 4;
+  if (e.code === 'KeyE') world.cam.target += Math.PI / 4;
+});
+// HUD buttons give the keyboard back to the game after a click, so Space still means "talk / enter".
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tools button, #leftcol button'); if (b) setTimeout(() => b.blur(), 0); });
+addEventListener('keyup', e => { delete keys[e.code]; });
+addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
+
+$('cv').addEventListener('pointerdown', e => {
+  if (mode !== 'play' || open) return;
+  const r = $('cv').getBoundingClientRect(), [wx, wy] = world.toWorld((e.clientX - r.left) / world.S, (e.clientY - r.top) / world.S);
+  const p = world.player;
+  // tapped a person or a door? walk there, then interact on arrival
+  for (const id in world.actors) { const a = world.actors[id]; if (Math.hypot(a.x - wx, a.y - wy) < 14) { p.target = [a.x, a.y + 8]; p.onArrive = interact; return; } }
+  for (const b of BUILDINGS) if (Math.hypot(b.door[0] - wx, b.door[1] - wy) < 30 || (b.foot !== 'ellipse' && Math.abs(wx - b.x) < b.foot[0] && Math.abs(wy - b.y) < b.foot[1])) { p.target = [b.door[0], b.door[1] + 6]; p.onArrive = interact; return; }
+  p.target = [wx, wy]; p.onArrive = null;
+});
+
+$('story').addEventListener('click', () => dismissStory());
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.act) { if (open.id === 'taxi') { const id = t.dataset.act; confirmTrip(id, () => takeTrip(id)); } else command(() => game.act(open.id, t.dataset.act)); }
+  else if (t.id === 'tripGo') { const go = pendingTrip; pendingTrip = null; closeAll(); if (go) go(); }
+  else if (t.dataset.story) { const id = t.dataset.story, before = { ...game.student.stats }; command(() => game.chooseStory(id)); closeAll2(); const L = game.log[0], fx = {}; for (const k of DL.STATS) if (game.student.stats[k] !== before[k]) fx[k] = game.student.stats[k] - before[k]; story(L.text, 'story', fx); }
+  else if (t.dataset.say && (() => { const ch = game.talkOptions(open.id).choices.find(c => c.id === t.dataset.say), id = open.id, spot = open.spot, say = t.dataset.say; if (!ch || !ch.trip || !game.tripConflict(ch.trip)) return false; confirmTrip(ch.trip, () => command(() => game.talk(id, say, spot))); return true; })()) {}
+  else if (t.dataset.say) {
+    const r = command(() => game.talk(open.id, t.dataset.say, open.spot));
+    if (r.ok && open) { typeLine(r.reply); open.done = true; $('tChoices').innerHTML = `<button class="act" data-close><b>Goodbye</b></button>`; $('tChoices').querySelector('button').focus(); }
+  }
+  else if (t.dataset.drop) command(() => game.drop(t.dataset.drop));
+  else if (t.dataset.look) { look[t.dataset.look] = Number(t.dataset.c); swatches(); }
+  else if (t.dataset.dorm) { look.dorm = t.dataset.dorm; swatches(); }
+  else if (t.dataset.hairstyle) { look.long = t.dataset.hairstyle === 'true'; swatches(); }
+  else if (t.dataset.sleep) command(() => game.sleep(t.dataset.sleep));
+  else if (t.hasAttribute('data-close')) { if (t.closest('.drawer')) t.closest('.drawer').hidden = true; else closeAll(); }
+  else if (t.id === 'prompt') interact();
+  else if (t.id === 'rotL') world.cam.target -= Math.PI / 4;
+  else if (t.id === 'rotR') world.cam.target += Math.PI / 4;
+  else if (t.id === 'diaryBtn') toggleDrawer('diary');
+  else if (t.id === 'inspectBtn') toggleDrawer('inspect');
+  else if (t.id === 'howBtn') toggleDrawer('how');
+  else if (t.id === 'fullBtn' || t.id === 'fullBtn2') toggleFull();
+  else if (t.closest('#bucketCard')) toggleDrawer('bucket');
+  else if (t.id === 'restartBtn') askRestart();
+  else if (t.id === 'guideBtn' || t.id === 'guideBtn2') toggleDrawer('guide', 'rules');
+  else if (t.id === 'peopleBtn') toggleDrawer('guide', 'people');
+  else if (t.id === 'eventsBtn') toggleDrawer('guide', 'events');
+  else if (t.id === 'tipClose') setTips(false);
+  else if (t.dataset && t.dataset.gtab) drawGuide(t.dataset.gtab);
+  else if (t.id === 'restartYes') restart();
+  else if (t.id === 'musicBtn' || t.id === 'musicBtn2') { CampusMusic.toggle(); musicLabel(); }
+  else if (t.id === 'startBtn') { CampusMusic.begin(); musicLabel(); startGame(true); }
+  else if (t.id === 'continueBtn') { CampusMusic.begin(); musicLabel(); startGame(false); }
+  else if (t.id === 'againBtn') showTitle();
+});
+
+// ---------- the frame loop ----------
+const labelEls = {};
+function label(key, text, cls, sx, sy, show) {
+  let el = labelEls[key];
+  if (!el) { el = labelEls[key] = document.createElement('div'); $('labels').appendChild(el); }
+  if (el.className !== 'lbl ' + cls) el.className = 'lbl ' + cls;
+  if (el.textContent !== text) el.textContent = text;
+  el.hidden = !show;
+  if (show) { el.style.left = ((sx - world.fx) * world.S) + 'px'; el.style.top = ((sy - world.fy) * world.S) + 'px'; }
+}
+let last = performance.now(), tPortrait = 0;
+// The music and the campus follow the clock: game day on Saturdays, otherwise morning, afternoon or evening.
+function followClock() {
+  const play = game && !game.over && (mode === 'play' || mode === 'travel');
+  const sat = play && game.weekday === 'Saturday';
+  world.setGameDay(sat);
+  CampusMusic.setTrack(!play ? 'morning' : sat ? 'gameday' : ['morning', 'afternoon', 'evening', 'evening'][game.slot]);
+}
+function frame(now) {
+  followClock();
+  focusFirstChoice();   // a menu that just opened gets its first choice highlighted, for keyboard play
+  if (mode === 'play' && game && game.story && !open && !story.busy && !game.over) openStory();   // a story moment waits for your choice
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (mode === 'title') { world.cam.target = world.cam.ang = world.cam.ang + dt * .08; world.cam.x += (500 - world.cam.x) * dt; world.cam.y += (330 - world.cam.y) * dt; }
+  let ix = 0, iy = 0; for (const k in keys) if (KEYMAP[k]) { ix += KEYMAP[k][0]; iy += KEYMAP[k][1]; }
+  world.snow = !!(game && game.snowing);
+  world.update(dt, { x: ix, y: iy }, mode !== 'play' || !!open);
+  world.draw(game, { showPlayer: mode === 'play' || mode === 'end' });
+  // floating labels: building names when close, people's names when very close
+  const p = world.player, playing = mode === 'play';
+  for (const id in labelEls) if (id[0] === 'n' && !world.actors[id.slice(1)]) labelEls[id].hidden = true;
+  // the interaction prompt, and a name tag on the person you would talk to
+  const near = playing && !open ? world.nearby() : null, n = near && game.isNight && near.type !== 'npc' ? null : near;
+  const here = n && n.type === 'place' ? n.id : null;
+  world.selected = open && open.type === 'place' ? open.id : here;   // gold border on this building
+  // don't let signs sit under the stats panel, the clock or the tool buttons
+  const hudRects = playing ? ['leftcol', 'clock', 'tools'].map(id => $(id).getBoundingClientRect()) : [];
+  const underHud = (sx, sy) => { const X = (sx - world.fx) * world.S, Y = (sy - world.fy) * world.S; return hudRects.some(r => X > r.left - 90 && X < r.right + 90 && Y > r.top - 10 && Y < r.bottom + 30); };
+  for (const b of BUILDINGS) {
+    const [sx, sy] = world.roofTop(b), name = b.place === 'dorm' && game ? game.dormInfo.name : DL.PLACES[b.place].name;
+    label('b' + b.place, name, 'place' + (b.place === here ? ' here' : ''), sx, sy + 16, (playing || mode === 'travel') && (b.place === here || !underHud(sx, sy + 16)) && sx > -60 && sx < world.W + 60 && sy > -20 && sy < world.H + 60);
+  }
+  for (const id in world.actors) { const a = world.actors[id], N = DL.NPCS[a.base], [sx, sy] = world.toScreen(a.x, a.y); const tier = DL.tierOf(N), target = n && n.actor === id; const met = !!game && game.talked.includes(a.base), nm = (a.name || N.name).split(',')[0]; label('n' + id, nm, 'npc ' + (tier === 'common' ? '' : tier) + (met ? ' met' : '') + (target ? ' target' : ''), sx, sy - 30, playing && (target || (sx > -40 && sx < world.W + 40 && sy > 0 && sy < world.H + 20 && !underHud(sx, sy - 30) && Math.hypot(a.x - p.x, a.y - p.y) < 240))); }
+  for (const l of LANDMARKS) { const [sx, sy] = world.toScreen(l.x, l.y); label('l' + l.name, l.name, 'place', sx, sy - 40, playing && Math.hypot(l.x - p.x, l.y - p.y) < 56); }
+  const sleepy = playing && !open && game && game.isNight && !n;
+  $('prompt').hidden = !n && !sleepy;
+  if (n) $('promptTxt').textContent = n.type === 'npc' ? 'Talk to ' + (n.name ? n.name.split(',')[0] : DL.NPCS[n.id].name) : n.id === 'taxi' ? 'Call a taxi' : 'Enter ' + DL.PLACES[n.id].name;
+  else if (sleepy) $('promptTxt').textContent = 'Go to sleep';
+  if (open && open.type === 'place' && !game.isNight && world.distToPlace(open.id) > 40) closeAll();   // walked away from the building (door or any wall)
+  // animated portraits
+  tPortrait += dt;
+  if (open && open.type === 'talk') world.portrait($('portrait'), open.actor || open.id, open.look, tPortrait);
+  if (mode === 'title') world.portrait($('preview'), 'player', look, tPortrait * 1.5);
+  requestAnimationFrame(frame);
+}
+
+// ---------- sizing, saving, boot ----------
+// Full screen: the whole page, so the HUD comes along. Some embeds don't allow it; then say how.
+function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+// Some windows (an embedded viewer, some browsers) don't let a page go full screen itself.
+// Then the buttons say which key makes the whole browser full screen instead.
+const FULL_KEY = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'Ctrl+Cmd+F' : 'F11';
+function canFull() { const d = document; return (d.fullscreenEnabled || d.webkitFullscreenEnabled) && !!(d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen); }
+function toggleFull() {
+  const el = document.documentElement;
+  if (!isFull() && !canFull()) { fullBlocked(); return; }
+  try {
+    if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const go = el.requestFullscreen || el.webkitRequestFullscreen; const p = go && go.call(el); if (!go) throw 0; if (p && p.then) p.then(lockEsc, fullBlocked); else lockEsc(); }
+  } catch (e) { fullBlocked(); }
+}
+// In full screen the browser takes Esc to leave full screen. Where it allows it (Chrome, Edge), keep Esc for the game:
+// then Esc closes menus, and holding Esc leaves full screen. X and Backspace close menus in every browser.
+function lockEsc() {
+  let locked = false;
+  try { if (navigator.keyboard && navigator.keyboard.lock) { navigator.keyboard.lock(['Escape']).then(() => {}, () => {}); locked = true; } } catch (e) {}
+  toast(locked ? 'Full screen: Esc closes menus. Hold Esc to leave full screen.' : 'Full screen: press X to close menus (Esc leaves full screen).', 'note');
+}
+function fullBlocked() { toast(`This window can\u2019t switch the game to full screen by itself. Press ${FULL_KEY} to make your browser full screen; the game resizes to fit.`); }
+function fullLabel() { const k = canFull() ? '' : ` (${FULL_KEY})`; for (const id of ['fullBtn', 'fullBtn2']) { const b = $(id); if (b) { b.textContent = isFull() ? 'Exit full screen' : (id === 'fullBtn' ? 'Full screen' : 'Play full screen') + k; b.title = canFull() ? '' : `Press ${FULL_KEY} for full screen`; } } }
+fullLabel();
+document.addEventListener('fullscreenchange', () => { fullLabel(); if (!isFull()) try { navigator.keyboard && navigator.keyboard.unlock && navigator.keyboard.unlock(); } catch (e) {} }); document.addEventListener('webkitfullscreenchange', fullLabel);
+function resize() { const w = innerWidth, h = innerHeight; world.resize(w, h, Math.max(2, Math.min(4, Math.round(Math.min(w, h) / 280)))); }
+addEventListener('resize', resize); addEventListener('resize', fitTitle);
+// Save twice: for live edits (claude.hot) and in this browser, so a refresh keeps your semester.
+const SAVE_KEY = 'underTheDome.save';
+const snapshot = () => ({ game: game && game.save(), look, player: { x: world.player.x, y: world.player.y }, mode });
+function save() {
+  try { window.claude?.hot?.snapshot(snapshot); } catch (e) {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot())); } catch (e) {}
+}
+function loadLocal() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
+
+async function start(data) {
+  resize();
+  if (!data || !data.game) { const local = loadLocal(); if (local && local.game) data = { ...local, mode: 'title' }; }
+  await world.build((f, t) => { $('lbar').style.width = (f * 100) + '%'; $('ltext').textContent = t; });
+  if (data && data.look) look = data.look;
+  if (data && data.game) { game = new DL.Game(data.game); world.player.x = data.player.x; world.player.y = data.player.y; }
+  else world.warp('dorm');
+  $('loading').hidden = true;
+  requestAnimationFrame(t => { last = t; frame(t); });
+  if (data && data.game && data.mode === 'play' && !game.over) startGame(false); else showTitle();
+}
+// Open the browser console and try: game.act('library', 'study') or game.npcsPresent()
+Object.defineProperty(window, 'game', { get: () => game, set: g => { game = g; }, configurable: true });
+window.world = world;
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
