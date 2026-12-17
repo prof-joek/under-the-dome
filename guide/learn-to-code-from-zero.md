@@ -36,7 +36,7 @@ Every game, and most business software, is built from the same four pieces:
 
 | Piece | In *Under the Dome* | In a business |
 |---|---|---|
-| **State**: what is true right now | Your bars: energy 75, happiness 30, grades 42 | Inventory, account balances, a customer's order status |
+| **State**: what is true right now | Your bars: energy 75, happiness 30, grades 22 | Inventory, account balances, a customer's order status |
 | **Rules**: how state changes | "Go to class: grades +6, energy −11" | "A sale lowers inventory by 1 and raises revenue by the price" |
 | **Time**: when rules run | Morning, afternoon, evening, night; 14 days | Each transaction, each day, each quarter |
 | **Goal**: what counts as doing well | Keep every bar above zero; score = grade × 10 + 25 per bucket item | Profit, customer satisfaction, on-time delivery |
@@ -576,7 +576,7 @@ Why bother? Because now **changing the balance of the game doesn't touch any log
 The real *Under the Dome* works the same way. Its file `systems.js` is mostly tables like this one, written in JavaScript instead of Python:
 
 ```text
-{ id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
+{ id: 'study', label: 'Study alone', fx: { grades: 4, energy: -9, happiness: -2 } },
 ```
 
 Same idea, slightly different punctuation. Once you can read one language, the next is mostly new spelling.

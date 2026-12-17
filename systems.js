@@ -16,7 +16,7 @@
 
 const STATS = ['energy', 'happiness', 'health', 'money', 'social', 'grades'];
 const STAT_LABEL = { energy: 'Energy', happiness: 'Happiness', health: 'Health', money: 'Money', social: 'Social', grades: 'Grades' };
-const START = { energy: 75, happiness: 30, health: 70, money: 50, social: 26, grades: 42 };   // Grades start low: you earn your grade over the semester
+const START = { energy: 75, happiness: 30, health: 70, money: 50, social: 26, grades: 22 };   // Grades start low: you earn your grade over the semester
 
 const SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const NIGHT = 3;
@@ -39,18 +39,18 @@ const PLACES = {
     ] },
   library: { name: 'Hesburgh Library', blurb: 'Fourteen floors of quiet. Mostly quiet.',
     actions: [
-      { id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
-      { id: 'group', label: 'Group study with friends', fx: { grades: 2, social: 8, happiness: 3, energy: -9 } },
+      { id: 'study', label: 'Study alone', fx: { grades: 4, energy: -9, happiness: -2 } },
+      { id: 'group', label: 'Group study with friends', fx: { grades: 3, social: 8, happiness: 3, energy: -9 } },
       // Cramming takes the rest of your day. fx is what one action's worth gives (in the evening); each earlier action adds perAction.
       { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -2 }, perAction: { grades: 5, social: 3, energy: -10, health: -1 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
     actions: [
-      { id: 'class', label: 'Go to class', fx: { grades: 2, energy: -11, happiness: -3 } },
-      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 2, social: 5, energy: -28, happiness: -3 } },
+      { id: 'class', label: 'Go to class', fx: { grades: 3, energy: -11, happiness: -3 } },
+      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 3, social: 5, energy: -28, happiness: -3 } },
       { id: 'tutor', label: 'Tutor a classmate in Excel', fx: { money: 15, grades: 4, energy: -18, happiness: -3 } },
       { id: 'intern', label: 'Internship shift with Tom\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
-      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 2, social: 1, happiness: -2, energy: -13 } },
+      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 3, social: 1, happiness: -2, energy: -13 } },
     ] },
   m101: { name: 'Mendoza 101', blurb: 'A small office next to Mendoza: advisors, clubs and Maximizing Mendoza.',
     actions: [
@@ -1792,8 +1792,8 @@ const CONDITIONS = {
 // Show up and you pass: going to class on at least this many days lifts a
 // failing final grade to the floor (a D).
 // Study fatigue: the 1st class or study session each day counts in full, the 2nd
-// at 60% of its grade gain, the 3rd and later at 30%. Steady beats cramming.
-const STUDY_FATIGUE = [1, 0.7, 0.4];
+// at 75% of its grade gain, the 3rd and later at 50%, never less than +2. Steady beats cramming.
+const STUDY_FATIGUE = [1, 0.75, 0.5];
 const ACADEMIC = ['library.study', 'library.group', 'library.cram', 'mendoza.class', 'mendoza.office', 'mendoza.rehearse'];
 // What counts as studying for Prof. Ke\u2019s AI challenge (going to class is attendance, not studying).
 const AI_STUDY = ['library.study', 'library.group', 'library.cram'];
@@ -2151,7 +2151,7 @@ class Game {
     if (this.repeated(action)) fx = halveGood(fx);
     if (ACADEMIC.includes(action.key) && fx.grades > 0 && this.studiedToday > 0) {   // a tired brain learns less
       const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)];
-      fx = { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) };
+      fx = { ...fx, grades: Math.max(2, Math.round(fx.grades * f)) };
     }
     if (ACADEMIC.includes(action.key)) for (const id of this.items) { const b = ITEMS[id] && ITEMS[id].studyBonus; if (b) { fx = { ...fx }; for (const k in b) fx[k] = (fx[k] || 0) + b[k]; } }
     return fx;
@@ -2255,7 +2255,7 @@ class Game {
   }
 
   // A tired brain learns less: grades from the 2nd and 3rd study session of the day shrink (STUDY_FATIGUE).
-  fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) } : { ...fx }; }
+  fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(2, Math.round(fx.grades * f)) } : { ...fx }; }
   // Which needs are covered so far today. earlyNight: sleeping 9 hours covers Health.
   needs(earlyNight) {
     const G = this.student.gained, out = {};

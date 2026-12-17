@@ -2,6 +2,14 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.24 · Study pays more
+
+_2026-12-17 12:05_
+
+- **Changed:** Studying alone now gives +4 Grades; class, office hours, group study and the group presentation give +3 (were +3 and +2).
+- **Changed:** The same-day penalty is gentler: your 2nd academic session that day counts 75% and your 3rd 50% (were 70% and 40%), and nothing academic ever shows less than +2.
+- **Changed:** Grades now start at 22 instead of 42, so the extra points are earned over the semester. In 400 simulated semesters, final grades stayed about the same: casual 80, planner 92 (was 88), bucket-list hunter 77.
+
 ## v1.23 · All-day cram
 
 _2026-12-17 11:52_

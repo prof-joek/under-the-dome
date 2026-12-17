@@ -1282,6 +1282,10 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.24', when: '2026-12-17 12:05', title: 'Study pays more', items: [
+    ['tune', 'Studying alone now gives +4 Grades; class, office hours, group study and the group presentation give +3 (were +3 and +2).'],
+    ['tune', 'The same-day penalty is gentler: your 2nd academic session that day counts 75% and your 3rd 50% (were 70% and 40%), and nothing academic ever shows less than +2.'],
+    ['tune', 'Grades now start at 22 instead of 42, so the extra points are earned over the semester. In 400 simulated semesters, final grades stayed about the same: casual 80, planner 92 (was 88), bucket-list hunter 77.'] ] },
   { v: '1.23', when: '2026-12-17 11:52', title: 'All-day cram', items: [
     ['tune', 'Cramming with your floor now takes the rest of your day and pays more the earlier you start: +5 Grades and +3 Social in the evening, up to +15 Grades and +9 Social if you start in the morning (Energy \u221222 to \u221242). It still counts as one study session for exam prep.'] ] },
   { v: '1.22', when: '2026-12-17 11:45', title: 'Free football', items: [
