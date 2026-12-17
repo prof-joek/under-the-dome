@@ -730,8 +730,8 @@ const ICONS = {
 const MOODS = {
   joe: ['code', 'computer', 'ai', 'bulb', 'nerd', 'cool'],                     // Python and AI
   waddell: ['bell', 'pct', 'bars', 'nerd', 'wow'],                             // stats
-  reed: ['up', 'down', 'moneyface', 'coin', 'cool', 'fire'],                   // the market (and the pull-up bar)
-  ackermann: ['money', 'hourglass', 'sheet', 'fish', 'moneyface', 'wink'],     // $10 now or $15 later; Fridays at the lake
+  reed: ['up', 'down', 'cool', 'coin', 'fire'],                   // the market (and the pull-up bar)
+  ackermann: ['money', 'hourglass', 'sheet', 'fish', 'cool', 'wink'],     // $10 now or $15 later; Fridays at the lake
   cdonovan: ['calculator', 'sheet', 'money', 'nerd', 'smile'],                 // accounting
   battalio: ['aplus', 'gpa', 'question', 'wink', 'fire'],                      // pop quizzes (and pull-ups)
   wendelborn: ['gradcap', 'tea', 'book', 'gpa', 'smile'],                      // advising

@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.19 · Cooler emotes
+
+_2026-12-17 11:18_
+
+- **Changed:** The green money-eyes face is gone; Prof. Reed and Prof. Ackermann show the cool sunglasses face instead.
+
 ## v1.18 · Skin tone
 
 _2026-12-17 11:15_
