@@ -174,8 +174,8 @@ const NPCS = {
         { id: 'design', label: 'Ask what “design the system” means', fx: { grades: 3 }, reply: 'Write down the nouns, the numbers and the rules. If it works on paper, it will work on screen.' },
         { id: 'pm', label: 'Admit you’re Project Manager this week', fx: { social: 3, happiness: 2 }, reply: 'Then your job is to make everyone else successful. Start by listening.' } ] },
     ] },
-  ackerman: { faculty: true, name: 'Prof. Carl Ackerman', about: 'Has a spreadsheet for his spreadsheets. Finance and ethics quizzes for grades and a little money.', title: 'Mendoza finance faculty',
-    quiz: { chance: 0.4, right: { grades: 4, money: 3 }, wrong: { happiness: -3 },
+  ackerman: { faculty: true, name: 'Prof. Carl Ackerman', about: 'Has a spreadsheet for his spreadsheets. Finance and ethics quizzes for grades and a good mood.', title: 'Mendoza finance faculty',
+    quiz: { chance: 0.4, right: { grades: 4, happiness: 3 }, wrong: { happiness: -3 },
       rightReply: 'Exactly right.', wrongReply: a => `Close, but it\u2019s ${a}. Review chapter two.`,
       bank: [
         { q: 'Quick check: which is worth more, $100 today or $100 a year from now?', options: ['$100 today', '$100 next year', 'They\u2019re the same'], answer: 0 },
@@ -186,7 +186,7 @@ const NPCS = {
     convos: [
       { line: 'Time value of money: a dollar today beats a dollar tomorrow.', choices: [
         { id: 'intern', label: 'Ask about summer internships', fx: { social: 3, grades: 1 }, reply: 'Start your resume now. Recruiters remember the students who show up early.' },
-        { id: 'budget', label: 'Ask for budgeting advice', fx: { money: 5, happiness: 1 }, reply: 'Pay yourself first, even if it’s five dollars.' } ] },
+        { id: 'budget', label: 'Ask for budgeting advice', fx: { happiness: 6 }, reply: 'Pay yourself first, even if it’s five dollars.' } ] },
       { line: 'Read the footnotes. That’s where the story is.', choices: [
         { id: 'ethics', label: 'Ask why ethics matters in finance', fx: { grades: 2, happiness: 2 }, reply: 'Because trust is the asset that doesn’t show up on the balance sheet.' },
         { id: 'class', label: 'Ask what to take next semester', fx: { grades: 3 }, reply: 'Take the class that scares you a little. That’s the one you’ll remember.' } ] },
@@ -244,7 +244,7 @@ const NPCS = {
         { id: 'stay', label: '“Stay the course”', fx: { grades: 3, happiness: 3 }, reply: 'Exactly. Panic is expensive.' },
         { id: 'sell', label: '“Sell everything!”', fx: { happiness: -2, grades: 1 }, reply: 'That locks in the loss. Come to class on Tuesday.' } ] },
       { line: 'Quick one: what\u2019s the most important number in investing?', choices: [
-        { id: 'fees', label: '\u201cThe fees?\u201d', fx: { grades: 3, money: 2 }, reply: 'Yes! Low fees, held for a long time. Boring is beautiful.' },
+        { id: 'fees', label: '\u201cThe fees?\u201d', fx: { grades: 3, happiness: 2 }, reply: 'Yes! Low fees, held for a long time. Boring is beautiful.' },
         { id: 'price', label: '\u201cThe stock price?\u201d', fx: { grades: 1 }, reply: 'Price alone tells you almost nothing. Ask what you\u2019re getting for it.' } ] },
     ] },
   angst: { faculty: true, name: 'Prof. Wendy Angst', about: 'Thinks best by the Grotto. Offers the 5-day impact consulting trip: big grades and friends, and every day away counts as class and exam study.',
@@ -266,7 +266,7 @@ const NPCS = {
       { line: 'John and I met in a tax seminar. Very romantic. Lots of depreciation.', choices: [
         { id: 'story', label: 'Ask for the full story', fx: { happiness: 5, social: 3 }, reply: 'He corrected my footnote. I corrected his. The rest is history.' } ] },
       { line: 'If your bank account doesn’t reconcile, neither will your soul.', choices: [
-        { id: 'budget', label: 'Ask for a budgeting tip', fx: { money: 3, grades: 1 }, reply: 'Track every dollar for one week. You’ll be shocked at the waffle spending.' } ] },
+        { id: 'budget', label: 'Ask for a budgeting tip', fx: { happiness: 3, grades: 1 }, reply: 'Track every dollar for one week. You’ll be shocked at the waffle spending.' } ] },
     ],
     quiz: { chance: 0.5, right: { grades: 5, happiness: 2 }, wrong: { happiness: -3 },
       rightReply: 'Correct. You’d make a fine auditor.', wrongReply: a => `It’s ${a}. Debits on the left, remember?`,
@@ -306,11 +306,12 @@ const NPCS = {
         { q: 'Picking a major mostly because your friends did is...', options: ['Risky: pick what fits your interests and goals', 'The safest choice', 'Required'], answer: 0 },
         { q: 'Credit hours measure...', options: ['How much a class counts toward your degree', 'How hard a class is', 'Your GPA'], answer: 0 },
       ] } },
-  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Robert Battalio', about: 'Pop quizzes, anywhere near Mendoza. Get it right and he pays you $10.', title: 'Pop quizzes near Mendoza',
+  battalio: { faculty: true, uncommon: 0.4, fullRewards: true, name: 'Prof. Robert Battalio', about: 'Pop quizzes, anywhere near Mendoza. Your first right answer earns $20; after that, bragging rights (happiness).', title: 'Pop quizzes near Mendoza',
     schedule: ['mendoza', 'mendoza', 'mendoza', null],
     quiz: {
-      right: { money: 10 }, wrong: { happiness: -2 },
-      rightReply: 'Correct! Here, a little something for knowing your stuff.', wrongReply: a => `Not quite: it\u2019s ${a}. Come by office hours.`,
+      right: { happiness: 6 }, wrong: { happiness: -2 },
+      firstRight: { money: 20 }, firstRightReply: 'Correct! Here’s $20 for knowing your stuff. First one’s on me.',
+      rightReply: 'Correct again! Keep that up and you’ll be teaching this class.', wrongReply: a => `Not quite: it\u2019s ${a}. Come by office hours.`,
       bank: [
         { q: 'Quick question! The bid is $10.00 and the ask is $10.05. What’s the spread?', options: ['$0.05', '$10.025', '$20.05'], answer: 0 },
         { q: 'You invest $100 at 10% a year. About how much after two years?', options: ['$120', '$121', '$110'], answer: 1 },
@@ -442,7 +443,7 @@ const NPCS = {
         { id: 'march', label: 'Ask to march along', fx: { happiness: 6, energy: -3, social: 2 }, reply: 'Keep up, and keep in step.' } ] },
     ] },
   leprechaun: { name: 'The Leprechaun', about: 'Will challenge you to a jig. High fives, trivia and sometimes a gold coin.', title: 'Rare: wanders the quad', rare: true,
-    quiz: { chance: 0.4, right: { happiness: 6, money: 4 }, wrong: { happiness: -2 },
+    quiz: { chance: 0.4, right: { happiness: 8 }, wrong: { happiness: -2 },
       rightReply: 'Ye know yer stuff! Here\u2019s a coin for ye.', wrongReply: a => `Ha! It\u2019s ${a}, ye goose.`,
       bank: [
         { q: 'Riddle me this: what\u2019s on top of the Golden Dome?', options: ['A statue of Mary', 'A clock', 'A leprechaun'], answer: 0 },
@@ -452,7 +453,7 @@ const NPCS = {
     convos: [
       { line: 'Top o’ the mornin’!', choices: [
         { id: 'five', label: 'High five!', fx: { happiness: 6, social: 6 }, reply: 'Now that’s the spirit!' },
-        { id: 'gold', label: 'Ask for gold', fx: { money: 4, happiness: 2 }, reply: 'Ha! Here’s a coin. The rest ye earn like everyone else.' } ] },
+        { id: 'gold', label: 'Ask for gold', fx: { happiness: 6 }, reply: 'Ha! Gold’s not for givin’. But here’s a wink and a good day to ye.' } ] },
       { line: 'Cheer loud on Saturday!', choices: [
         { id: 'jig', label: 'Dance the jig with him', fx: { happiness: 7, social: 4, energy: -3 }, reply: 'Ye’ve got the feet for it!' } ] },
     ] },
@@ -531,7 +532,7 @@ const MORE_TALK = {
   ackerman: {
     convos: [
       { line: 'A budget is just telling your money where to go instead of wondering where it went.', choices: [
-        { id: 'plan', label: 'Ask for a 3-line student budget', fx: { money: 4, grades: 1 }, reply: 'Needs, wants, savings. Pay savings first. Pizza goes under wants. Mostly.' },
+        { id: 'plan', label: 'Ask for a 3-line student budget', fx: { happiness: 4, grades: 1 }, reply: 'Needs, wants, savings. Pay savings first. Pizza goes under wants. Mostly.' },
         { id: 'pizza', label: 'Ask if late-night pizza counts as a need', fx: { happiness: 4 }, reply: 'During finals week? I’ll allow it. Once.' } ] },
       { line: 'Recruiters remember two things: your handshake and whether you followed up.', choices: [
         { id: 'follow', label: 'Ask how to follow up without being weird', fx: { social: 4, grades: 1 }, reply: 'Short, specific, thankful. Three sentences. Never “per my last email.”' },
@@ -630,7 +631,7 @@ const MORE_TALK = {
       { line: 'Time in the market beats timing the market. Ask anyone who tried to time it.', choices: [
         { id: 'time', label: 'Ask why timing is so hard', fx: { grades: 3 }, reply: 'You have to be right twice: when to leave and when to come back.' } ] },
     ],
-    newQuiz: { chance: 0.3, right: { grades: 4, money: 2 }, wrong: { happiness: -2 },
+    newQuiz: { chance: 0.3, right: { grades: 4, happiness: 2 }, wrong: { happiness: -2 },
       rightReply: 'Correct. You’d make a good AIM analyst.', wrongReply: a => `It’s ${a}. Fees and patience, remember?`,
       bank: [
         { q: 'An index fund tries to...', options: ['Beat the market every year', 'Track a market index like the S&P 500', 'Pick the hottest stock'], answer: 1 },
@@ -1313,8 +1314,9 @@ class Game {
     const roll = (hashText(npcId + ':' + this.seed + ':' + this.day + ':' + k) % 1000) / 1000;
     if (n.quiz && (!n.convos || roll < (n.quiz.chance ?? 1))) {
       const Q = n.quiz.bank[(k + this.seed + this.day) % n.quiz.bank.length], ans = Q.options[Q.answer];
+      const first = n.quiz.firstRight && !this.flags.includes('quiz:' + npcId);   // a one-time reward for the first right answer
       return { line: Q.q, quiz: true, choices: [...Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer,
-        fx: i === Q.answer ? n.quiz.right : n.quiz.wrong, reply: i === Q.answer ? n.quiz.rightReply : n.quiz.wrongReply(ans) })), ...this.openOffers(n)] };
+        fx: i === Q.answer ? (first ? n.quiz.firstRight : n.quiz.right) : n.quiz.wrong, reply: i === Q.answer ? (first ? n.quiz.firstRightReply : n.quiz.rightReply) : n.quiz.wrongReply(ans) })), ...this.openOffers(n)] };
     }
     const convo = n.convos[(k + this.seed) % n.convos.length];   // each semester starts somewhere different
     const offers = this.openOffers(n);
@@ -1759,7 +1761,7 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
   const sc = (fx, f) => { const o = {}; for (const k in fx) o[k] = fx[k] > 0 ? Math.max(1, Math.round(fx[k] * f)) : fx[k]; return o; };
   for (const id in NPCS) {
     const n = NPCS[id];
-    if (n.legendary || n.fullRewards) continue;   // legends (and Battalio\u2019s $10 quiz) keep their full rewards
+    if (n.legendary || n.fullRewards) continue;   // legends (and Battalio\u2019s $20 quiz) keep their full rewards
     const f = n.rare ? RARE_CHAT_SCALE : CHAT_SCALE;
     for (const c of n.convos || []) for (const ch of c.choices) if (ch.fx && ch.full && !ch.signup && !ch.job && !ch.trip && !ch.project) ch.fx = sc(ch.fx, FULL_CHAT_SCALE); else if (ch.fx && !ch.full && !ch.signup && !ch.job && !ch.trip && !ch.project && !ch.academic) ch.fx = sc(ch.fx, f);
     if (n.quiz) n.quiz.right = sc(n.quiz.right, f);

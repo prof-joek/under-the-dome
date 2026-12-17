@@ -314,12 +314,24 @@ test('each visit to someone is a new conversation', () => {
   assert.notStrictEqual(g.talkOptions('roommate').line, first);
 });
 
-test('a correct answer to Prof. Battalio pays $10', () => {
-  const g = new Game({ randomEvents: false, everyone: true, seed: 21 }); g.spawned = { battalio: 'mendoza' }; g.student.stats.money = 50;
-  const q = g.talkOptions('battalio'), right = q.choices.find(c => c.correct), money = g.student.stats.money;
+test('Prof. Battalio pays $20 for your first right answer, then happiness; nobody else gives money', () => {
+  const g = new Game({ randomEvents: false, everyone: true, seed: 21 }); g.spawned = { battalio: 'mendoza' }; g.student.stats.money = 50; g.student.stats.happiness = 50;
+  let right = g.talkOptions('battalio').choices.find(c => c.correct), money = g.student.stats.money;
+  assert.deepStrictEqual(right.fx, { money: 20 });
   assert.ok(g.talk('battalio', right.id, 'mendoza').ok);
-  assert.strictEqual(g.student.stats.money, money + 10);
+  assert.strictEqual(g.student.stats.money, money + 20);
   assert.ok(g.flags.includes('quiz:battalio'));
+  g.talked = []; g.chatsToday = 0; g.day++;   // another day, another question
+  right = g.talkOptions('battalio').choices.find(c => c.correct); money = g.student.stats.money; const happy = g.student.stats.happiness;
+  assert.ok(!right.fx.money && right.fx.happiness > 0);
+  assert.ok(g.talk('battalio', right.id, 'mendoza').ok);
+  assert.strictEqual(g.student.stats.money, money);
+  assert.ok(g.student.stats.happiness > happy);
+  for (const [id, n] of Object.entries(DL.NPCS)) {
+    if (id === 'battalio') continue;
+    for (const c of n.convos || []) for (const ch of c.choices) assert.ok(!(ch.fx && ch.fx.money > 0), `${id} gives money in a chat`);
+    if (n.quiz) assert.ok(!(n.quiz.right && n.quiz.right.money > 0), `${id} gives money for a quiz`);
+  }
 });
 
 test('your dorm adds its signature event on its day', () => {
