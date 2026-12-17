@@ -81,7 +81,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #examTxt{font:700 15px/1.3 var(--body);color:var(--paper);margin-top:6px}#examTxt .ok{color:#8fe0a0}#examTxt .no{color:#ffb38a}
 #jobTxt{font:600 13px/1.35 var(--body);color:#9fc0f0;margin-top:3px}#jobTxt:empty{display:none}
 #clock .pips i{width:28px;height:8px}
-#menuPop{display:flex;flex-direction:column;gap:6px;align-items:flex-end}#menuPop[hidden]{display:none}
+#menuPop{display:flex;flex-direction:column;gap:2px;align-items:stretch;min-width:200px;padding:5px;margin-top:-2px;background:#0d0f15;border:2px solid var(--gold);border-radius:4px;box-shadow:0 8px 18px rgba(0,0,0,.45)}#menuPop[hidden]{display:none}
+#menuPop .tool{justify-content:flex-start;height:34px;border:0;box-shadow:none;background:transparent;width:100%}#menuPop .tool:hover,#menuPop .tool:focus-visible{background:#2a2d36}
+#menuPop .tool.dev{color:#9fc0f0}#menuBtn.open{background:var(--gold);color:#15171c}
 .pips{display:flex;gap:3px;justify-content:flex-end;margin-top:6px}.pips i{width:20px;height:6px;background:rgba(255,255,255,.18)}.pips i.done{background:rgba(255,255,255,.5)}.pips i.on{background:var(--gold)}.sched{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}.sched>.pix{min-width:64px;color:#55585f}.cm.inv{background:#dfeedd;justify-content:space-between}.cm.inv span{font-weight:700;color:#2f7a3a}.cm.inv.warn{background:#f6e2c8}.cm.inv.warn span{color:#b5561d}.pips i.job{background:repeating-linear-gradient(45deg,#2456c9 0 3px,#9fc0f0 3px 6px)}
 #examTxt b.ok{color:var(--good)}#examTxt b.no{color:var(--bad)}
 #tools{position:absolute;right:var(--gr);top:calc(var(--st) + 150px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -137,7 +139,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       </div>
       <button class="tool dark pix" id="diaryBtn">Diary</button>
       <button class="tool dark pix" id="guideBtn">Guide</button>
-      <button class="tool dark pix" id="menuBtn" aria-expanded="false">Menu</button>
+      <button class="tool dark pix" id="menuBtn" aria-expanded="false" aria-controls="menuPop">Menu ▾</button>
       <div id="menuPop" hidden>
         <button class="tool dark pix" id="musicBtn" title="Music on or off (M)">Music: off</button>
         <button class="tool dark pix" id="fullBtn" title="Full screen (F)">Full screen</button>
@@ -1237,6 +1239,9 @@ function needsHTML(inPanel) {
 }
 // Developer mode: the tools for looking inside the game (Inspect, How it's built) stay out of the way until you want them.
 let devOn = false; try { devOn = localStorage.getItem('underTheDome.dev') === 'on'; } catch (e) {}
+// The Menu dropdown: opens under its button, closes on a second click, an outside click, Esc, or after you pick something.
+function setMenu(open) { const p = $('menuPop'), b = $('menuBtn'); p.hidden = !open; b.setAttribute('aria-expanded', open); b.classList.toggle('open', open); b.textContent = open ? 'Close ▴' : 'Menu ▾'; if (open) (p.querySelector('button:not([hidden])') || b).focus({ preventScroll: true }); }
+document.addEventListener('click', e => { if ($('menuPop').hidden) return; const t = e.target.closest && e.target.closest('button'); if (e.target.closest && e.target.closest('#menuPop, #menuBtn')) { if (t && t.closest('#menuPop') && !['devBtn', 'musicBtn'].includes(t.id)) setTimeout(() => setMenu(false), 0); return; } setMenu(false); }, true);
 function setDev(on) { devOn = on; try { localStorage.setItem('underTheDome.dev', on ? 'on' : 'off'); } catch (e) {} $('devBtn').textContent = 'Developer mode: ' + (on ? 'on' : 'off'); for (const b of document.querySelectorAll('#menuPop .dev')) b.hidden = !on; if (!on) { $('inspect').hidden = true; $('how').hidden = true; } }
 setDev(devOn);
 function drawBucket() {
@@ -1415,6 +1420,7 @@ addEventListener('keydown', e => {
   }
   if (KEYMAP[e.code]) { keys[e.code] = 1; if (mode === 'play') e.preventDefault(); }
   if (mode !== 'play') { if (e.code === 'Escape') $('guide').hidden = true; return; }
+  if (e.code === 'Escape' && !$('menuPop').hidden) { setMenu(false); $('menuBtn').focus(); return; }
   if (e.code === 'Escape') { closeAll(); for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = true; return; }
   if (open) return sheetKey(e);
   if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) { e.preventDefault(); interact(); }
@@ -1482,7 +1488,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'guideBtn' || t.id === 'guideBtn2') toggleDrawer('guide', 'rules');
   else if (t.id === 'peopleBtn') toggleDrawer('guide', 'people');
   else if (t.id === 'eventsBtn') toggleDrawer('guide', 'events');
-  else if (t.id === 'menuBtn') { const p = $('menuPop'); p.hidden = !p.hidden; t.setAttribute('aria-expanded', !p.hidden); }
+  else if (t.id === 'menuBtn') setMenu($('menuPop').hidden);
   else if (t.id === 'devBtn') setDev(!devOn);
   else if (t.dataset.pin !== undefined) { world.pin = world.pin === t.dataset.pin ? null : t.dataset.pin; drawOffers(); }
   else if (t.id === 'tipClose') setTips(false);
