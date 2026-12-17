@@ -629,12 +629,19 @@ const SCENES = { 'joe@mendoza@1': 'desk', 'wendelborn@dining': 'tea', 'ackermann
 // What a person does when alone (people not listed pick the phone, the paper or a thought).
 // Anyone else, alone, mostly shows what's on their mind (their own emotes), and sometimes checks a phone.
 const every = (t, h, n, k) => Math.floor((t + h) / 8) % n < k;   // true for k of every n eight-second stretches
+const cycle = (t, h, list) => list[Math.floor((t + h) / 8) % list.length];   // one thing for eight seconds, then the next
 const SIGNATURE_ACT = {
   freeman: 'football', waddell: (t, h) => every(t, h, 3, 2) ? 'tennis' : 'think',
   joe: (t, h) => every(t, h, 2, 1) ? 'laptop' : 'think',
-  reed: (t, h) => every(t, h, 3, 1) ? 'paper' : 'think',
-  battalio: (t, h) => every(t, h, 3, 1) ? 'paper' : 'think',
-  olsen: (t, h) => every(t, h, 3, 1) ? 'phone' : 'think',
+  reed: (t, h) => cycle(t, h, ['pullup', 'think', 'paper', 'think']),          // finance, and fitness
+  battalio: (t, h) => cycle(t, h, ['pullup', 'think', 'paper', 'think']),
+  olsen: (t, h) => cycle(t, h, ['megaphone', 'think', 'phone', 'think']),      // marketing
+  cdonovan: (t, h) => cycle(t, h, ['calc', 'think']),                          // accounting
+  ackermann: (t, h) => cycle(t, h, ['coin', 'think']),                         // finance: heads, $10 now; tails, $15 Friday
+  tommendoza: (t, h) => cycle(t, h, ['phone', 'think']),
+  fatherpete: (t, h) => cycle(t, h, ['candle', 'think']),
+  angst: (t, h) => cycle(t, h, ['dance', 'think', 'think']),                   // and sometimes she dances
+  fatherbob: (t, h) => cycle(t, h, ['dove', 'think']),
 };
 const human = L => !!L && !L.ghost && !L.animal;
 const isPack = a => !!(a && a.id && a.id.includes('#'));
@@ -664,7 +671,7 @@ const ICONS = {
   money: ['.ggg.', 'g.g..', '.ggg.', '..g.g', '.ggg.'],
   fish: ['...ss...', '.ssssss.s', 'sksssssss', '.ssssss.s', '...ss...'],
   hourglass: ['yyyyy', '.kYk.', '..Y..', '.kYk.', 'yyyyy'],
-  football: ['..nnnnn..', '.nnwnwnn.', 'nnwwwwwnn', '.nnnnnnn.', '..nnnnn..'],
+  football: ['...nnn...', '.nnwnwnn.', 'nnwwwwwnn', 'wnnnnnnnw', '.nnnnnnn.', '...nnn...'],
   star: ['...y...', '..yYy..', 'yyyyyyy', '.yyYyy.', '.yy.yy.'],
   heart: ['.pp.pp.', 'ppppppp', '.ppppp.', '..ppp..', '...p...'],
   dome: ['...y...', '..yYy..', '.yyyyy.', '.sksks.', 'sssssss'],
@@ -704,32 +711,70 @@ const ICONS = {
   smile: ['.yyyyy.', 'yykykyy', 'yyyyyyy', 'ykyyyky', '.ykkky.'],
   badge: ['.yyyyy.', 'yybbbyy', 'yybYbyy', '.ybbby.', '..yyy..'],
   dog: ['n...n..', 'nn.nn..', 'nnnnnk.', 'nnnnnnn', '.n...n.'],
+  smile: ['.yyyyy.', 'yYkYkYy', 'yYYYYYy', 'ykYYYky', 'yYkkkYy', '.yyyyy.'],
+  cool: ['.yyyyy.', 'ykkYkky', 'ykkYkky', 'yYYYYYy', 'yYYkkYy', '.yyyyy.'],
+  laugh: ['.yyyyy.', 'ykYYYky', 'yYkYkYy', 'yYYYYYy', 'ykkkkky', '.ykmky.'],
+  wink: ['.yyyyy.', 'yYkYYYy', 'yYkYkky', 'yYYYYYy', 'yYkkkYy', '.yyyyy.'],
+  hearteyes: ['.yyyyy.', 'ypYYYpy', 'yppYppy', 'yYYYYYy', 'yYkkkYy', '.yyyyy.'],
+  stareyes: ['.yyyyy.', 'yoYYYoy', 'yooYooy', 'yYYYYYy', 'ykYYYky', '.ykkky.'],
+  wow: ['.yyyyy.', 'yYkYkYy', 'yYYYYYy', 'yYYkYYy', 'yYkYkYy', '.yykyy.'],
+  sleepy: ['.yyyyy.', 'yYYYYYy', 'ykkYkky', 'yYYYYYy', 'yYYkYYy', '.yyyyy.'],
+  nerd: ['.yyyyy.', 'kkkYkkk', 'kBkkkBk', 'yYYYYYy', 'yYkkkYy', '.yyyyy.'],
+  moneyface: ['.yyyyy.', 'ygYYYgy', 'yggYggy', 'yYYYYYy', 'ykkkkky', '.yyyyy.'],
+  fire: ['..o....', '.oo.o..', '.oYoo..', 'ooYYoo.', 'oYYYYo.', '.oooo..'],
+  thumbs: ['..Y...', '..YY..', 'YYYYYk', 'YYYYYk', 'YYYYk.'],
+  gheart: ['.gg.gg.', 'gGgggGg', '.ggggg.', '..ggg..', '...g...'],
   ha: null,   // drawn as letters
 };
 // What each person has on their mind (anyone not listed: everyday student things).
 const MOODS = {
-  joe: ['code', 'computer', 'ai', 'bulb'],                    // Python and AI
-  waddell: ['bell', 'pct', 'bars', 'question'],               // stats
-  reed: ['up', 'down', 'money', 'coin'],                      // the market
-  ackermann: ['money', 'hourglass', 'sheet', 'fish'],         // $10 now or $15 later; Fridays at the lake
-  cdonovan: ['calculator', 'sheet', 'money'],                 // accounting
-  battalio: ['aplus', 'gpa', 'question', 'bulb'],             // pop quizzes
-  wendelborn: ['gradcap', 'tea', 'book', 'gpa'],              // advising
-  tommendoza: ['briefcase', 'money', 'trophy', 'nd'],         // the business school's namesake
-  olsen: ['megaphone', 'camera', 'heart', 'star'],            // marketing
-  angst: ['globe', 'bulb', 'heart'],                          // impact consulting
-  freeman: ['helmet', 'whistle', 'trophy', 'football'],       // the coach
-  fatherbob: ['dome', 'nd', 'heart', 'sun'],                  // the president
-  fatherpete: ['candle', 'heart', 'clover', 'sun'],           // campus ministry
-  leprechaun: ['clover', 'coin', 'clover', 'note'],           // luck of the Irish
-  usher: ['ticket', 'helmet', 'smile'], ndpd: ['badge', 'whistle', 'coffee'], bandmember: ['note', 'nd', 'helmet'],
-  irishguard: ['note', 'clover', 'nd'], uscfan: ['sweat', 'football', 'sun'], miamifan: ['sweat', 'sun', 'football'],
-  roommate: ['tube', 'pizza', 'gpa', 'coffee'],               // a chemistry major
-  footballers: ['helmet', 'football', 'pizza', 'trophy'], montana: ['trophy', 'helmet', 'nd', 'star'], servicedog: ['dog', 'heart'],
+  joe: ['code', 'computer', 'ai', 'bulb', 'nerd', 'cool'],                     // Python and AI
+  waddell: ['bell', 'pct', 'bars', 'nerd', 'wow'],                             // stats
+  reed: ['up', 'down', 'moneyface', 'coin', 'cool', 'fire'],                   // the market (and the pull-up bar)
+  ackermann: ['money', 'hourglass', 'sheet', 'fish', 'moneyface', 'wink'],     // $10 now or $15 later; Fridays at the lake
+  cdonovan: ['calculator', 'sheet', 'money', 'nerd', 'smile'],                 // accounting
+  battalio: ['aplus', 'gpa', 'question', 'wink', 'fire'],                      // pop quizzes (and pull-ups)
+  wendelborn: ['gradcap', 'tea', 'book', 'gpa', 'smile'],                      // advising
+  tommendoza: ['briefcase', 'money', 'trophy', 'nd', 'cool'],                  // the business school's namesake
+  olsen: ['megaphone', 'camera', 'heart', 'stareyes', 'laugh'],                // marketing
+  angst: ['globe', 'bulb', 'heart', 'smile'],                                  // impact consulting
+  freeman: ['helmet', 'whistle', 'trophy', 'fire', 'cool'],                    // the coach
+  fatherbob: ['dome', 'nd', 'heart', 'sun', 'smile'],                          // the president
+  fatherpete: ['candle', 'heart', 'clover', 'sun', 'smile'],                   // campus ministry
+  leprechaun: ['clover', 'coin', 'note', 'wink', 'laugh'],                     // luck of the Irish
+  usher: ['ticket', 'helmet', 'smile', 'hearteyes'], ndpd: ['badge', 'whistle', 'coffee', 'cool'], bandmember: ['note', 'nd', 'laugh', 'stareyes'],
+  irishguard: ['note', 'clover', 'nd', 'cool'], uscfan: ['sweat', 'football', 'gheart', 'wow'], miamifan: ['sweat', 'sun', 'gheart', 'wow'],
+  roommate: ['tube', 'pizza', 'gpa', 'coffee', 'sleepy', 'laugh'],            // a chemistry major
+  footballers: ['helmet', 'football', 'pizza', 'trophy', 'fire', 'cool'], montana: ['trophy', 'helmet', 'nd', 'cool', 'stareyes'], servicedog: ['dog', 'heart', 'hearteyes'],
 };
-const EVERYDAY = ['heart', 'coffee', 'pizza', 'sun', 'book', 'football'];
+const EVERYDAY = ['heart', 'coffee', 'pizza', 'sun', 'book', 'football', 'smile', 'laugh', 'cool', 'sleepy', 'wink'];
 const THINK_ICONS = ['question', 'bulb', 'football', 'coffee', 'pizza', 'money'];
 function mood(base, t, h) { const L = MOODS[base] || EVERYDAY; return L[(Math.floor((t + h) / 3.1) + h) % L.length]; }
+const prand = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // a repeatable random number for n
+// Things two people do together now and then while chatting.
+const MOMENTS = ['laugh', 'highfive', 'wow', 'love', 'idea', 'thumbs', 'cheers', 'music'];
+// A football: pointed at both ends, white laces on top. tilt 1: turned on its side (it tumbles in the air).
+function drawFootball(ctx, x, y, tilt) {
+  const rows = tilt ? ['...nn', '..nwn', '.nwn.', 'nwn..', 'nn...'] : ['.nnnnn.', 'nnwwwnn', 'nnnnnnn', '.nnnnn.'];
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') { ctx.fillStyle = ch === 'w' ? '#ffffff' : (j === 0 && !tilt ? '#9a5a30' : '#7a4524'); ctx.fillRect(x - 3 + i, y - 1 + j, 1, 1); } }));
+  if (!tilt) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, y + 1, 1, 1); ctx.fillRect(x + 3, y + 1, 1, 1); }   // the white stripes near the tips
+}
+const pullLift = (t, h) => Math.round(Math.abs(Math.sin((t + h) * 2.4)) * 6);
+// One icon on its own (no bubble), for things that fly out of props.
+function moodIcon(ctx, x, y, name, alpha = 1) { const rows = ICONS[name]; ctx.globalAlpha = Math.max(0, alpha); rows.forEach((r, j) => [...r].forEach((ch, i) => { if (PAL[ch]) { ctx.fillStyle = PAL[ch]; ctx.fillRect(x + i, y + j, 1, 1); } })); ctx.globalAlpha = 1; }
+// The big heart after a good interaction: pops in, pulses, floats up and fades.
+const BIG_HEART = ['.XXX...XXX.', 'XXHXX.XXXXX', 'XHXXXXXXXXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '..XXXXXXX..', '...XXXXX...', '....XXX....', '.....X.....'];
+function bigHeart(ctx, x, y, age, col) {
+  const [C, D, H] = col === 'green' ? ['#2f9d55', '#1d6a38', '#9ff0b8'] : ['#e8283c', '#9a1426', '#ffc2c8'];
+  const s = age < .25 ? age / .25 : 1 + Math.sin(age * 10) * .08 * Math.max(0, 1 - age), rise = Math.round(age * 6), fade = age > 2 ? 1 - (age - 2) / .6 : 1;
+  ctx.globalAlpha = Math.max(0, fade);
+  const px = Math.max(1, Math.round(s * 2)) / 2;   // 1 or 1.5 or 2 screen pixels per heart pixel
+  const W = BIG_HEART[0].length * px, X0 = Math.round(x - W / 2), Y0 = Math.round(y - BIG_HEART.length * px - rise);
+  BIG_HEART.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.') return; ctx.fillStyle = ch === 'H' ? H : C; ctx.fillRect(X0 + Math.floor(i * px), Y0 + Math.floor(j * px), Math.ceil(px), Math.ceil(px)); }));
+  ctx.fillStyle = D; for (let i = 0; i < 4; i++) ctx.fillRect(X0 + Math.floor((3 + i) * px), Y0 + Math.floor((7 + Math.floor(i / 2)) * px) , 1, 1);
+  if (age < 1.2) for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + age, r = 6 + age * 14; ctx.fillStyle = k % 2 ? H : C; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y - 8 - rise + Math.sin(a) * r * .7), 1, 1); }   // a little burst
+  ctx.globalAlpha = 1;
+}
 // A speech bubble just big enough for one little picture. x, y: the bubble's bottom-left, above the speaker's head.
 function moodBubble(ctx, x, y, name) {
   const rows = ICONS[name] || ICONS.question, w = Math.max(...rows.map(r => r.length)), hh = rows.length;
@@ -1511,9 +1556,16 @@ class World {
         const close = Math.hypot(p.x - a.x, p.y - a.y) < 28 || (L && Math.hypot(p.x - L.x, p.y - L.y) < 28);
         if (close) { a.moving = false; a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
         if (L) {   // walk a step behind and beside the leader, as a pack
-          const k = a.follow ? a.slotK : 1, back = L.ang + Math.PI, side = k % 2 ? 1 : -1, gx = L.x + Math.cos(back) * 7 * k + Math.cos(L.ang + Math.PI / 2) * 5 * side, gy = L.y + Math.sin(back) * 7 * k + Math.sin(L.ang + Math.PI / 2) * 5 * side;
+          // While the leader walks: keep a spot behind and beside them, set by the direction they walk (a.walkAng), not where they face.
+          // While the leader stands: stop where you are if close; otherwise come to about 11 units away, on your own side. Never circle.
+          const k = a.follow ? a.slotK : 1, dist = Math.hypot(L.x - a.x, L.y - a.y);
+          if (L.moving) L.walkAng = L.ang;
+          let gx, gy;
+          if (L.moving) { const wa = L.walkAng, back = wa + Math.PI, side = k % 2 ? 1 : -1; gx = L.x + Math.cos(back) * 7 * k + Math.cos(wa + Math.PI / 2) * 5 * side; gy = L.y + Math.sin(back) * 7 * k + Math.sin(wa + Math.PI / 2) * 5 * side; }
+          else if (dist > 16) { const u = Math.atan2(a.y - L.y, a.x - L.x); gx = L.x + Math.cos(u) * 11; gy = L.y + Math.sin(u) * 11; }
+          else { a.moving = false; if (dist < 7 && dist > 0) { a.x += (a.x - L.x) / dist * 8 * dt; a.y += (a.y - L.y) / dist * 8 * dt; } continue; }   // standing together: just don't overlap
           const dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy);
-          if (d > 1) { const v = Math.min(d, (d > 20 ? 60 : 34) * dt); a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); a.moving = true; a.step += dt * 5; } else { a.moving = L.moving; a.ang = L.ang; }
+          if (d > 1.5) { const v = Math.min(d, (d > 20 ? 60 : 34) * dt); a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); a.moving = true; a.step += dt * 5; } else { a.moving = false; }
           continue;
         }
         this.stepRoute(a, 30, dt); a.moving = true;
@@ -1564,13 +1616,19 @@ class World {
   updateActs(dt) {
     const p = this.player, list = Object.values(this.actors);
     for (const a of list) {
+      if (!a.em || this.time > a.em.until) {
+        const L = MOODS[a.base] || EVERYDAY, prev = a.em && a.em.name, opts = L.length > 1 ? L.filter(n => n !== prev) : L, gap = a.em ? 1 + Math.random() * 2.5 : Math.random() * 2;
+        a.em = { name: opts[Math.floor(Math.random() * opts.length)], from: this.time + gap, until: this.time + gap + 4.5 + Math.random() * 5 };
+      }
       a.act = null; a.with = null;
       if (!human(a.look) || a.base === 'leprechaun') continue;
       if (a.scene) { a.act = a.scene; continue; }
       const sig = SIGNATURE_ACT[a.base], h = hashStr(a.id);
       if (a.moving) {
         const L = a.follow ? this.actors[a.follow] : a.buddy ? this.actors[a.buddy] : list.find(o => o.buddy === a.id || o.follow === a.id);
-        if (L && human(L.look)) { a.act = 'walkchat'; a.with = L.id; }
+        const mates = a.base === 'footballers' && !a.follow ? list.filter(o => o.follow === a.id) : [];
+        if (mates.length) { a.act = 'football'; a.with = mates[Math.floor((this.time + h) / 2.4) % mates.length].id; }
+        else if (L && human(L.look)) { a.act = 'walkchat'; a.with = L.id; }
         else if (a.base === 'olsen' && Math.sin(this.time * .23 + h) > .35) a.act = 'phone';   // sometimes on his phone, even walking
         continue;
       }
@@ -1597,6 +1655,8 @@ class World {
     a.catchId = best; return best;
   }
   whoIs(id) { return id && (this.actors[id] || this.walkers.find(w => w.key === id)); }
+  // After a good interaction, a big heart pops over the person (a green one for the visiting USC and Miami fans).
+  cheer(id) { const a = this.actors[id]; if (a) { a.cheerAt = this.time; a.cheerCol = a.base === 'uscfan' || a.base === 'miamifan' ? 'green' : 'red'; } }
 
   // ---------- drawing ----------
   draw(game, opts = {}) {
@@ -1645,15 +1705,18 @@ class World {
       if (p.ride === 'bike') { drawLive(ctx, this.models.bikes[p.bikeColor], it.sx, it.sy, p.ang + cam.ang); it.sy -= 7; }   // the bike, then the rider on the saddle
       const legend = this.actors[p.key] && this.actors[p.key].legendary;
       if (legend) this.drawAura(ctx, it.sx, it.sy, false, p.look.ghost);
-      const A = this.actors[p.key], dancing = A && A.dance > 0, seated = A && (A.scene === 'desk' || A.scene === 'tea');
+      const A = this.actors[p.key], dancing = A && (A.dance > 0 || A.act === 'dance'), seated = A && (A.scene === 'desk' || A.scene === 'tea');
       const fr = dancing ? 1 + (Math.floor(this.time * 8) & 1) : frame;
       const m = personModel(p.key === 'player' ? 'player:' + JSON.stringify(p.look) : p.key, p.look, fr);
-      const laugh = A && A.act === 'chat' && this.laughing(A);
-      const ghost = p.look.ghost, bob = ghost ? Math.sin(this.time * 2.5) * 2 - 3 : dancing ? -Math.round(Math.abs(Math.sin(this.time * 8)) * 3) : seated ? 2 : laugh ? -(Math.floor(this.time * 7) & 1) : (p.moving && frame ? -1 : 0);
+      const M = A && (A.act === 'chat' || A.act === 'walkchat') && this.moment(A), laugh = M && M !== 'idea';
+      const lift = A && A.act === 'pullup' ? pullLift(this.time, hashStr(A.id)) : 0;
+      if (lift || (A && A.act === 'pullup')) p.ang = Math.PI / 2 - cam.ang;
+      const ghost = p.look.ghost, bob = lift ? -lift : ghost ? Math.sin(this.time * 2.5) * 2 - 3 : dancing ? -Math.round(Math.abs(Math.sin(this.time * 8)) * 3) : seated ? 2 : laugh ? -(Math.floor(this.time * 7) & 1) : (p.moving && frame ? -1 : 0);
       const spin = dancing ? Math.sin(this.time * 4) * 1.3 : 0;
       if (A && A.act) this.drawAct(ctx, A, it.sx, it.sy, true);
       drawLive(ctx, m, it.sx, it.sy + bob, p.ang + cam.ang + spin, ghost ? { alpha: .62 + Math.sin(this.time * 3) * .1, outlineColor: legend ? 'rgb(255,206,90)' : 'rgb(120,170,220)' } : legend ? { outlineColor: 'rgb(150,100,0)' } : {});
       if (A && A.act) this.drawAct(ctx, A, it.sx, it.sy, false);
+      if (A && A.cheerAt != null && this.time - A.cheerAt < 2.6) bigHeart(ctx, Math.round(it.sx) + 15, Math.round(it.sy) - 6, this.time - A.cheerAt, A.cheerCol);
       if (dancing) this.drawNotes(ctx, it.sx, it.sy, A);
       else if (A && A.base === 'leprechaun' && Math.floor(this.time / 2.5) % 2 === 0) moodBubble(ctx, Math.round(it.sx) + 3, Math.round(it.sy) - 22, 'clover');
       if (legend) this.drawAura(ctx, it.sx, it.sy, true);
@@ -1703,9 +1766,32 @@ class World {
   }
 
   // ---------- little pixel props for idle life (screen space, 1 px = 1 canvas pixel) ----------
-  laughing(a) { const pair = a.with ? hashStr([a.id, a.with].sort().join()) : 0; return ((this.time + pair % 7) % 9) < 1.3; }
+  // Shared moments between two people chatting: in each 10-second window a pair may have one, at a random point, for 2 seconds.
+  moment(a) {
+    if (!a.with) return null;
+    const pair = hashStr([a.id, a.with].sort().join()), win = Math.floor((this.time + pair % 10) / 10), r = prand(pair * 7 + win * 13);
+    if (r > .7) return null;   // not every window
+    const at = (this.time + pair % 10) % 10, start = prand(pair + win * 31) * 7;
+    return at >= start && at < start + 2 ? MOMENTS[Math.floor(prand(pair * 3 + win * 17) * MOMENTS.length)] : null;
+  }
+  drawMoment(ctx, a, x, y, M, first) {
+    const t = this.time, o = this.whoIs(a.with);
+    switch (M) {
+      case 'laugh': bubble(ctx, x + 3, y - 28, 11, 7); glyph(ctx, first ? 'HA' : 'HA', x + 5, y - 27, '#c8322a'); break;
+      case 'highfive': if (first && o) { const [ox, oy] = this.toScreen(o.x, o.y), mx = Math.round((x + ox) / 2), my = Math.round((y + oy) / 2) - 16, k = Math.floor(t * 8) % 2;
+        ctx.fillStyle = '#ffd257'; for (const [dx, dy] of [[0, -3 - k], [0, 3 + k], [-3 - k, 0], [3 + k, 0], [-2, -2], [2, 2], [-2, 2], [2, -2]]) ctx.fillRect(mx + dx, my + dy, 1, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, my - 1, 3, 3); } break;
+      case 'wow': bubble(ctx, x + 3, y - 28, 9, 7); glyph(ctx, '!?', x + 4, y - 27, '#1f5fae'); break;
+      case 'love': for (let k = 0; k < 2; k++) { const ph = (t * .8 + k / 2) % 1; heart(ctx, x + 2 + Math.round(Math.sin(ph * 6 + k) * 3), y - 20 - Math.round(ph * 10), ph); } break;
+      case 'idea': moodBubble(ctx, x + 3, y - 20, 'bulb'); break;
+      case 'thumbs': moodBubble(ctx, x + 3, y - 20, 'thumbs'); break;
+      case 'cheers': moodBubble(ctx, x + 3, y - 20, first ? 'coffee' : 'tea'); if (first && o) { const [ox] = this.toScreen(o.x, o.y); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round((x + ox) / 2), y - 24 - Math.floor(t * 6) % 2, 1, 1); } break;
+      case 'music': for (let k = 0; k < 2; k++) { const ph = (t * .9 + k / 2) % 1; ctx.globalAlpha = 1 - ph; ctx.fillStyle = k ? '#2f9d55' : '#e2b52a'; const nx = x + 3 + Math.round(Math.sin(ph * 6 + k) * 3), ny = y - 20 - Math.round(ph * 10); ctx.fillRect(nx, ny + 3, 2, 2); ctx.fillRect(nx + 1, ny, 1, 4); ctx.fillRect(nx + 2, ny, 1, 1); } ctx.globalAlpha = 1; break;
+    }
+  }
   // back = true: the part behind the body (drawn first). The face is at about sy-12; hands at about sy-6.
   drawAct(ctx, a, sx, sy, back) {
+    if (a.act === 'pullup') { this.drawPullup(ctx, a, Math.round(sx), Math.round(sy), back); return; }
+    if (a.act === 'megaphone' || a.act === 'calc' || a.act === 'coin' || a.act === 'candle' || a.act === 'dove') { this.drawThemed(ctx, a, Math.round(sx), Math.round(sy), back); return; }
     const t = this.time, h = hashStr(a.id), A = a.ang + this.cam.ang, fx = Math.cos(A), fy = Math.sin(A) * SQ, away = fy < -.15;
     const x = Math.round(sx), y = Math.round(sy), R = (X, Y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(X), Math.round(Y), w, hh); };
     const hx = x + Math.round(fx * 4), hy = y - 7 + Math.round(fy * 2);   // the hands, in front of the body
@@ -1719,9 +1805,9 @@ class World {
         if (!back && a.base === 'reed') { const k = (t + h) % 9; if (k < 3) this.drawTicker(ctx, x, y, h, Math.min(1, k * 4, (3 - k) * 4)); }   // the market pops up for a moment
         break;
       case 'think': if (!back) {
-        if ((t + h) % 3 > 2.1) break;   // a short pause between thoughts
+        if (!a.em || t < a.em.from) break;   // a pause between thoughts
         R(x + 5, y - 17, 1, 1, '#fff'); R(x + 6, y - 19, 1, 1, '#fff');
-        moodBubble(ctx, x + 6, y - 20, mood(a.base, t, h));
+        moodBubble(ctx, x + 6, y - 20, a.em.name);
       } break;
       case 'laptop': held(() => {   // Prof. Ke, coding wherever he is
         R(hx - 4, hy - 1, 9, 2, '#8a8f99'); R(hx - 4, hy - 7, 9, 6, '#2a2e38'); R(hx - 3, hy - 6, 7, 4, '#0f1a14');
@@ -1761,11 +1847,11 @@ class World {
         if (back) break;
         const q = this.whoIs(a.with), P = 2.4, ph = (t + h) % P;
         let px0 = hx, py0 = hy - 2, px1 = hx, py1 = hy - 2, f, high;
-        if (q) { const [qx, qy] = this.toScreen(q.x, q.y); px1 = Math.round(qx); py1 = Math.round(qy) - 9; a.ang = Math.atan2(q.y - a.y, q.x - a.x); }
+        if (q) { const [qx, qy] = this.toScreen(q.x, q.y); px1 = Math.round(qx); py1 = Math.round(qy) - 9; if (!a.moving) a.ang = Math.atan2(q.y - a.y, q.x - a.x); }
         if (q) { if (ph < 1) { f = ph; } else if (ph > 1.2 && ph < 2.2) { f = 1 - (ph - 1.2); } else f = ph < 1.2 ? 1 : 0; high = 16; }
         else { f = 0; high = 0; const u = (t * 1.4 + h) % 1; py0 = hy - 2 - Math.round(Math.sin(u * Math.PI) * 14); py1 = py0; }
         const bx = px0 + (px1 - px0) * f, by = py0 + (py1 - py0) * f - Math.sin(f * Math.PI) * high;
-        R(bx - 2, by, 5, 3, '#7a4524'); R(bx - 1, by - 1, 3, 1, '#7a4524'); R(bx - 1, by + 3, 3, 1, '#7a4524'); R(bx - 1, by + 1, 3, 1, '#ffffff');
+        drawFootball(ctx, Math.round(bx), Math.round(by), f > 0 && f < 1 ? Math.floor(t * 9) % 2 : 0);
       } break;
       case 'tennis': {   // Prof. Waddell: a little rally, ball out and back with a bounce
         const P = 1.8, ph = ((t + h) % P) / P, out = ph < .5 ? ph * 2 : (1 - ph) * 2;
@@ -1778,10 +1864,63 @@ class World {
         if (out > .97) { R(bx - 1, groundY + 1, 1, 1, '#ffffff'); R(bx + 2, groundY + 1, 1, 1, '#ffffff'); }
       } break;
       case 'chat': case 'walkchat': if (!back) {
-        const L = this.laughing(a), pair = hashStr([a.id, a.with || ''].sort().join()), first = a.id < (a.with || '');
-        if (L) { bubble(ctx, x + 3, y - 28, 11, 7); glyph(ctx, 'HA', x + 5, y - 27, '#c8322a'); break; }
-        const turn = Math.floor((t + pair % 5) / 2.6) % 2 === (first ? 0 : 1);
-        if (turn && (a.act === 'chat' || Math.floor(t / 5 + pair) % 2 === 0)) moodBubble(ctx, x + 3, y - 20, mood(a.base, t, h));
+        const M = this.moment(a), pair = hashStr([a.id, a.with || ''].sort().join()), first = a.id < (a.with || '');
+        if (M) { this.drawMoment(ctx, a, x, y, M, first); break; }
+        const turn = Math.floor((t + pair % 5) / 5) % 2 === (first ? 0 : 1);   // about five seconds each to "talk"
+        if (turn && a.em && t >= a.em.from && (a.act === 'chat' || Math.floor(t / 6 + pair) % 2 === 0)) moodBubble(ctx, x + 3, y - 20, a.em.name);
+      } break;
+    }
+  }
+  // Pull-ups on a little bar: posts behind, the bar and hands in front, a rep count and a drop of sweat.
+  drawPullup(ctx, a, x, y, back) {
+    const R = (X, Y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(X, Y, w, hh); }, h = hashStr(a.id), lift = pullLift(this.time, h), top = y - 25;
+    if (back) { R(x - 10, top, 2, 26, '#4a4f5c'); R(x + 9, top, 2, 26, '#4a4f5c'); R(x - 11, y, 4, 1, '#2b2f3a'); R(x + 8, y, 4, 1, '#2b2f3a'); return; }
+    R(x - 10, top - 1, 21, 2, '#8a8f99'); R(x - 10, top - 1, 21, 1, '#b6bcc6');   // the bar
+    const S = '#' + ((a.look.skin >>> 0) & 0xffffff).toString(16).padStart(6, '0'), sh = '#' + ((a.look.shirt >>> 0) & 0xffffff).toString(16).padStart(6, '0');
+    for (const side of [-1, 1]) { const hx = x + side * 4; R(hx, top - 1, 2, 2, S); line(ctx, hx + (side < 0 ? 1 : 0), top + 1, x + side * 4, y - 9 - lift, sh); }   // hands on the bar, arms down to the shoulders
+    const reps = Math.floor((this.time + h) * 2.4 / Math.PI) % 10 + 1;
+    ctx.globalAlpha = .9; glyph(ctx, String(reps % 10), x + 12, top - 6, '#2f9d55'); ctx.globalAlpha = 1;
+    if (lift > 4) R(x + 5, y - 17 - lift + Math.round(this.time * 6) % 3, 1, 2, '#7fd0ff');   // a drop of sweat at the top
+  }
+  // Themed props: Olsen's megaphone (marketing), Donovan's adding machine (accounting), Ackermann's coin flip (finance),
+  // Father Pete's candle and Father Bob's dove (gentle, peaceful signs).
+  drawThemed(ctx, a, x, y, back) {
+    const t = this.time, h = hashStr(a.id), R = (X, Y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(X, Y, w, hh); };
+    const A = a.ang + this.cam.ang, fx = Math.cos(A), away = Math.sin(A) * SQ < -.15, hx = x + Math.round(fx * 4), hy = y - 7;
+    const prop = back === away;   // the held thing: behind the body when facing away, in front otherwise; effects always in front
+    switch (a.act) {
+      case 'megaphone': {   // shouting about Mendoza: a red cone, sound waves, and a heart or a star flying out
+        const d = fx >= 0 ? 1 : -1, mx = hx + d * 1, my = hy - 5;
+        if (prop) { R(mx, my, 2, 3, '#f4f0e2'); for (let i = 0; i < 5; i++) R(mx + d * (2 + i), my - Math.floor(i / 2), 1, 3 + Math.floor(i / 2) * 2, i === 4 ? '#f4f0e2' : '#d8402f'); }
+        if (back) break;
+        for (let k = 0; k < 3; k++) { const ph = (t * 1.6 + k / 3) % 1, wx = mx + d * (8 + ph * 10); ctx.globalAlpha = 1 - ph; R(Math.round(wx), my - 1 - Math.round(ph * 2), 1, 5 + Math.round(ph * 4), '#ffffff'); }
+        ctx.globalAlpha = 1; const ph = (t * .7 + h * .01) % 1; if (ph < .8) moodIcon(ctx, Math.round(mx + d * (10 + ph * 10)), Math.round(my - 6 - ph * 8), (Math.floor(t * .7) % 2) ? 'heart' : 'star', 1 - ph);
+      } break;
+      case 'calc': {   // an adding machine, its paper tape curling out, numbers adding up
+        if (prop) { R(hx - 3, hy - 3, 7, 5, '#3b3e48'); R(hx - 2, hy - 2, 5, 1, '#5ee08a'); R(hx - 2, hy, 1, 1, '#b6bcc6'); R(hx, hy, 1, 1, '#b6bcc6'); R(hx + 2, hy, 1, 1, '#d8402f'); }
+        if (back) break;
+        const len = Math.floor((t * 3 + h) % 12); for (let i = 0; i < len; i++) R(hx - 1 + Math.round(Math.sin(i * .6) * 1), hy - 4 - i, 3, 1, i % 3 === 2 ? '#8a8f99' : '#f4f0e2');
+        const ph = (t * .8 + h * .01) % 1; ctx.globalAlpha = 1 - ph; glyph(ctx, '$', hx + 6, Math.round(hy - 10 - ph * 8), '#2f9d55'); ctx.globalAlpha = 1;
+      } break;
+      case 'coin': {   // flipping a coin: up, spinning, caught
+        if (back) break;
+        const P = 1.3, ph = ((t + h) % P) / P, hgt = Math.sin(ph * Math.PI) * 16, w = Math.max(1, Math.round(Math.abs(Math.cos(t * 14)) * 3));
+        const cx = hx, cy = Math.round(hy - 3 - hgt); R(cx - Math.floor(w / 2), cy - 1, w, 3, '#e2b52a'); if (w > 1) R(cx, cy, 1, 1, '#ffd257');
+      } break;
+      case 'candle': {   // a small lit candle held in both hands, with a soft glow
+        if (prop) { R(hx - 1, hy - 5, 2, 5, '#f4f0e2'); R(hx - 2, hy - 1, 4, 1, '#e2b52a'); }
+        if (back) break;
+        const fl = Math.round(Math.sin(t * 9 + h) * .6); ctx.globalAlpha = .25; ctx.fillStyle = '#ffd257'; ctx.beginPath(); ctx.arc(hx, hy - 8, 5 + fl, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        R(hx - 1, hy - 8 + fl, 2, 2, '#ffb43a'); R(hx, hy - 9 + fl, 1, 1, '#fff2b0');
+      } break;
+      case 'dove': {   // a white dove circling gently overhead
+        if (back) break;
+        const ang = t * 1.4 + h, dx = Math.round(x + Math.cos(ang) * 12), dy = Math.round(y - 22 + Math.sin(ang) * 2), flap = Math.floor(t * 6) % 2;
+        const dir = Math.cos(ang + 1.6) > 0 ? 1 : -1;
+        R(dx - 2, dy, 6, 2, '#ffffff'); R(dx + (dir > 0 ? 4 : -3), dy - 1, 2, 2, '#ffffff'); R(dx + (dir > 0 ? 5 : -3), dy - 1, 1, 1, '#1b1d24'); R(dx + (dir > 0 ? 6 : -4), dy, 1, 1, '#e8b04a');   // body, head, eye, beak
+        R(dx - (dir > 0 ? 3 : -4), dy + 1, 1, 1, '#e8eef6');   // tail
+        R(dx - 1, dy - 1 - flap * 2, 3, 1 + flap, '#e8eef6'); R(dx, dy - 2 - flap * 2, 2, 1, '#ffffff');   // the wing, flapping
+        ctx.globalAlpha = .5; R(dx + 1, dy + 3 + flap, 1, 1, '#ffd257'); ctx.globalAlpha = 1;
       } break;
     }
   }

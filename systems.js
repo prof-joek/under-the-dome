@@ -2355,17 +2355,20 @@ class Game {
     if (choice.key) { if (choice.once || choice.job) this.flags.push('offer:' + choice.key); if (choice.daily) this.today.push('offer:' + choice.key); }
     if (choice.grant) this.flags.push(choice.grant);
     if (choice.key === 'fatherpete.reflect') this.blessedUntil = this.day + 1;
-    this.write(`${speaker}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, this.student.apply(fx), npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
+    const got = this.student.apply(fx);
+    this.write(`${speaker}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, got, npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
+    // a positive interaction: a right answer, or (not a quiz) you came away with something
+    const positive = answered ? !!choice.correct : Object.values(got).some(v => v > 0) || !!(choice.grant || choice.job || choice.signup || choice.project);
     if (choice.academic) { this.studied(choice.key || npcId + '.' + choice.id); this.studiedToday++; }
     if (choice.project) this.startProject(choice.project);
     if (choice.job) { this.job = { id: choice.job, startDay: this.day + 1 }; this.write(`Hired: ${JOBS[choice.job].name}. ${JOBS[choice.job].rhythm}, for ${JOBS[choice.job].days} days, starting tomorrow.`, {}, 'event'); }
     if (choice.signup) { const goal = COMMITMENTS[choice.signup].studyGoal; this.commitments.push(new Commitment(choice.signup, 0, undefined, false, goal ? this.day + 1 : this.day)); this.flags.push('joined:' + choice.signup); this.write(`Started: ${COMMITMENTS[choice.signup].name}.${goal ? ` Library study on ${goal.days} of the ${goal.within} days from tomorrow (days ${this.day + 1} to ${this.day + goal.within}).` : ''}`); }
-    if (choice.trip && !this.checkZero()) { this.travel(choice.trip); this.checkBucket(); return { ok: true, reply: choice.reply, trip: choice.trip }; }
+    if (choice.trip && !this.checkZero()) { this.travel(choice.trip); this.checkBucket(); return { ok: true, reply: choice.reply, trip: choice.trip, positive }; }
     if (!this.checkZero() && !this.isNight) this.spend(this.actionsOf(choice) || (TALK_RULE.usesSlot ? 1 : 0));
     if (!this.over && choice.then) this.followUp(choice.then);
     if (!this.over && firstRight && npcId === 'tommendoza') this.followUp('internOffer');
     this.checkBucket();
-    return { ok: true, reply: choice.reply, correct: answered ? choice.correct : undefined };
+    return { ok: true, reply: choice.reply, correct: answered ? choice.correct : undefined, positive };
   }
 
   sleep(id) {

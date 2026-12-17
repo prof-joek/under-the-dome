@@ -1281,6 +1281,15 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.16', when: '2026-12-17 11:05', title: 'Hearts, pull-ups and high fives', items: [
+    ['new', 'A big red heart pops up beside a person after a good interaction: a right answer, or anything you gain from them. The visiting USC and Miami fans show a green one.'],
+    ['new', 'Prof. Reed and Prof. Battalio do pull-ups on a little bar, counting reps.'],
+    ['new', 'Themed animations: Prof. Olsen\u2019s megaphone (marketing), Prof. Donovan\u2019s adding machine (accounting), Prof. Ackermann\u2019s coin flip (finance), Father Pete\u2019s candle, Father Bob\u2019s dove, and Prof. Angst dances.'],
+    ['new', 'The football players play catch as they walk; the football is football-shaped and tumbles in the air.'],
+    ['new', 'Face emojis (smiling, cool, laughing, winking, heart eyes, star eyes, nerd, money eyes and more), chosen to fit each person.'],
+    ['new', 'Chatting pairs share moments: laughs, high fives, a surprised \u201c!?\u201d, hearts, an idea, a thumbs up, a toast, a song.'],
+    ['tune', 'Emotes last 4.5 to 9.5 seconds with random pauses between, instead of changing every 3 seconds.'],
+    ['fix', 'Two people walking together could circle each other: the follower aimed for a spot behind where the leader was facing, and the leader kept turning to face the follower. Followers now stop when the leader stops.'] ] },
   { v: '1.15', when: '2026-12-17 10:55', title: 'Personal emotes', items: [
     ['tune', 'Prof. Reed\u2019s stock chart only pops up for a moment while he reads, instead of hanging beside him all the time.'],
     ['tune', 'Far fewer newspapers: only Prof. Reed and Prof. Battalio read one, now and then. Everyone else mostly shows what is on their mind.'],
@@ -1661,6 +1670,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.say && (() => { const ch = game.talkOptions(open.id, open.member).choices.find(c => c.id === t.dataset.say), id = open.id, spot = open.spot, say = t.dataset.say, mem = open.member; if (!ch || !ch.trip || !game.tripConflict(ch.trip)) return false; confirmTrip(ch.trip, () => command(() => game.talk(id, say, spot, mem))); return true; })()) {}
   else if (t.dataset.say) {
     const r = command(() => game.talk(open.id, t.dataset.say, open.spot, open.member));
+    if (r.ok && r.positive && open && open.actor) world.cheer(open.actor);   // a big heart over their head
     if (r.ok && open) { typeLine(r.reply); open.done = true; $('tChoices').innerHTML = `<button class="act" data-close><b>${game.currentStory ? 'Continue' : 'Goodbye'}</b></button>`; $('tChoices').querySelector('button').focus(); }
   }
   else if (t.dataset.drop) command(() => game.drop(t.dataset.drop));

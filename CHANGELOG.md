@@ -2,6 +2,19 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.16 · Hearts, pull-ups and high fives
+
+_2026-12-17 11:05_
+
+- **New:** A big red heart pops up beside a person after a good interaction: a right answer, or anything you gain from them. The visiting USC and Miami fans show a green one.
+- **New:** Prof. Reed and Prof. Battalio do pull-ups on a little bar, counting reps.
+- **New:** Themed animations: Prof. Olsen’s megaphone (marketing), Prof. Donovan’s adding machine (accounting), Prof. Ackermann’s coin flip (finance), Father Pete’s candle, Father Bob’s dove, and Prof. Angst dances.
+- **New:** The football players play catch as they walk; the football is football-shaped and tumbles in the air.
+- **New:** Face emojis (smiling, cool, laughing, winking, heart eyes, star eyes, nerd, money eyes and more), chosen to fit each person.
+- **New:** Chatting pairs share moments: laughs, high fives, a surprised “!?”, hearts, an idea, a thumbs up, a toast, a song.
+- **Changed:** Emotes last 4.5 to 9.5 seconds with random pauses between, instead of changing every 3 seconds.
+- **Bug fixed:** Two people walking together could circle each other: the follower aimed for a spot behind where the leader was facing, and the leader kept turning to face the follower. Followers now stop when the leader stops.
+
 ## v1.15 · Personal emotes
 
 _2026-12-17 10:55_
