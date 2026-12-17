@@ -1281,6 +1281,9 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.21', when: '2026-12-17 11:40', title: 'Less tagging along', items: [
+    ['tune', 'People who roam walk together far less often: when two meet, they team up half the time, for 10 to 18 seconds, then neither does it again for over a minute. In a simulation, time spent walking together fell from about 36% to about 8%.'],
+    ['tune', 'A walking partner trails a bit farther back, and people step further aside when they pass, so each one is easier to click.'] ] },
   { v: '1.20', when: '2026-12-17 11:20', title: 'Developer mode off by default; Tom', items: [
     ['tune', 'Tom Mendoza is now just \u201cTom\u201d, a business leader who loves visiting Mendoza.'],
     ['tune', 'Developer mode is off every time the game loads, even if you turned it on last time. Turn it on from the Menu (or add ?dev=1 to the address).'] ] },

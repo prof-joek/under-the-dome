@@ -625,6 +625,8 @@ function vDog(L, frame) {
 const _people = {};
 // ---------- idle life: who does what ----------
 // Scenes: a person at one spot who stays put and does something there.
+// Two people who roam alone and meet: how often they walk on together, for how long, and how long before either does it again.
+const PAIR = { chance: .5, minT: 10, maxT: 18, cool: 70 };
 const SCENES = { 'joe@mendoza@1': 'desk', 'wendelborn@dining': 'tea', 'ackermann@lake': 'fish' };
 // What a person does when alone (people not listed pick the phone, the paper or a thought).
 // Anyone else, alone, mostly shows what's on their mind (their own emotes), and sometimes checks a phone.
@@ -1547,7 +1549,7 @@ class World {
       if (a.scene === 'fish' && a.sceneAng == null) { const L = LAKES[0]; a.sceneAng = Math.atan2(L.y - a.y, L.x - a.x); }
       if (a.scene) { a.moving = false; a.goal = null; a.ang = a.scene === 'fish' ? a.sceneAng : Math.PI / 2 - this.cam.ang; continue; }
       if (a.roam) {
-        if (a.buddy && (!this.actors[a.buddy] || (a.buddyT -= dt) <= 0)) { a.buddy = null; a.buddyCool = 40; }
+        if (a.buddy && (!this.actors[a.buddy] || (a.buddyT -= dt) <= 0)) { const B = this.actors[a.buddy]; if (B) B.buddyCool = PAIR.cool; a.buddy = null; a.buddyCool = PAIR.cool; }
         const L = a.follow ? this.actors[a.follow] : a.buddy ? this.actors[a.buddy] : null;
         if (!L) {   // walking alone: stop now and then to do something (the paper, the phone), then walk on
           if (a.pauseT > 0) { a.pauseT -= dt; a.moving = false; if (Math.hypot(p.x - a.x, p.y - a.y) < 28) a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
@@ -1559,7 +1561,7 @@ class World {
           // Follow like a string: aim for a point a few steps from the leader, on the follower's own side of them.
           // The target depends only on where the two of them are, never on which way the leader faces, so a leader
           // who turns around at the end of a path is simply walked past, never circled.
-          const k = a.follow ? a.slotK : 1, gap = 7 + 3 * k, dist = Math.hypot(L.x - a.x, L.y - a.y) || .01;
+          const k = a.follow ? a.slotK : 1, gap = a.follow ? 7 + 3 * k : 14, dist = Math.hypot(L.x - a.x, L.y - a.y) || .01;
           let mx = 0, my = 0;
           if (dist > gap) { const v = Math.min(dist - gap, (dist > 24 ? 60 : 34) * dt); mx = (L.x - a.x) / dist * v; my = (L.y - a.y) / dist * v; }
           for (const o of Object.values(this.actors)) if (o !== a && !o.scene) { const dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy); if (dd > 0 && dd < 6) { mx += dx / dd * 10 * dt; my += dy / dd * 10 * dt; } }   // don't stand on anyone
@@ -1568,7 +1570,7 @@ class World {
           continue;
         }
         this.stepRoute(a, 30, dt); a.moving = true;
-        for (const o of Object.values(this.actors)) if (o !== a && !o.scene) { const dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy); if (dd > 0 && dd < 5) { const nx = a.x + dx / dd * 8 * dt, ny = a.y + dy / dd * 8 * dt; if (this.walkable(nx, ny)) { a.x = nx; a.y = ny; } } }   // step aside instead of walking through someone
+        for (const o of Object.values(this.actors)) if (o !== a && !o.scene) { const dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy); if (dd > 0 && dd < 8) { const nx = a.x + dx / dd * 12 * dt, ny = a.y + dy / dd * 12 * dt; if (this.walkable(nx, ny)) { a.x = nx; a.y = ny; } } }   // step aside instead of walking through someone
         continue;
       }
       if (a.base === 'leprechaun') {
@@ -1609,7 +1611,10 @@ class World {
       if (a.buddy || a.buddyCool > 0) continue;
       const b = solo.find(o => o !== a && !o.buddy && !(o.buddyCool > 0) && o.buddy !== a.id && Math.hypot(o.x - a.x, o.y - a.y) < 24);
       if (!b || Object.values(this.actors).some(o => o.buddy === a.id)) continue;
-      a.buddy = b.id; a.buddyT = 20 + Math.random() * 18; a.pauseT = 0;   // a follows b
+      // One roll per meeting: most of the time they just pass by. Either way, neither looks for company again for a while.
+      const paired = Math.random() < PAIR.chance;
+      a.buddyCool = b.buddyCool = paired ? PAIR.cool : PAIR.cool * .4;
+      if (paired) { a.buddy = b.id; a.buddyT = PAIR.minT + Math.random() * (PAIR.maxT - PAIR.minT); a.pauseT = 0; }   // a follows b
     }
   }
   // act: 'chat' (with someone close by), a signature thing, or something to pass the time alone.

@@ -2,6 +2,13 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.21 · Less tagging along
+
+_2026-12-17 11:40_
+
+- **Changed:** People who roam walk together far less often: when two meet, they team up half the time, for 10 to 18 seconds, then neither does it again for over a minute. In a simulation, time spent walking together fell from about 36% to about 8%.
+- **Changed:** A walking partner trails a bit farther back, and people step further aside when they pass, so each one is easier to click.
+
 ## v1.20 · Developer mode off by default; Tom
 
 _2026-12-17 11:20_
