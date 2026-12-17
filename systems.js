@@ -24,7 +24,7 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const DAYS_IN_GAME = 14;
 
 // Spots are where things can be. Places are spots with activities.
-const SPOTS = ['dorm', 'library', 'mendoza', 'grotto', 'dining', 'gym', 'stadium', 'dome', 'basilica', 'washington', 'quad', 'taxi', 'roam'];
+const SPOTS = ['dorm', 'library', 'mendoza', 'grotto', 'dining', 'gym', 'stadium', 'dome', 'basilica', 'washington', 'quad', 'taxi', 'lake', 'roam'];
 
 // Activities. fx = change to stats. Each one uses up a time slot.
 // Optional keys: weekday (only that day), slots (only those time slots),
@@ -54,7 +54,7 @@ const PLACES = {
   m101: { name: 'Mendoza 101', blurb: 'A small office next to Mendoza: advisors, clubs and Maximizing Mendoza.',
     actions: [
       { id: 'advisor', label: 'See your advisor', special: 'advisor', fx: { grades: 3, happiness: 2, energy: -5 }, note: 'Your advisor looks at your week and tells you what matters most right now.' },
-      { id: 'maxmendoza', label: 'Enroll in Maximizing Mendoza', signup: 'maxmendoza', once: true, needsFlag: 'seat:maxmendoza', needsWhy: 'You need a seat first: ask Dean Wendelborn, outside Mendoza 101.' },
+      { id: 'maxmendoza', label: 'Enroll in Maximizing Mendoza', signup: 'maxmendoza', once: true, needsFlag: 'seat:maxmendoza', needsWhy: 'You need a seat first: ask Dean Wendelborn (mornings outside Mendoza 101, afternoon tea by South Dining Hall).' },
       { id: 'sibc', label: 'Join SIBC', note: 'Student International Business Council', signup: 'sibc' },
       { id: 'ubac', label: 'Join UBAC', note: 'Undergraduate Business Analytics Club', signup: 'ubac' },
     ] },
@@ -173,7 +173,7 @@ const NPCS = {
         { id: 'design', label: 'Ask what “design the system” means', fx: { grades: 3 }, reply: 'Write down the nouns, the numbers and the rules. If it works on paper, it will work on screen.' },
         { id: 'pm', label: 'Admit you’re Project Manager this week', fx: { social: 3, happiness: 2 }, reply: 'Then your job is to make everyone else successful. Start by listening.' } ] },
     ] },
-  ackermann: { faculty: true, name: 'Prof. Ackermann', about: 'Has a spreadsheet for his spreadsheets. Wanders campus early in the week with a little experiment about money and time. Patience, he says, is a skill.', title: 'Teaches finance; roams campus, Fridays outside Mendoza',
+  ackermann: { faculty: true, name: 'Prof. Ackermann', about: 'Has a spreadsheet for his spreadsheets. Wanders campus early in the week with a little experiment about money and time. Patience, he says, is a skill.', title: 'Teaches finance; roams campus, fishes at the lake on Fridays',
     quiz: { chance: 0.4, right: { grades: 4, happiness: 3 }, wrong: { happiness: -3 },
       rightReply: 'Exactly right.', wrongReply: a => `Close, but it\u2019s ${a}. Review chapter two.`,
       bank: [
@@ -181,7 +181,7 @@ const NPCS = {
         { q: 'A company\u2019s revenue minus its costs is its...', options: ['assets', 'profit', 'equity'], answer: 1 },
         { q: 'Higher expected return usually comes with...', options: ['lower risk', 'higher risk', 'no risk'], answer: 1 },
       ] },
-    schedule: ['roam', 'roam', 'roam', null], Friday: ['mendoza', 'mendoza', 'mendoza', null],   // roams all week; Fridays outside Mendoza (payday)
+    schedule: ['roam', 'roam', 'roam', null], Friday: ['lake', 'lake', 'lake', null],   // roams all week; Fridays he goes fishing at St. Mary's Lake (payday)
     convos: [
       { line: 'Time value of money: a dollar today beats a dollar tomorrow.', choices: [
         { id: 'intern', label: 'Ask about summer internships', fx: { social: 3, grades: 1 }, reply: 'Start your resume now. Recruiters remember the students who show up early.' },
@@ -289,8 +289,8 @@ const NPCS = {
         { q: 'You flip a fair coin and get 5 heads in a row. The next flip is heads with probability...', options: ['1/2', 'Less than 1/2, tails is due', '1/32'], answer: 0 },
         { q: 'A survey of only your friends is a problem because of...', options: ['Sampling bias', 'Too much data', 'Rounding'], answer: 0 },
       ] } },
-  wendelborn: { faculty: true, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Waits outside Mendoza 101, and somehow always has a seat saved for someone.', title: 'Advising questions outside Mendoza 101',
-    schedule: ['m101', 'm101', null, null],
+  wendelborn: { faculty: true, fullRewards: true, name: 'Dean Wendelborn', about: 'Has advised more undeclared students than anyone alive. Mornings outside Mendoza 101, afternoon tea under an umbrella by South Dining Hall, and somehow always a seat saved for someone.', title: 'Advising: Mendoza 101 mornings, tea by the dining hall afternoons',
+    schedule: ['m101', 'dining', null, null],   // afternoons: tea under an umbrella by South Dining Hall
     quiz: {
       right: { social: 4 }, wrong: { happiness: -2 },
       rightReply: 'Exactly. Come by anytime, and bring a friend.', wrongReply: a => `Not quite: ${a}. That\u2019s what advising is for.`,
@@ -1461,10 +1461,10 @@ for (const id in SIGNATURES) NPCS[id].offers = SIGNATURES[id].map(o => ({ ...o, 
 // Some are built on the spot (see Game.followUp), like Prof. Waddell's problem.
 const FOLLOW_UPS = {
   ackDeal: { title: 'Prof. Ackermann\u2019s offer', who: 'ackermann', default: 'now',
-    text: 'Would you take $10 today, or $15 on Friday? If you wait, come find me on Friday to collect. I\u2019m outside Mendoza all day on Fridays.',
+    text: 'Would you take $10 today, or $15 on Friday? If you wait, come find me on Friday to collect. Fridays I\u2019m fishing at St. Mary\u2019s Lake all day.',
     choices: [
       { id: 'now', label: 'Take $10 today', fx: { money: 10 }, flags: ['ack:took'], result: 'A bird in the hand. He hands you a ten and writes something in a tiny notebook.' },
-      { id: 'wait', label: 'Wait for $15 on Friday', fx: {}, flags: ['ack:wait'], result: 'He nods. \u201cFriday, then. Outside Mendoza.\u201d' } ] },
+      { id: 'wait', label: 'Wait for $15 on Friday', fx: {}, flags: ['ack:wait'], result: 'He nods. \u201cFriday, then. I\u2019ll be at the lake.\u201d' } ] },
   instaFocus: { title: 'What will your Instagram cover?', who: 'olsen', default: 'dorm',
     text: 'Prof. Olsen: \u201cPick one story to tell all week. Who is it for?\u201d',
     choices: [
@@ -2490,7 +2490,7 @@ class Game {
     }
     if (this.interning) { const done = this.internShifts.length, need = INTERNSHIP.shifts - done; out.push(`Your internship needs ${need} more shift${need > 1 ? 's' : ''}, and each takes two actions in a row. ${this.daysLeft - need <= 0 ? 'You have exactly enough days left, so don\u2019t skip one.' : `You have ${this.daysLeft} days to do it.`}`); }
     for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, need = G.days - c.progress.length, left = c.startDay + G.within - this.day; if (this.day >= c.startDay) out.push(`${c.def.name}: ${need} more library day${need > 1 ? 's' : ''} in the next ${left} days.${c.progress.includes(this.day) ? ' Today already counts.' : ' Study at the library today and it counts.'}`); }
-    if (this.ackPayday() && !this.flags.includes('ack:collected') && this.ackPayday() >= this.day) out.push(`Don\u2019t forget Prof. Ackermann\u2019s $15 ${this.ackPayday() === this.day ? 'today' : 'on Friday'}: he\u2019s outside Mendoza all day.`);
+    if (this.ackPayday() && !this.flags.includes('ack:collected') && this.ackPayday() >= this.day) out.push(`Don\u2019t forget Prof. Ackermann\u2019s $15 ${this.ackPayday() === this.day ? 'today' : 'on Friday'}: he\u2019s fishing at St. Mary\u2019s Lake all day.`);
     const low = STATS.filter(k => k !== 'grades' && k !== 'energy' && this.student.stats[k] < 30);
     if (low.length) out.push(`Your ${low.map(k => STAT_LABEL[k]).join(' and ')} ${low.length > 1 ? 'are' : 'is'} low. Fix that before it ends your semester.`);
     if (!out.length) out.push('You\u2019re on track. Try something new this week.');
@@ -2570,7 +2570,7 @@ class Game {
   offerNote(o) {
     const nights = DAYS_IN_GAME - this.day + 1;
     if (o.key === 'reed.fund') return `Start today: about $${3 * nights} back by day ${DAYS_IN_GAME} (net ${3 * nights - 20 >= 0 ? '+' : '\u2212'}$${Math.abs(3 * nights - 20)}). Every day you wait, it earns $3 less.`;
-    if (o.key === 'ackermann.deal') return 'Mondays to Thursdays only. Waiting pays $5 more: collect it outside Mendoza on Friday.';
+    if (o.key === 'ackermann.deal') return 'Mondays to Thursdays only. Waiting pays $5 more: collect it at St. Mary\u2019s Lake on Friday, where he goes fishing.';
     if (o.lastDay) return this.day > o.lastDay ? 'Too late to finish it this semester.' : `Last day to start: day ${o.lastDay}${o.lastDay === this.day ? ' (today!)' : ''}.`;
     return '';
   }
@@ -2661,7 +2661,7 @@ class Game {
     }
     if (this.ackPayday() === this.day && !this.flags.includes('ack:collected') && !this.flags.includes('ack:missed')) {
       this.flags.push('ack:missed');
-      this.write('You never went to see Prof. Ackermann outside Mendoza today, so the $15 is gone. A promise only pays if you show up to collect it.', {}, 'bad');
+      this.write('You never went to see Prof. Ackermann at the lake today, so the $15 is gone. A promise only pays if you show up to collect it.', {}, 'bad');
     }
     this.commitments = this.commitments.filter(c => !c.done);
     for (const id of this.items) if (ITEMS[id] && ITEMS[id].nightly) this.write(`Wearing ${ITEMS[id].name}.`, this.student.apply(ITEMS[id].nightly));

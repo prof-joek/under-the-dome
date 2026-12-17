@@ -2,6 +2,17 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.13 · Campus comes alive
+
+_2026-12-17 10:40_
+
+- **New:** People do things when you are not talking to them: chat (with a picture of what is on their mind), laugh, read the paper, check their phone or think.
+- **New:** People who roam stop now and then, and two who meet sometimes walk on together.
+- **New:** Signature scenes: Prof. Ackermann fishes at St. Mary’s Lake on Fridays (collect his deal there); Dean Wendelborn takes afternoon tea under an umbrella by South Dining Hall; Prof. Ke codes at a table in the afternoon.
+- **New:** Coach Freeman plays catch with whoever is near; Prof. Waddell plays tennis; Prof. Reed reads a pink financial paper with a little stock chart; Prof. Battalio reads the paper; Prof. Olsen checks his phone; the Leprechaun dances a jig.
+- **New:** Character creator with Body, Clothes and Extras tabs: seven hairstyles, pants, shorts or a skirt in six colors, a cap, beanie or bucket hat in six colors, glasses or sunglasses, and a backpack.
+- **Bug fixed:** A comment in the new lake code swallowed the next line, so the page stopped loading. Caught by the screenshot check before it shipped.
+
 ## v1.12 · Change log
 
 _2026-12-17 10:20_

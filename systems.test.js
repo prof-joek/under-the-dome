@@ -684,7 +684,7 @@ test('Prof. Ackermann: $10 today or $15 on Friday, if you find him', () => {
   assert.ok(g.talk('ackermann', 'deal', 'roam').ok); assert.ok(g.chooseStory('wait').ok); assert.strictEqual(g.ackPayday(), 5);
   const top = x => { x.student.stats = { energy: 90, happiness: 90, health: 90, money: 50, social: 90, grades: 90 }; };
   for (let d = 0; d < 4; d++) { top(g); g.slot = DL.NIGHT; g.sleep('sleep7'); }
-  assert.ok(g.npcsPresent().some(p => p.id === 'ackermann' && p.spot === 'mendoza'), 'outside Mendoza on Friday'); const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'mendoza').ok); assert.strictEqual(g.student.stats.money, m + 15);
+  assert.ok(g.npcsPresent().some(p => p.id === 'ackermann' && p.spot === 'lake'), 'fishing at the lake on Friday'); const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'lake').ok); assert.strictEqual(g.student.stats.money, m + 15);
   const h = new Game({ randomEvents: false, everyone: true, seed: 2 }); h.talk('ackermann', 'deal', 'roam'); h.chooseStory('wait');
   for (let d = 0; d < 5; d++) { top(h); h.slot = DL.NIGHT; h.sleep('sleep7'); }
   assert.ok(h.flags.includes('ack:missed'), 'missing Friday forfeits it');

@@ -36,8 +36,13 @@ function doPost(e) {
     if (!(d.grade >= 0 && d.grade <= 100 && d.bucket >= 0 && d.bucket <= 20 && d.days >= 0 && d.days <= 14)) return json_({ ok: false, error: 'Out of range.' });
     if (d.score !== expectedScore_(d)) return json_({ ok: false, error: 'Score does not add up.' });
     const look = {};
-    for (const k of ['shirt', 'hair', 'skin']) if (Number.isInteger(raw.look && raw.look[k])) look[k] = raw.look[k] & 0xffffff;
+    for (const k of ['shirt', 'hair', 'skin', 'pants', 'hatColor', 'pack']) if (Number.isInteger(raw.look && raw.look[k])) look[k] = raw.look[k] & 0xffffff;
     if (d.look.long) look.long = 1;
+    if (d.look.glasses) look.glasses = 1;
+    if (d.look.shades) look.shades = 1;
+    // style choices: only names from the game's own lists are kept
+    const pick = (k, ok) => { if (ok.indexOf(raw.look && raw.look[k]) >= 0) look[k] = raw.look[k]; };
+    pick('hs', ['short', 'long', 'bob', 'bun', 'pony', 'curly', 'buzz']); pick('bottom', ['pants', 'shorts', 'skirt']); pick('hat', ['none', 'cap', 'beanie', 'bucket']);
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {

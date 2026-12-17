@@ -529,6 +529,13 @@ function bush(seed, flower) { const v = new Vox(10, 10, 6); v.ell(5, 5, 1, 4.5, 
 };
 const AVATAR_OPTIONS = {
   shirt: [0x0c2340, 0xc99700, 0x2f8f3e, 0xf0ede4, 0xc8442f, 0x8a8f99],
+  pants: [0x3a5a8a, 0x2b2b33, 0xc9b88f, 0x8a8f99, 0x2f6f3e, 0x7a2a3a],
+  hatColor: [0x0c2340, 0xc99700, 0x2f8f3e, 0xf0ede4, 0xc8442f, 0x2b2b33],
+  pack: [0x0c2340, 0xc99700, 0x2f8f3e, 0xc8442f, 0x6a4a9a],
+  hairstyles: [['short', 'Short'], ['long', 'Long'], ['bob', 'Bob'], ['bun', 'Bun'], ['pony', 'Ponytail'], ['curly', 'Curly'], ['buzz', 'Buzz']],
+  bottoms: [['pants', 'Pants'], ['shorts', 'Shorts'], ['skirt', 'Skirt']],
+  hats: [['none', 'None'], ['cap', 'Cap'], ['beanie', 'Beanie'], ['bucket', 'Bucket']],
+  eyes: [['none', 'None'], ['glasses', 'Glasses'], ['shades', 'Sunglasses']],
   hair:  [0x1d1b1f, 0x5a3a24, 0xd9b45a, 0xb34a2a, 0x8a8a90, 0x2f4f8a],
   skin:  [0xf3d0b0, 0xe0b088, 0xb07a4e, 0x6e4630],
 };
@@ -537,12 +544,21 @@ const AVATAR_OPTIONS = {
 function mixC(a, b, t) { const m = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return (m(16) << 16) | (m(8) << 8) | m(0); }
 function vPerson(L, frame) { return vPersonCore(L, frame); }
 function vPersonCore(L, frame) {
+  // the player's own choices (hat style and color, hairstyle) become the same parts the townsfolk use
+  if (L.hat && L.hat !== 'none') L = { ...L, ...(L.hat === 'cap' ? { cap: L.hatColor, brim: shade(L.hatColor, .8) } : L.hat === 'beanie' ? { beanie: L.hatColor, cuff: shade(L.hatColor, .85), pom: 0xf0ede4 } : { bucket: L.hatColor }) };
+  const hs = L.hs || (L.long ? 'long' : 'short');
   const v = new Vox(9, 13, 25), step = frame === 1 ? 1 : frame === 2 ? -1 : 0, b = L.big ? 1 : 0, INK = 0x1b1b20;
   const corners = (x0, y0, x1, y1, z0, z1) => { for (let z = z0; z < z1; z++) for (const x of [x0, x1 - 1]) for (const y of [y0, y1 - 1]) v.del(x, y, z); };
   // short legs and round shoes
-  for (const [y0, s] of [[4, step], [7, -step]]) { v.box(3 + s, y0, 1, 5 + s, y0 + 2, 4, L.pants); v.box(3 + s, y0, 0, 6 + s, y0 + 2, 1, L.shoes); }
+  const legs = L.bottom === 'skirt' || L.bottom === 'shorts' ? L.skin : L.pants;
+  for (const [y0, s] of [[4, step], [7, -step]]) { v.box(3 + s, y0, 1, 5 + s, y0 + 2, 4, legs); if (L.bottom === 'shorts') v.box(3 + s, y0, 3, 5 + s, y0 + 2, 4, L.pants); v.box(3 + s, y0, 0, 6 + s, y0 + 2, 1, L.shoes); }
   // a soft, rounded body (football players are a size bigger)
   v.box(2, 3 - b, 4, 6, 10 + b, 10, L.shirt); corners(2, 3 - b, 6, 10 + b, 9, 10);
+  if (L.bottom === 'skirt') { v.box(2, 3, 4, 6, 10, 6, L.pants); v.box(1, 2, 2, 7, 11, 4, L.pants); corners(1, 2, 7, 11, 2, 4); }   // a skirt from the waist, flaring out at the hem
+  if (L.pack) {   // a backpack on the back (-x), with shoulder straps and a front pocket
+    const P = L.pack, D = shade(P, .72); v.box(0, 4, 4, 2, 9, 10, P); v.box(0, 5, 5, 1, 8, 8, D); v.set(0, 6, 9, D);
+    for (const y of [4, 8]) { v.box(2, y, 9, 6, y + 1, 10, D); v.set(5, y, 8, D); }
+  }
   if (L.trumpet) {   // arms forward, playing
     for (const y of [2, 10]) { v.box(3, y, 7, 7, y + 1, 9, L.shirt); v.set(7, y, 8, L.gloves || L.skin); }
     const T = L.trumpet; v.box(6, 6, 10, 9, 7, 11, T); v.box(8, 5, 9, 9, 8, 12, T); v.set(7, 6, 10, shade(T, .75));
@@ -560,18 +576,30 @@ function vPersonCore(L, frame) {
   for (const y of [4, 8]) { v.set(6, y, 12, INK); v.set(6, y, 13, INK); }
   v.set(6, 3, 11, cheek); v.set(6, 9, 11, cheek);
   v.set(6, 6, 11, L.ghost ? shade(L.skin, .8) : mixC(L.skin, 0x8a2f3a, .55));
-  if (L.glasses) { const G = 0x4a4652; for (const y of [3, 5, 7, 9]) v.set(6, y, 13, G); v.set(6, 6, 13, G); for (const y of [4, 8]) v.set(6, y, 14, G); }   // thin frames around the eyes
+  if (L.shades) { for (const y0 of [3, 7]) v.box(6, y0, 12, 7, y0 + 3, 14, INK); v.set(6, 6, 13, INK); v.set(6, 4, 13, 0x5a6a80); v.set(6, 8, 13, 0x5a6a80); }   // sunglasses
+  else if (L.glasses) { const G = 0x4a4652; for (const y of [3, 5, 7, 9]) v.set(6, y, 13, G); v.set(6, 6, 13, G); for (const y of [4, 8]) v.set(6, y, 14, G); }   // thin frames around the eyes
   // hair
   if (L.bald) { v.box(1, 2, 12, 3, 11, 15, L.hair); v.box(1, 2, 12, 5, 3, 14, L.hair); v.box(1, 10, 12, 5, 11, 14, L.hair); }
+  else if (hs === 'buzz') { v.box(1, 2, 16, 7, 11, 17, L.hair); v.box(1, 2, 12, 2, 11, 16, L.hair); v.box(1, 2, 14, 5, 3, 16, L.hair); v.box(1, 10, 14, 5, 11, 16, L.hair); }   // close-cropped
+  else if (hs === 'curly') {   // a big round cloud of curls
+    const top = L.cap || L.beanie || L.bucket ? 16 : 19;   // flatter under a hat
+    v.box(0, 1, 15, 6, 12, top, L.hair); v.box(0, 1, 10, 2, 12, 16, L.hair); v.box(1, 1, 11, 6, 2, 16, L.hair); v.box(1, 11, 11, 6, 12, 16, L.hair);
+    for (const y of [3, 5, 7, 9]) v.set(6, y, 15, L.hair);   // curls falling over the forehead
+    corners(0, 1, 6, 12, 15, top); if (top > 17) for (const [y, z] of [[3, 18], [6, 18], [9, 18], [1, 17], [11, 17]]) v.del(0, y, z);
+  }
   else {
     v.box(1, 2, 15, 7, 11, 17, L.hair); v.box(1, 2, 11, 3, 11, 16, L.hair);
     v.box(1, 2, 13, 6, 3, 16, L.hair); v.box(1, 10, 13, 6, 11, 16, L.hair);
     v.set(6, 3, 14, L.hair); v.set(6, 4, 14, L.hair); v.set(6, 9, 14, L.hair);   // side-swept bangs
   }
-  if (L.long) { v.box(0, 2, 7, 2, 11, 16, L.hair); v.box(2, 1, 9, 6, 2, 15, L.hair); v.box(2, 11, 9, 6, 12, 15, L.hair); }
+  if (hs === 'long') { v.box(0, 2, 7, 2, 11, 16, L.hair); v.box(2, 1, 9, 6, 2, 15, L.hair); v.box(2, 11, 9, 6, 12, 15, L.hair); }
+  if (hs === 'bun' && !(L.cap || L.beanie || L.bucket)) { v.box(2, 5, 17, 5, 8, 20, L.hair); corners(2, 5, 5, 8, 19, 20); }     // a top bun
+  if (hs === 'pony') { v.box(0, 5, 9, 1, 8, 15, L.hair); v.box(0, 5, 14, 2, 8, 16, L.hair); v.set(0, 6, 8, L.hair); }   // a ponytail down the back
+  if (hs === 'bob') { v.box(1, 1, 10, 6, 2, 15, L.hair); v.box(1, 11, 10, 6, 12, 15, L.hair); v.box(0, 2, 10, 2, 11, 16, L.hair); }   // chin-length
   if (L.beard) { v.box(5, 3, 10, 7, 10, 12, L.beard); v.set(6, 6, 11, shade(L.beard, .8)); }
-  corners(1, 2, 7, 11, 10, 17);
+  if (hs !== 'curly') corners(1, 2, 7, 11, 10, 17);
   // hats
+  if (L.bucket) { v.box(0, 1, 15, 8, 12, 16, L.bucket); corners(0, 1, 8, 12, 15, 16); v.box(1, 2, 16, 7, 11, 18, L.bucket); corners(1, 2, 7, 11, 17, 18); v.box(1, 2, 16, 7, 11, 17, shade(L.bucket, .8)); }
   if (L.cap) { v.box(1, 2, 15, 7, 11, 18, L.cap); corners(1, 2, 7, 11, 17, 18); v.box(7, 3, 15, 8, 10, 16, L.brim || L.cap); if (L.capLogo) v.set(6, 6, 16, L.capLogo); }
   if (L.beanie) {
     v.box(1, 2, 16, 7, 11, 19, L.beanie); corners(1, 2, 7, 11, 18, 19); if (L.stripe) v.box(1, 2, 17, 7, 11, 18, L.stripe);
@@ -595,6 +623,117 @@ function vDog(L, frame) {
   return v;
 }
 const _people = {};
+// ---------- idle life: who does what ----------
+// Scenes: a person at one spot who stays put and does something there.
+const SCENES = { 'joe@mendoza@1': 'desk', 'wendelborn@dining': 'tea', 'ackermann@lake': 'fish' };
+// What a person does when alone (people not listed pick the phone, the paper or a thought).
+const SIGNATURE_ACT = {
+  joe: 'laptop', reed: 'paper', freeman: 'football', waddell: 'tennis',
+  battalio: (t, h) => Math.floor((t + h) / 9) % 4 === 3 ? 'think' : 'paper',     // the paper, most of the time
+  olsen: (t, h) => Math.floor((t + h) / 8) % 2 ? 'phone' : null,                  // sometimes the phone
+};
+const human = L => !!L && !L.ghost && !L.animal;
+const isPack = a => !!(a && a.id && a.id.includes('#'));
+const hashStr = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 997;
+function line(ctx, x0, y0, x1, y1, col) {   // a one-pixel line
+  ctx.fillStyle = col; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);
+}
+function bubble(ctx, x, y, w, h) {   // a white speech or thought bubble with a dark edge
+  ctx.fillStyle = '#1b1d24'; ctx.fillRect(x, y - 1, w, 1); ctx.fillRect(x, y + h, w, 1); ctx.fillRect(x - 1, y, 1, h); ctx.fillRect(x + w, y, 1, h);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#1b1d24'; ctx.fillRect(x + 1, y + h + 1, 1, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y + h, 1, 1);
+}
+const FONT3 = { H: '101101111101101', A: '010101111101101', '?': '110001010000010', '$': '011110010011110', '{': '011010110010011', '}': '110010011010110', '<': '001010100010001', '>': '100010001010100', '/': '001001010100100', '1': '010110010010111', '0': '010101101101010', '!': '010010010000010' };
+function glyph(ctx, s, x, y, col) { ctx.fillStyle = col; [...s].forEach((ch, i) => { const g = FONT3[ch]; if (g) for (let k = 0; k < 15; k++) if (g[k] === '1') ctx.fillRect(x + i * 4 + k % 3, y + Math.floor(k / 3), 1, 1); }); }
+function heart(ctx, x, y, ph) { ctx.globalAlpha = 1 - ph; ctx.fillStyle = '#ff5a8a'; ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x - 1 + 1, y + 1, 3, 1); ctx.fillRect(x + 1, y + 2, 1, 1); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 3, y, 1, 1); ctx.fillRect(x - 1, y + 1, 5, 1); ctx.globalAlpha = 1; }
+function codeBits(ctx, x, y, t, h, many) {   // bits of code floating up: { } </> 01
+  const bits = ['{}', '</>', '01', '$'];
+  for (let k = 0; k < (many ? 2 : 1); k++) { const ph = (t * .45 + k / 2 + h * .01) % 1, s = bits[(Math.floor(t * .45 + k / 2 + h) + k) % bits.length];
+    ctx.globalAlpha = Math.min(1, (1 - ph) * 1.6); glyph(ctx, s, Math.round(x + 2 + Math.sin(ph * 5 + k * 3) * 3 - s.length * 2), Math.round(y - ph * 12), k ? '#e2b52a' : '#5ee08a'); }
+  ctx.globalAlpha = 1;
+}
+// ---------- moods: little pictures in a speech bubble, so you can tell who is talking about what ----------
+const PAL = { k: '#1b1d24', g: '#2f9d55', G: '#5ee08a', r: '#d8402f', y: '#e2b52a', Y: '#ffd257', b: '#1f5fae', B: '#7fd0ff', s: '#8a8f99', n: '#7a4524', N: '#c98a4a', p: '#ff5a8a', o: '#e8b04a', w: '#ffffff', v: '#3b3e48', m: '#c8322a' };
+const ICONS = {
+  computer: ['.kkkkkkk', '.kGGGGGk', '.kGkGGGk', '.kkkkkkk', '...sss..'],
+  code: ['.k.....k.', 'k..gGg..k', 'k.......k', 'k..gGg..k', '.k.....k.'],
+  money: ['.ggg.', 'g.g..', '.ggg.', '..g.g', '.ggg.'],
+  fish: ['...ss...', '.ssssss.s', 'sksssssss', '.ssssss.s', '...ss...'],
+  hourglass: ['yyyyy', '.kYk.', '..Y..', '.kYk.', 'yyyyy'],
+  football: ['..nnnnn..', '.nnwnwnn.', 'nnwwwwwnn', '.nnnnnnn.', '..nnnnn..'],
+  star: ['...y...', '..yYy..', 'yyyyyyy', '.yyYyy.', '.yy.yy.'],
+  heart: ['.pp.pp.', 'ppppppp', '.ppppp.', '..ppp..', '...p...'],
+  dome: ['...y...', '..yYy..', '.yyyyy.', '.sksks.', 'sssssss'],
+  sun: ['y.y.y', '.YYY.', 'yYYYy', '.YYY.', 'y.y.y'],
+  candle: ['..o..', '..Y..', '.NNN.', '.NNN.', 'sssss'],
+  briefcase: ['..kkk..', 'nnnnnnn', 'nnnyynn', 'nnnnnnn', 'nnnnnnn'],
+  bulb: ['.YYY.', 'YYYYY', 'YYYYY', '.YYY.', '.sss.'],
+  camera: ['.kk....', 'kkkkkkk', 'kksBskk', 'kkkkkkk'],
+  up: ['....ggg', '.....gg', '...g.g.', 'g.g....', '.g.....'],
+  down: ['r......', '.r.r...', '...r.r.', '.....rr', '....rrr'],
+  globe: ['.bgb.', 'bgggb', 'bbgbb', 'bgbbb', '.bbb.'],
+  calculator: ['kkkkk', 'kGGGk', 'ksksk', 'ksksk', 'kkkkk'],
+  bell: ['...bb...', '..b..b..', '.b....b.', 'b......b', 'kkkkkkkk'],
+  bars: ['......r', '....g.r', '..b.g.r', '..b.g.r', 'kkkkkkk'],
+  tea: ['.s.s..', 'yyyyy.', 'wwwwwk', 'wwwww.', '.sss..'].map(r => r.replace(/w/g, 'B')),
+  book: ['bbb.mmm', 'bsb.msm', 'bbbkmmm', 'bbb.mmm'],
+  question: ['.bbb.', 'b...b', '..bb.', '.....', '..b..'],
+  aplus: ['.m......', 'm.m..g..', 'mmm.ggg.', 'm.m..g..', 'm.m.....'],
+  ticket: ['yyyyyyy', 'yykykyy', 'yyyyyyy'],
+  coffee: ['.s.s..', '......', 'nnnnn.', 'NNNNNk', 'NNNNN.', '.NNN..'],
+  note: ['..kkkk', '..k..k', '..k..k', 'kkk.kk', 'kk..kk'],
+  pizza: ['ooooooo', '.oroor.', '..ooo..', '..oro..', '...o...'],
+  tube: ['.s.', '.s.', 'sGs', 'sGs', '.s.'],
+  clover: ['.gg.gg.', 'gGgggGg', '.gg.gg.', 'gGg.gGg', '.gg.gg.', '...g...'],
+  ha: null,   // drawn as letters
+};
+// What each person has on their mind (anyone not listed: everyday student things).
+const MOODS = {
+  joe: ['computer', 'code', 'computer', 'bulb'], waddell: ['bell', 'bars', 'bell', 'question'], reed: ['up', 'down', 'up', 'money'],
+  leprechaun: ['clover'], ackermann: ['money', 'hourglass', 'fish'], freeman: ['football', 'star', 'football'],
+  fatherbob: ['dome', 'heart', 'sun'], fatherpete: ['candle', 'heart', 'sun'], tommendoza: ['briefcase', 'money', 'bulb'],
+  olsen: ['camera', 'heart', 'star'], angst: ['globe', 'bulb', 'heart'], cdonovan: ['calculator', 'money', 'book'],
+  wendelborn: ['tea', 'book', 'star'], battalio: ['question', 'aplus', 'bulb'], usher: ['ticket', 'football'],
+  ndpd: ['star', 'coffee'], uscfan: ['football', 'question'], miamifan: ['football', 'sun'], bandmember: ['note', 'note', 'football'],
+  roommate: ['pizza', 'tube', 'coffee', 'book'], footballers: ['football', 'pizza', 'star'], irishguard: ['note', 'clover'], montana: ['football', 'star'],
+};
+const EVERYDAY = ['heart', 'coffee', 'pizza', 'sun', 'book', 'football'];
+const THINK_ICONS = ['question', 'bulb', 'football', 'coffee', 'pizza', 'money'];
+function mood(base, t, h) { const L = MOODS[base] || EVERYDAY; return L[(Math.floor((t + h) / 3.1) + h) % L.length]; }
+// A speech bubble just big enough for one little picture. x, y: the bubble's bottom-left, above the speaker's head.
+function moodBubble(ctx, x, y, name) {
+  const rows = ICONS[name] || ICONS.question, w = Math.max(...rows.map(r => r.length)), hh = rows.length;
+  bubble(ctx, x, y - hh - 3, w + 3, hh + 2);
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (PAL[ch]) { ctx.fillStyle = PAL[ch]; ctx.fillRect(x + 2 + i, y - hh - 2 + j, 1, 1); } }));
+}
+// A newspaper held up to read, with a masthead, a headline, a photo and columns. Now and then a page turns.
+// From behind (away) you see the inside pages around the reader's head. Prof. Reed reads a salmon-pink financial paper.
+function drawPaper(ctx, x, y, t, h, away, pink, skin) {
+  const P = pink ? '#f6d2bd' : '#f3efe2', D = pink ? '#d9ad97' : '#d3ccb6', INK = '#3b3e48', L = '#8f8a7c', X = x - 8, Y = y - 16 + ((Math.floor(t * 1.1 + h) % 6) === 0 ? -1 : 0);
+  const R = (a, b, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, hh); };
+  R(X - 1, Y - 1, 19, 11, '#2a2630');                 // a dark edge so it reads against grass and stone
+  R(X, Y, 17, 9, P); R(X + 8, Y, 1, 9, D);             // the two pages and the fold
+  if (!away) {   // the front page, facing us
+    R(X + 1, Y + 1, 7, 1, INK); R(X + 9, Y + 1, 7, 1, INK);                      // the masthead runs across both halves
+    R(X + 1, Y + 3, 4, 3, pink ? '#2f9d55' : '#6f8fb0'); if (pink) { R(X + 1, Y + 5, 1, 1, '#d8402f'); R(X + 3, Y + 3, 1, 1, '#f6d2bd'); }   // a photo (or Reed's chart)
+    R(X + 6, Y + 3, 2, 1, L); R(X + 6, Y + 5, 2, 1, L); R(X + 1, Y + 7, 6, 1, L);
+    R(X + 9, Y + 3, 6, 1, INK); for (const r of [5, 6, 7]) R(X + 9, Y + r, r === 7 ? 4 : 6, 1, L);   // a headline and columns
+  } else for (const r of [1, 3, 4, 5, 6, 7]) { R(X + 1, Y + r, r === 1 ? 5 : 7, 1, L); R(X + 9, Y + r, r === 7 ? 4 : 7, 1, L); }
+  // a page turning: the right page lifts, crosses over and lands on the left
+  const f = ((t + h * .37) % 8) / .7;
+  if (f < 1) { const w = Math.round(Math.abs(Math.cos(f * Math.PI)) * 8), left = f > .5; R(left ? X + 8 - w : X + 9, Y - 1, w, 10, '#2a2630'); R(left ? X + 8 - w : X + 9, Y, Math.max(0, w - (left ? 0 : 1)), 9, '#fbf8ee'); }
+  const S = '#' + ((skin >>> 0) & 0xffffff).toString(16).padStart(6, '0');   // two hands holding it
+  R(X - 1, Y + 4, 2, 2, S); R(X + 16, Y + 4, 2, 2, S);
+}
+// Little thoughts: a question mark, a light bulb, a football, a coffee, a slice of pizza, money.
+const THINK = [
+  (c, x, y) => glyph(c, '?', x + 1, y, '#1f5fae'),
+  (c, x, y) => { c.fillStyle = '#ffd257'; c.fillRect(x + 1, y, 3, 3); c.fillRect(x, y + 1, 5, 2); c.fillStyle = '#8a8f99'; c.fillRect(x + 1, y + 4, 3, 1); },
+  (c, x, y) => { c.fillStyle = '#7a4524'; c.fillRect(x, y + 2, 5, 2); c.fillRect(x + 1, y + 1, 3, 4); c.fillStyle = '#fff'; c.fillRect(x + 2, y + 2, 1, 2); },
+  (c, x, y) => { c.fillStyle = '#f4f0e2'; c.fillRect(x, y + 1, 4, 4); c.fillRect(x + 4, y + 2, 1, 2); c.fillStyle = '#6b4426'; c.fillRect(x, y + 1, 4, 1); },
+  (c, x, y) => { c.fillStyle = '#e8b04a'; c.fillRect(x, y, 5, 1); c.fillRect(x + 1, y + 1, 3, 1); c.fillRect(x + 1, y + 2, 3, 1); c.fillRect(x + 2, y + 3, 1, 2); c.fillStyle = '#d8402f'; c.fillRect(x + 1, y + 1, 1, 1); c.fillRect(x + 3, y + 2, 1, 1); },
+  (c, x, y) => glyph(c, '$', x + 1, y, '#2f9d55'),
+];
 function personModel(key, look, frame) {
   const k = key + ':' + frame;
   return _people[k] || (_people[k] = (look.animal === 'dog' ? vDog(look, frame) : vPerson(look, frame)).toModel({ N: 1 }));
@@ -1099,6 +1238,14 @@ class World {
 
   // ---------- spots: where the systems layer says people are ----------
   spotPos(spot, index) {
+    if (spot === 'lake') {   // the shore of St. Mary's Lake, nearest the Grotto path, one step back from the water
+      const L = LAKES[0], g = PATH_NODES.grotto; let best = null;
+      for (let k = 0; k < 72; k++) { const t = k / 72 * TAU, x = L.x + Math.cos(t) * L.rx * 1.06, y = L.y + Math.sin(t) * L.ry * 1.1;
+        if (!this.walkable(x, y) || BUILDINGS.some(b => Math.hypot(x - b.x, y - b.y) < 55)) continue;   // well clear of the Grotto
+        const d = Math.hypot(x - g[0], y - g[1]) * .3 + (1 - Math.sin(t)) * 60;   // the south shore, so the water is in front of him
+        if (!best || d < best.d) best = { x, y, d, t }; }
+      return best ? [best.x + index * 14, best.y] : [L.x, L.y + L.ry + 8];
+    }
     if (spot === 'quad') { const a = index * 2.1; return [QUAD[0] + Math.cos(a) * 28, QUAD[1] + 18 + Math.sin(a) * 10]; }
     const b = BUILDINGS.find(b => b.place === spot), OFF = SPOT_OFFSETS_AT[spot] || SPOT_OFFSETS, o = OFF[index % OFF.length];
     let x = b.door[0] + o[0], y = b.door[1] + o[1] + Math.floor(index / OFF.length) * 14;
@@ -1154,6 +1301,7 @@ class World {
         const lead = group && members[0].key !== m.key ? members[0].key : null, L = lead && this.actors[lead];
         if (L && p.spot === 'roam') { x = L.x - 6 * (members.indexOf(m)); y = L.y + 4 * (members.indexOf(m)); }   // start beside the leader
         a = this.actors[m.key] = { id: m.key, base: p.id, name: m.name, look, spot: p.spot, roam: p.spot === 'roam', node: startNode, x, y, home: [x, y], idleT: 2 + Math.random() * 6, ang: Math.PI / 2, step: 0, moving: false, legendary, follow: lead, slotK: members.indexOf(m) };
+        // a few people have a scene of their own at one spot: they stay put and do their thing
         if (!a.roam) this.poof(x, y, legendary ? '#ffd257' : look.ghost ? '#cfe6ff' : '#f2d24a');
         if (legendary) for (let k = 0; k < 3; k++) this.poof(x, y, ['#ffe9a0', '#ffc43a', '#fff6d8'][k]);
       }
@@ -1320,12 +1468,20 @@ class World {
     // NPCs: face the player when close; the leprechaun hops around the quad; the ghost floats
     for (const id in this.actors) {
       const a = this.actors[id];
+      a.scene = SCENES[a.base + '@' + a.spot + '@' + this.slot] || SCENES[a.base + '@' + a.spot] || null;   // (this.slot: the time of day, from the last draw)
+      if (a.scene === 'fish' && a.sceneAng == null) { const L = LAKES[0]; a.sceneAng = Math.atan2(L.y - a.y, L.x - a.x); }
+      if (a.scene) { a.moving = false; a.goal = null; a.ang = a.scene === 'fish' ? a.sceneAng : Math.PI / 2 - this.cam.ang; continue; }
       if (a.roam) {
-        const L = a.follow && this.actors[a.follow];
+        if (a.buddy && (!this.actors[a.buddy] || (a.buddyT -= dt) <= 0)) { a.buddy = null; a.buddyCool = 40; }
+        const L = a.follow ? this.actors[a.follow] : a.buddy ? this.actors[a.buddy] : null;
+        if (!L) {   // walking alone: stop now and then to do something (the paper, the phone), then walk on
+          if (a.pauseT > 0) { a.pauseT -= dt; a.moving = false; if (Math.hypot(p.x - a.x, p.y - a.y) < 28) a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
+          if ((a.walkT = (a.walkT == null ? 6 + Math.random() * 14 : a.walkT) - dt) <= 0) { a.walkT = 14 + Math.random() * 18; a.pauseT = 5 + Math.random() * 6; }
+        }
         const close = Math.hypot(p.x - a.x, p.y - a.y) < 28 || (L && Math.hypot(p.x - L.x, p.y - L.y) < 28);
         if (close) { a.moving = false; a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
         if (L) {   // walk a step behind and beside the leader, as a pack
-          const back = L.ang + Math.PI, side = a.slotK % 2 ? 1 : -1, gx = L.x + Math.cos(back) * 7 * a.slotK + Math.cos(L.ang + Math.PI / 2) * 5 * side, gy = L.y + Math.sin(back) * 7 * a.slotK + Math.sin(L.ang + Math.PI / 2) * 5 * side;
+          const k = a.follow ? a.slotK : 1, back = L.ang + Math.PI, side = k % 2 ? 1 : -1, gx = L.x + Math.cos(back) * 7 * k + Math.cos(L.ang + Math.PI / 2) * 5 * side, gy = L.y + Math.sin(back) * 7 * k + Math.sin(L.ang + Math.PI / 2) * 5 * side;
           const dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy);
           if (d > 1) { const v = Math.min(d, (d > 20 ? 60 : 34) * dt); a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); a.moving = true; a.step += dt * 5; } else { a.moving = L.moving; a.ang = L.ang; }
           continue;
@@ -1334,6 +1490,9 @@ class World {
         continue;
       }
       if (a.base === 'leprechaun') {
+        // every few seconds he stops for a jig
+        if (a.dance > 0) { a.dance -= dt; a.moving = false; if (a.dance <= 0) a.danceIn = 4 + Math.random() * 5; continue; }
+        if ((a.danceIn = (a.danceIn == null ? 2 : a.danceIn) - dt) <= 0) { a.dance = 2.6 + Math.random() * 1.4; continue; }
         if (!a.goal || Math.hypot(a.goal[0] - a.x, a.goal[1] - a.y) < 2) { const t = this.time * .7 + Math.random() * 6; a.goal = [QUAD[0] + Math.cos(t) * 40, QUAD[1] + 4 + Math.sin(t) * 26]; }
         const near = Math.hypot(p.x - a.x, p.y - a.y) < 26;
         if (!near) { const dx = a.goal[0] - a.x, dy = a.goal[1] - a.y, d = Math.hypot(dx, dy), nx = a.x + dx / d * 26 * dt, ny = a.y + dy / d * 26 * dt; if (this.walkable(nx, ny)) { a.x = nx; a.y = ny; } else a.goal = null; a.ang = Math.atan2(dy, dx); a.step += dt * 11; a.moving = true; }
@@ -1346,6 +1505,8 @@ class World {
         if (a.look.ghost && Math.random() < dt * 5) this.particles.push({ x: a.x + (Math.random() - .5) * 10, y: a.y, z: 2 + Math.random() * 14, vx: 0, vy: 0, vz: 5, life: 1.1, col: a.look.mist || '#cfe6ff' });
       }
     }
+    this.pairRoamers(dt);
+    this.updateActs(dt);
     // background students wander the path network
     for (const w of this.walkers) this.stepRoute(w, w.speed, dt);
     // the taxi: parked, driving off east, or coming back
@@ -1356,6 +1517,56 @@ class World {
     this.particles = this.particles.filter(q => q.life > 0);
     this.updateLife(dt);
   }
+
+  // ---------- idle life: what each person is doing while you're not talking to them ----------
+  // Two people who roam alone and meet sometimes walk on together for a while (the second one follows).
+  pairRoamers(dt) {
+    const solo = Object.values(this.actors).filter(a => a.roam && !a.follow && !isPack(a) && human(a.look));
+    for (const a of solo) if (a.buddyCool > 0) a.buddyCool -= dt;
+    for (const a of solo) {
+      if (a.buddy || a.buddyCool > 0) continue;
+      const b = solo.find(o => o !== a && !o.buddy && !(o.buddyCool > 0) && o.buddy !== a.id && Math.hypot(o.x - a.x, o.y - a.y) < 24);
+      if (!b || Object.values(this.actors).some(o => o.buddy === a.id)) continue;
+      a.buddy = b.id; a.buddyT = 20 + Math.random() * 18; a.pauseT = 0;   // a follows b
+    }
+  }
+  // act: 'chat' (with someone close by), a signature thing, or something to pass the time alone.
+  updateActs(dt) {
+    const p = this.player, list = Object.values(this.actors);
+    for (const a of list) {
+      a.act = null; a.with = null;
+      if (!human(a.look) || a.base === 'leprechaun') continue;
+      if (a.scene) { a.act = a.scene; continue; }
+      const sig = SIGNATURE_ACT[a.base], h = hashStr(a.id);
+      if (a.moving) {
+        const L = a.follow ? this.actors[a.follow] : a.buddy ? this.actors[a.buddy] : list.find(o => o.buddy === a.id || o.follow === a.id);
+        if (L && human(L.look)) { a.act = 'walkchat'; a.with = L.id; }
+        else if (a.base === 'olsen' && Math.sin(this.time * .23 + h) > .35) a.act = 'phone';   // sometimes on his phone, even walking
+        continue;
+      }
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 40) { if (a.base === 'reed') a.act = 'ticker'; continue; }   // listening to you
+      if (a.base === 'freeman') { a.act = 'football'; a.with = this.catchFor(a); continue; }
+      const near = list.find(o => o !== a && !o.scene && human(o.look) && o.base !== 'leprechaun' && Math.hypot(o.x - a.x, o.y - a.y) < 30);
+      if (near) {
+        a.act = 'chat'; a.with = near.id;
+        const want = Math.atan2(near.y - a.y, near.x - a.x); a.ang += Math.atan2(Math.sin(want - a.ang), Math.cos(want - a.ang)) * Math.min(1, dt * 5);
+        continue;
+      }
+      if (sig) { const k = typeof sig === 'function' ? sig(this.time, h) : sig; if (k) { a.act = k; continue; } }
+      a.act = ['phone', 'paper', 'think'][(Math.floor((this.time + h * 3) / 11) + h) % 3];
+    }
+  }
+  // Coach Freeman's catch partner: the nearest person in range, kept until they leave.
+  catchFor(a) {
+    const ok = q => q && Math.hypot(q.x - a.x, q.y - a.y) < 70;
+    const cur = a.catchId && (this.actors[a.catchId] || this.walkers.find(w => w.key === a.catchId));
+    if (ok(cur) && cur !== a) return a.catchId;
+    let best = null, bd = 70;
+    for (const q of [...Object.values(this.actors).filter(o => o !== a && human(o.look) && !o.scene).map(o => ({ id: o.id, q: o })), ...this.walkers.map(w => ({ id: w.key, q: w }))]) {
+      const d = Math.hypot(q.q.x - a.x, q.q.y - a.y); if (d > 14 && d < bd) { bd = d; best = q.id; } }
+    a.catchId = best; return best;
+  }
+  whoIs(id) { return id && (this.actors[id] || this.walkers.find(w => w.key === id)); }
 
   // ---------- drawing ----------
   draw(game, opts = {}) {
@@ -1373,7 +1584,7 @@ class World {
     const list = [], margin = 140;
     for (const p of this.props) { const [sx, sy] = this.toScreen(p.x, p.y); if (sx > -margin && sx < W + margin && sy > -margin && sy < H + margin * 1.5) list.push({ o: p, sx, sy }); }
     if (this.taxi && this.taxi.phase !== 'gone') { const [sx, sy] = this.toScreen(this.taxi.x, this.taxi.y); list.push({ o: this.taxi, sx, sy }); }
-    const night = game ? game.slot >= 2 : false;
+    const night = game ? game.slot >= 2 : false; this.slot = game ? game.slot : 1;
     const people = [];
     if (opts.showPlayer !== false && !this.player.hidden) people.push({ key: 'player', look: this.player.look, ...this.player });
     for (const id in this.actors) people.push({ key: id, ...this.actors[id] });
@@ -1404,9 +1615,17 @@ class World {
       if (p.ride === 'bike') { drawLive(ctx, this.models.bikes[p.bikeColor], it.sx, it.sy, p.ang + cam.ang); it.sy -= 7; }   // the bike, then the rider on the saddle
       const legend = this.actors[p.key] && this.actors[p.key].legendary;
       if (legend) this.drawAura(ctx, it.sx, it.sy, false, p.look.ghost);
-      const m = personModel(p.key === 'player' ? 'player:' + JSON.stringify(p.look) : p.key, p.look, frame);
-      const ghost = p.look.ghost, bob = ghost ? Math.sin(this.time * 2.5) * 2 - 3 : (p.moving && frame ? -1 : 0);
-      drawLive(ctx, m, it.sx, it.sy + bob, p.ang + cam.ang, ghost ? { alpha: .62 + Math.sin(this.time * 3) * .1, outlineColor: legend ? 'rgb(255,206,90)' : 'rgb(120,170,220)' } : legend ? { outlineColor: 'rgb(150,100,0)' } : {});
+      const A = this.actors[p.key], dancing = A && A.dance > 0, seated = A && (A.scene === 'desk' || A.scene === 'tea');
+      const fr = dancing ? 1 + (Math.floor(this.time * 8) & 1) : frame;
+      const m = personModel(p.key === 'player' ? 'player:' + JSON.stringify(p.look) : p.key, p.look, fr);
+      const laugh = A && A.act === 'chat' && this.laughing(A);
+      const ghost = p.look.ghost, bob = ghost ? Math.sin(this.time * 2.5) * 2 - 3 : dancing ? -Math.round(Math.abs(Math.sin(this.time * 8)) * 3) : seated ? 2 : laugh ? -(Math.floor(this.time * 7) & 1) : (p.moving && frame ? -1 : 0);
+      const spin = dancing ? Math.sin(this.time * 4) * 1.3 : 0;
+      if (A && A.act) this.drawAct(ctx, A, it.sx, it.sy, true);
+      drawLive(ctx, m, it.sx, it.sy + bob, p.ang + cam.ang + spin, ghost ? { alpha: .62 + Math.sin(this.time * 3) * .1, outlineColor: legend ? 'rgb(255,206,90)' : 'rgb(120,170,220)' } : legend ? { outlineColor: 'rgb(150,100,0)' } : {});
+      if (A && A.act) this.drawAct(ctx, A, it.sx, it.sy, false);
+      if (dancing) this.drawNotes(ctx, it.sx, it.sy, A);
+      else if (A && A.base === 'leprechaun' && Math.floor(this.time / 2.5) % 2 === 0) moodBubble(ctx, Math.round(it.sx) + 3, Math.round(it.sy) - 22, 'clover');
       if (legend) this.drawAura(ctx, it.sx, it.sy, true);
       // (names float over people as HTML labels; see index.html)
     }
@@ -1451,6 +1670,112 @@ class World {
     }
     ctx.globalCompositeOperation = 'source-over';
     this.drawCandleGlow(ctx, night);
+  }
+
+  // ---------- little pixel props for idle life (screen space, 1 px = 1 canvas pixel) ----------
+  laughing(a) { const pair = a.with ? hashStr([a.id, a.with].sort().join()) : 0; return ((this.time + pair % 7) % 9) < 1.3; }
+  // back = true: the part behind the body (drawn first). The face is at about sy-12; hands at about sy-6.
+  drawAct(ctx, a, sx, sy, back) {
+    const t = this.time, h = hashStr(a.id), A = a.ang + this.cam.ang, fx = Math.cos(A), fy = Math.sin(A) * SQ, away = fy < -.15;
+    const x = Math.round(sx), y = Math.round(sy), R = (X, Y, w, hh, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(X), Math.round(Y), w, hh); };
+    const hx = x + Math.round(fx * 4), hy = y - 7 + Math.round(fy * 2);   // the hands, in front of the body
+    const held = (draw) => { if (back === away) draw(); };                 // held things go behind the body when facing away
+    switch (a.act) {
+      case 'phone': held(() => {
+        R(hx - 1, hy - 3, 3, 5, '#1b1d24'); R(hx, hy - 2, 1, 3, (Math.floor(t * 3 + h) % 4) ? '#7fd0ff' : '#c8f0ff');
+        if (!back && a.base === 'olsen') for (let k = 0; k < 2; k++) { const ph = (t * .7 + k / 2 + h) % 1; if (ph < .9) heart(ctx, hx + 2 + Math.round(Math.sin(ph * 7 + k) * 3), hy - 6 - Math.round(ph * 14), ph); }
+      }); break;
+      case 'paper': case 'ticker': if (a.act === 'paper') held(() => drawPaper(ctx, x, y, t, h, away, a.base === 'reed', a.look.skin)); if (!back && a.base === 'reed') this.drawTicker(ctx, x, y, h); break;
+      case 'think': if (!back) {
+        const s = Math.floor((t + h) / 3) % 2 === 0; if (!s) break;
+        R(x + 5, y - 18, 1, 1, '#fff'); R(x + 6, y - 21, 2, 2, '#fff');
+        moodBubble(ctx, x + 6, y - 23, MOODS[a.base] ? mood(a.base, t, h) : THINK_ICONS[(h + Math.floor((t + h) / 6)) % THINK_ICONS.length]);
+      } break;
+      case 'laptop': held(() => {   // Prof. Ke, coding wherever he is
+        R(hx - 4, hy - 1, 9, 2, '#8a8f99'); R(hx - 4, hy - 7, 9, 6, '#2a2e38'); R(hx - 3, hy - 6, 7, 4, '#0f1a14');
+        for (let r = 0; r < 3; r++) R(hx - 3 + (r % 2), hy - 6 + r + (r > 1 ? 1 : 0), 2 + ((Math.floor(t * 4) + r * 3 + h) % 4), 1, r === 1 ? '#e2b52a' : '#5ee08a');
+      }); if (!back) codeBits(ctx, x, y - 18, t, h); break;
+      case 'desk': if (!back) {   // Prof. Ke at his table, coding
+        R(x - 10, y - 5, 21, 2, '#a7774a'); R(x - 10, y - 3, 21, 2, '#7d5634'); R(x - 9, y - 1, 2, 4, '#5e3f25'); R(x + 8, y - 1, 2, 4, '#5e3f25');
+        R(x - 9, y - 6, 8, 1, '#8a8f99'); R(x - 9, y - 10, 8, 4, '#3a3f4b'); R(x - 6, y - 8, 2, 1, '#e2b52a');   // the laptop, off to one side, lid toward us
+        R(x - 8, y - 10, 6, 1, Math.floor(t * 2) % 2 ? '#7cffb0' : '#4fd98a');                               // its screen glow over the top
+        R(x + 5, y - 8, 3, 3, '#f4f0e2'); R(x + 8, y - 7, 1, 1, '#f4f0e2'); R(x + 5, y - 8, 3, 1, '#6b4426');   // a coffee mug
+        codeBits(ctx, x - 6, y - 16, t, h, true);
+      } break;
+      case 'tea': if (back) { R(x + 11, y - 27, 1, 30, '#5a5f6a'); break; }   // the umbrella pole, behind him
+        { const cx = x + 4, top = y - 28;   // a navy and gold umbrella
+          for (let r = 0; r < 7; r++) { const w = 6 + r * 4; for (let i = 0; i < w; i++) { const col = (Math.floor((i - w / 2) / 4) & 1) ? '#e2b52a' : '#0c2340'; R(cx - w / 2 + i, top + r, 1, 1, col); } }
+          for (let i = -15; i < 15; i += 3) R(cx + i, top + 7, 2, 1, '#f4f0e2');
+          R(cx, top - 2, 1, 2, '#e2b52a');
+          R(x - 6, y - 5, 13, 2, '#f4f0e2'); R(x - 6, y - 3, 13, 1, '#cfc8b4'); R(x, y - 2, 1, 5, '#5a5f6a'); R(x - 2, y + 2, 5, 1, '#5a5f6a');   // the little round table
+          const sip = (t + h) % 7 < 1.2;   // now and then he sips
+          const ux = sip ? x + 2 : x + 2, uy = sip ? y - 12 : y - 8;
+          R(ux - 3, uy + 2, 7, 1, '#ffffff'); R(ux - 2, uy - 1, 4, 3, '#ffffff'); R(ux - 2, uy - 1, 4, 1, '#e2b52a'); R(ux + 2, uy, 1, 1, '#ffffff');
+          if (!sip) for (let k = 0; k < 2; k++) { const ph = (t * .6 + k / 2) % 1; ctx.globalAlpha = 1 - ph; R(ux - 1 + k + Math.round(Math.sin(ph * 6 + k) * 1), uy - 3 - Math.round(ph * 7), 1, 1, '#ffffff'); ctx.globalAlpha = 1; } }
+        break;
+      case 'fish': {   // Prof. Ackermann, fishing: rod, line, a bobber, and now and then a fish
+        const [wx, wy] = this.toScreen(a.x + Math.cos(a.ang) * 26, a.y + Math.sin(a.ang) * 26), [tx0, ty0] = this.toScreen(a.x + Math.cos(a.ang) * 13, a.y + Math.sin(a.ang) * 13);
+        const tipX = Math.round(tx0), tipY = Math.round(ty0) - 17, bob = (t + h) % 9, bite = bob > 7 && bob < 8.2;
+        if (back === away) { line(ctx, hx, hy, tipX, tipY, '#6b4426'); }
+        if (back) { R(x - 7, y - 3, 4, 4, '#8a9099'); R(x - 7, y - 3, 4, 1, '#b6bcc6'); break; }   // his bucket
+        const bx = Math.round(wx), by = Math.round(wy) + (bite ? 1 : Math.round(Math.sin(t * 2.2) * .6));
+        ctx.globalAlpha = .7; line(ctx, tipX, tipY, bx, by - 1, '#e8e8e8'); ctx.globalAlpha = 1;
+        R(bx - 1, by - 1, 2, 1, '#e8473a'); R(bx - 1, by, 2, 1, '#ffffff');
+        const rp = (t * .8) % 1; ctx.globalAlpha = .6 * (1 - rp); ctx.strokeStyle = '#d8eef8'; ctx.beginPath(); ctx.ellipse(bx, by + 1, 2 + rp * 6, 1 + rp * 2.5, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+        if (bite) { R(x - 1, y - 25, 2, 4, '#ffd257'); R(x - 1, y - 20, 2, 1, '#ffd257'); }
+        if (bob > 7.4 && bob < 8.6) { const f = (bob - 7.4) / 1.2, fxp = bx + 4 + f * 8, fyp = by - Math.sin(f * Math.PI) * 12; R(fxp - 2, fyp, 4, 2, '#b8c6d2'); R(fxp + 2, fyp - 1, 1, 1, '#b8c6d2'); R(fxp + 2, fyp + 2, 1, 1, '#b8c6d2'); R(fxp - 1, fyp, 1, 1, '#1b1b20'); }
+      } break;
+      case 'football': {   // Coach Freeman plays catch with whoever is near, or tosses it up to himself
+        if (back) break;
+        const q = this.whoIs(a.with), P = 2.4, ph = (t + h) % P;
+        let px0 = hx, py0 = hy - 2, px1 = hx, py1 = hy - 2, f, high;
+        if (q) { const [qx, qy] = this.toScreen(q.x, q.y); px1 = Math.round(qx); py1 = Math.round(qy) - 9; a.ang = Math.atan2(q.y - a.y, q.x - a.x); }
+        if (q) { if (ph < 1) { f = ph; } else if (ph > 1.2 && ph < 2.2) { f = 1 - (ph - 1.2); } else f = ph < 1.2 ? 1 : 0; high = 16; }
+        else { f = 0; high = 0; const u = (t * 1.4 + h) % 1; py0 = hy - 2 - Math.round(Math.sin(u * Math.PI) * 14); py1 = py0; }
+        const bx = px0 + (px1 - px0) * f, by = py0 + (py1 - py0) * f - Math.sin(f * Math.PI) * high;
+        R(bx - 2, by, 5, 3, '#7a4524'); R(bx - 1, by - 1, 3, 1, '#7a4524'); R(bx - 1, by + 3, 3, 1, '#7a4524'); R(bx - 1, by + 1, 3, 1, '#ffffff');
+      } break;
+      case 'tennis': {   // Prof. Waddell: a little rally, ball out and back with a bounce
+        const P = 1.8, ph = ((t + h) % P) / P, out = ph < .5 ? ph * 2 : (1 - ph) * 2;
+        const rx = x + (fx >= 0 ? 5 : -6), ry = y - 9, swing = ph < .08 || ph > .92 ? -2 : 0;
+        if (back) break;
+        R(rx, ry + 3 + swing, 1, 4, '#3b3e48'); R(rx - 2, ry - 4 + swing, 5, 7, '#1f5fae'); R(rx - 1, ry - 3 + swing, 3, 5, '#d8ecf8'); R(rx, ry - 3 + swing, 1, 5, '#9fbcd6');   // the racket
+        const [ex, ey] = this.toScreen(a.x + Math.cos(a.ang) * 22, a.y + Math.sin(a.ang) * 22);
+        const bx = rx + 1 + (ex - rx) * out, groundY = ey, by = (ry + (groundY - ry) * out) - Math.abs(Math.sin(out * Math.PI * 2)) * 6;
+        R(bx - 1, by - 1, 3, 3, '#5a6a10'); R(bx, by - 1, 2, 2, '#e4ff4a');
+        if (out > .97) { R(bx - 1, groundY + 1, 1, 1, '#ffffff'); R(bx + 2, groundY + 1, 1, 1, '#ffffff'); }
+      } break;
+      case 'chat': case 'walkchat': if (!back) {
+        const L = this.laughing(a), pair = hashStr([a.id, a.with || ''].sort().join()), first = a.id < (a.with || '');
+        if (L) { bubble(ctx, x + 3, y - 28, 11, 7); glyph(ctx, 'HA', x + 5, y - 27, '#c8322a'); break; }
+        const turn = Math.floor((t + pair % 5) / 2.6) % 2 === (first ? 0 : 1);
+        if (turn && (a.act === 'chat' || Math.floor(t / 5 + pair) % 2 === 0)) moodBubble(ctx, x + 3, y - 20, mood(a.base, t, h));
+      } break;
+    }
+  }
+  // Prof. Reed's market: a tiny floating chart, green going up, red going down.
+  drawTicker(ctx, x, y, h) {
+    const t = this.time, X = x + 7, Y = y - 28 + Math.round(Math.sin(t * 1.5) * 1);
+    ctx.fillStyle = '#11131a'; ctx.fillRect(X - 1, Y - 1, 17, 11); ctx.fillStyle = '#f4f0e2'; ctx.fillRect(X, Y, 15, 9);
+    let prev = null;
+    for (let i = 0; i < 8; i++) {
+      const v = Math.round(4 + Math.sin(t * 1.7 + i * .9 + h) * 2.2 + Math.sin(t * .6 + i * 1.7) * 1.5), px = X + 1 + i * 2, py = Y + 8 - Math.max(1, Math.min(7, v));
+      if (prev) line(ctx, prev[0], prev[1], px, py, py <= prev[1] ? '#2f9d55' : '#d8402f');
+      prev = [px, py];
+    }
+    const up = Math.sin(t * 1.7 + 7 * .9 + h) > Math.sin(t * 1.7 + 6 * .9 + h);
+    ctx.fillStyle = up ? '#2f9d55' : '#d8402f';
+    if (up) { ctx.fillRect(X + 17, Y + 1, 1, 1); ctx.fillRect(X + 16, Y + 2, 3, 1); ctx.fillRect(X + 15, Y + 3, 5, 1); }
+    else { ctx.fillRect(X + 15, Y + 5, 5, 1); ctx.fillRect(X + 16, Y + 6, 3, 1); ctx.fillRect(X + 17, Y + 7, 1, 1); }
+  }
+  // The leprechaun's jig: music notes floating up around him.
+  drawNotes(ctx, sx, sy, a) {
+    for (let k = 0; k < 3; k++) {
+      const ph = (this.time * .9 + k / 3) % 1, x = Math.round(sx + Math.sin(ph * 6 + k * 2) * 8), y = Math.round(sy - 22 - ph * 16);
+      ctx.globalAlpha = 1 - ph; ctx.fillStyle = k % 2 ? '#2f9d55' : '#e2b52a';
+      ctx.fillRect(x, y + 3, 2, 2); ctx.fillRect(x + 1, y, 1, 4); ctx.fillRect(x + 2, y, 1, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Portrait for the dialogue box: the same model, bigger, turned to face you.

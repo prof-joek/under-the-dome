@@ -306,6 +306,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (max-height:900px){.logo h1{font-size:clamp(44px,9vh,92px)}.logo p{margin-top:8px}}
 @media (max-height:860px){.logo p{display:none}}
 .dormnote{font-size:15px;font-weight:600;color:#55585f;max-width:46ch;line-height:1.35}
+.ctabs{display:flex;gap:4px;margin:0 0 6px}.ctabs button{flex:1;height:32px;font:800 16px/1 var(--disp);text-transform:uppercase;letter-spacing:.3px;border:2px solid #15171c;border-radius:2px;background:#e9e4d4;color:#55585f}.ctabs button[aria-selected=true]{background:#15171c;color:var(--gold)}
+#cpane{min-height:196px}#cpane .sw{gap:5px;margin:3px 0 6px}#cpane .swatch{width:32px;height:32px}#cpane .style{height:32px;padding:0 9px;font-size:15px}
 .style{height:38px;padding:0 14px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c;font:800 17px/1 var(--disp);text-transform:uppercase;background:#fff;color:#15171c}.style.on{background:var(--gold)}
 .startcol{display:flex;flex-direction:column;gap:8px;min-width:0}
 .howto{padding:12px 14px 10px;font-size:17px;line-height:1.4}
@@ -374,10 +376,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <div class="creator plate">
           <canvas id="preview" width="44" height="56"></canvas>
           <div class="cfields">
-            <div class="clabel">Shirt</div><div class="sw" id="swShirt"></div>
-            <div class="clabel">Hair</div><div class="sw" id="swHair"></div>
-            <div class="clabel">Skin</div><div class="sw" id="swSkin"></div>
-            <div class="clabel">Hair length</div><div class="sw" id="swStyle"></div>
+            <div class="ctabs" role="tablist"><button role="tab" data-ctab="body">Body</button><button role="tab" data-ctab="clothes">Clothes</button><button role="tab" data-ctab="extras">Extras</button></div>
+            <div id="cpane"></div>
             <label class="clabel" for="dormSel">Your hall</label>
             <div class="hallpick"><select id="dormSel"></select><span id="dormFlag"></span></div>
             <div class="dormnote" id="dormNote"></div>
@@ -1009,7 +1009,7 @@ function drawState() {
   $('state').textContent = '// game.save()\n' + JSON.stringify({ ...s, log: `[${s.log.length} entries]`, history: `[${s.history.length} nightly snapshots]` }, null, 2) + '\n\n// game.npcsPresent()\n' + JSON.stringify(game.npcsPresent());
 }
 // ---------- the guide: rules and every character, built from the game's own data ----------
-const SPOT_NAME = s => s === 'roam' ? 'walking around campus' : s === 'quad' ? 'the Main Quad' : DL.PLACES[s] ? DL.PLACES[s].name : s;
+const SPOT_NAME = s => s === 'roam' ? 'walking around campus' : s === 'quad' ? 'the Main Quad' : s === 'lake' ? 'St. Mary\u2019s Lake' : DL.PLACES[s] ? DL.PLACES[s].name : s;
 function whereText(n) {
   if (n.spawn) return `Rare: sometimes at ${SPOT_NAME(n.spawn.spot)} (${n.spawn.slots.map(i => DL.SLOTS[i].toLowerCase()).join(', ')})${n.spawn.weekday ? ', ' + n.spawn.weekday + 's only' : ''}${n.spawn.oncePerGame ? ', once per semester' : ''}`;
   const by = {};
@@ -1078,15 +1078,26 @@ function toggleDrawer(id, tab) {
 }
 
 // ---------- title, avatar, end ----------
+// The character creator: three tabs (Body, Clothes, Extras), each a few rows of color swatches and style buttons.
+let ctab = 'body';
+const LOOK_DEFAULTS = { hs: 'short', bottom: 'pants', pants: 0x3a5a8a, hat: 'none', hatColor: 0x0c2340, glasses: false, shades: false, pack: 0 };
 function swatches() {
-  for (const [el, key] of [['swShirt', 'shirt'], ['swHair', 'hair'], ['swSkin', 'skin']])
-    $(el).innerHTML = AVATAR_OPTIONS[key].map(c => `<button class="swatch${look[key] === c ? ' on' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" data-look="${key}" data-c="${c}" aria-label="${key} colour"></button>`).join('');
+  for (const k in LOOK_DEFAULTS) if (look[k] === undefined) look[k] = k === 'hs' && look.long ? 'long' : LOOK_DEFAULTS[k];
+  const hex = c => '#' + c.toString(16).padStart(6, '0');
+  const sw = (key, label) => `<div class="clabel">${label}</div><div class="sw">` + AVATAR_OPTIONS[key].map(c => `<button class="swatch${look[key] === c ? ' on' : ''}" style="background:${hex(c)}" data-look="${key}" data-c="${c}" aria-label="${label} color"></button>`).join('') + '</div>';
+  const styles = (list, attr, cur) => list.map(([v, t]) => `<button class="style${cur === v ? ' on' : ''}" data-${attr}="${v}">${t}</button>`).join('');
+  const eyes = look.shades ? 'shades' : look.glasses ? 'glasses' : 'none';
+  for (const b of document.querySelectorAll('[data-ctab]')) b.setAttribute('aria-selected', b.dataset.ctab === ctab);
+  $('cpane').innerHTML = ctab === 'body' ? sw('skin', 'Skin') + sw('hair', 'Hair color') + `<div class="clabel">Hairstyle</div><div class="sw" id="swStyle">${styles(AVATAR_OPTIONS.hairstyles, 'hairstyle', look.hs)}</div>`
+    : ctab === 'clothes' ? sw('shirt', 'Shirt') + `<div class="clabel">Bottoms</div><div class="sw">${styles(AVATAR_OPTIONS.bottoms, 'bottom', look.bottom)}</div>` + sw('pants', look.bottom === 'skirt' ? 'Skirt color' : look.bottom === 'shorts' ? 'Shorts color' : 'Pants color')
+    : `<div class="clabel">Hat</div><div class="sw">${styles(AVATAR_OPTIONS.hats, 'hat', look.hat)}</div>` + (look.hat !== 'none' ? sw('hatColor', 'Hat color') : '')
+      + `<div class="clabel">Glasses</div><div class="sw">${styles(AVATAR_OPTIONS.eyes, 'eyes', eyes)}</div>`
+      + `<div class="clabel">Backpack</div><div class="sw"><button class="style${look.pack ? '' : ' on'}" data-nopack="1">None</button>` + AVATAR_OPTIONS.pack.map(c => `<button class="swatch${look.pack === c ? ' on' : ''}" style="background:${hex(c)}" data-look="pack" data-c="${c}" aria-label="Backpack color"></button>`).join('') + '</div>';
   const halls = Object.entries(DL.DORMS);
   $('dormSel').innerHTML = [['women', 'Women\u2019s halls'], ['men', 'Men\u2019s halls'], ['mixed', 'Co-ed community']].map(([t, name]) => `<optgroup label="${name}">` + halls.filter(([, d]) => d.type === t).map(([id, d]) => `<option value="${id}"${look.dorm === id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>').join('');
   $('dormFlag').innerHTML = pennant(look.dorm);
   world.setHall(DL.DORMS[look.dorm]);   // the hall on the map flies the chosen colors
   const D = DL.DORMS[look.dorm]; $('dormNote').textContent = `${D.name}${D.mascot ? ' ' + D.mascot : ''} (${D.type === 'women' ? 'women\u2019s hall' : D.type === 'men' ? 'men\u2019s hall' : 'co-ed community'}). Signature event: ${D.event.label} (${D.event.weekday}s). Friday to Sunday nights: ${Object.entries(D.nightly).map(([k, v]) => '+' + v + ' ' + DL.STAT_LABEL[k]).join(', ')}.`;
-  $('swStyle').innerHTML = [['Short', false], ['Long', true]].map(([t, v]) => `<button class="style${look.long === v ? ' on' : ''}" data-hairstyle="${v}">${t}</button>`).join('');
 }
 // Restart: ask first, since the current semester will be lost.
 function askRestart() {
@@ -1270,6 +1281,13 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.13', when: '2026-12-17 10:40', title: 'Campus comes alive', items: [
+    ['new', 'People do things when you are not talking to them: chat (with a picture of what is on their mind), laugh, read the paper, check their phone or think.'],
+    ['new', 'People who roam stop now and then, and two who meet sometimes walk on together.'],
+    ['new', 'Signature scenes: Prof. Ackermann fishes at St. Mary\u2019s Lake on Fridays (collect his deal there); Dean Wendelborn takes afternoon tea under an umbrella by South Dining Hall; Prof. Ke codes at a table in the afternoon.'],
+    ['new', 'Coach Freeman plays catch with whoever is near; Prof. Waddell plays tennis; Prof. Reed reads a pink financial paper with a little stock chart; Prof. Battalio reads the paper; Prof. Olsen checks his phone; the Leprechaun dances a jig.'],
+    ['new', 'Character creator with Body, Clothes and Extras tabs: seven hairstyles, pants, shorts or a skirt in six colors, a cap, beanie or bucket hat in six colors, glasses or sunglasses, and a backpack.'],
+    ['fix', 'A comment in the new lake code swallowed the next line, so the page stopped loading. Caught by the screenshot check before it shipped.'] ] },
   { v: '1.12', when: '2026-12-17 10:20', title: 'Change log', items: [
     ['new', 'Developer mode: this change log, with every version, its time and what changed.'] ] },
   { v: '1.11', when: '2026-12-17 10:06', title: 'Notre Dame music, one font, actions left', items: [
@@ -1497,7 +1515,7 @@ async function lbSubmit(r) {
   if (!name) return say('Add your name above to put this semester on the class leaderboard.');
   if (lsGet('underTheDome.sent') === key) { say(`Recorded as ${name}.`); return lbLoad(); }
   say(`Sending your score as ${name}…`);
-  const body = { name, score: r.score.total, grade: r.grades, bucket: r.bucket, survived: r.survived, days: r.daysCompleted, rank: rankOf(r.score.total), hall: game.dorm, look: { shirt: look.shirt, hair: look.hair, skin: look.skin, long: look.long ? 1 : 0 }, version: '2026.12' };
+  const body = { name, score: r.score.total, grade: r.grades, bucket: r.bucket, survived: r.survived, days: r.daysCompleted, rank: rankOf(r.score.total), hall: game.dorm, look: { shirt: look.shirt, hair: look.hair, skin: look.skin, long: look.long ? 1 : 0, hs: look.hs, bottom: look.bottom, pants: look.pants, hat: look.hat, hatColor: look.hatColor, glasses: look.glasses ? 1 : 0, shades: look.shades ? 1 : 0, pack: look.pack || 0 }, version: '2026.12' };
   try {
     const res = await fetch(LEADERBOARD_URL, { method: 'POST', body: JSON.stringify(body) }), j = await res.json();
     if (j.ok) { lsSet('underTheDome.sent', key); say(`Recorded as ${name}.`); } else say('The leaderboard didn’t accept this score: ' + (j.error || 'unknown error'));
@@ -1650,7 +1668,12 @@ document.addEventListener('click', e => {
   else if (t.dataset.drop) command(() => game.drop(t.dataset.drop));
   else if (t.dataset.look) { look[t.dataset.look] = Number(t.dataset.c); swatches(); }
   else if (t.dataset.dorm) { look.dorm = t.dataset.dorm; swatches(); }
-  else if (t.dataset.hairstyle) { look.long = t.dataset.hairstyle === 'true'; swatches(); }
+  else if (t.dataset.hairstyle) { look.hs = t.dataset.hairstyle; look.long = look.hs === 'long'; swatches(); }
+  else if (t.dataset.ctab) { ctab = t.dataset.ctab; swatches(); fitTitle(); }
+  else if (t.dataset.bottom) { look.bottom = t.dataset.bottom; swatches(); }
+  else if (t.dataset.hat) { look.hat = t.dataset.hat; swatches(); }
+  else if (t.dataset.eyes) { look.glasses = t.dataset.eyes === 'glasses'; look.shades = t.dataset.eyes === 'shades'; swatches(); }
+  else if (t.dataset.nopack) { look.pack = 0; swatches(); }
   else if (t.dataset.sleep) command(() => game.sleep(t.dataset.sleep));
   else if (t.hasAttribute('data-close')) { if (t.closest('.drawer')) t.closest('.drawer').hidden = true; else closeAll(); }
   else if (t.id === 'prompt') interact();
