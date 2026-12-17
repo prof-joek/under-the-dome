@@ -24,6 +24,8 @@ function persona(opts = {}) {
       // A bucket hunter grabs any unfinished bucket-list activity while its bars are healthy.
       if (opts.hunt) { const want = {'stadium.game':'game','stadium.tailgate':'tailgate','grotto.candle':'candle','basilica.mass':'mass','dorm.signature':'signature','dorm.observer':'observer','dome.tourguide':'tour'}; const S = g.student.stats; const okb = ['happiness','health','social','money'].every(k => S[k] >= 30) && S.energy >= 20; if (okb) { const h = o.find(x => want[x[0]+'.'+x[1].id] && !g.bucketDone.includes(want[x[0]+'.'+x[1].id]) && !(g.blocked && g.blocked(x[0], x[1]))); if (h) return [...h, true]; } }
       if (opts.casual && g.rng.next() < opts.casual) { const free = o.filter(x => !x[1].signup && !x[1].trip && !x[1].gives); return free[Math.floor(g.rng.next() * free.length)] || o[0]; }
+      // A grade grinder studies every slot and only fixes a bar once it is nearly empty.
+      if (opts.grind) { const S = g.student.stats, panic = ['happiness', 'health', 'money', 'social'].some(k => S[k] < opts.grind) || S.energy < 15; if (!panic) { const acad = o.filter(x => DL.ACADEMIC.includes(x[0] + '.' + x[1].id)); if (acad.length) return acad.reduce((a, b) => ((g.preview(b[1]).grades || 0) > (g.preview(a[1]).grades || 0) ? b : a)); } }
       if (opts.noStudy) return greedy(o.filter(x => !DL.ACADEMIC.includes(x[0] + '.' + x[1].id)), g) || o[0];
       if (opts.trip && g.day >= opts.tripDay && !g.trips.includes(opts.trip) && g.student.stats.money >= 55 && !g.tripConflict(opts.trip)) { const t = o.find(x => x[1].trip === opts.trip); if (t) return [...t, true]; }
       const ex = g.nextExam, need = ex && g.examNeed(ex), behind = ex && g.studyCount < need && (ex.day - g.day) * 1.5 < need - g.studyCount + 1;
@@ -107,6 +109,8 @@ const PERSONAS = {
   'planner': persona(),
   'planner, no NPCs': persona({ talks: 0 }),
   'planner, 2 chats': persona({ talks: 2 }),
+  'grade grinder (fixes bars at 10)': persona({ grind: 10, talks: 2 }),
+  'grade grinder (fixes bars at 20)': persona({ grind: 20, talks: 2 }),
   '+ Fighting Irish Media': persona({ job: 'media' }),
   '+ SIBC': persona({ signup: 'sibc' }),
   '+ varsity practice': persona({ signup: 'varsity' }),
@@ -132,14 +136,14 @@ const usage = {}, places = {};
 console.log(`${N} semesters each`);
 console.log('persona'.padEnd(24) + 'survive'.padStart(8) + 'grade'.padStart(7) + '  A-range'.padStart(9) + ' close call'.padStart(11) + '  bedtime energy · final happy/health/money/social · min bar · score');
 for (const name in PERSONAS) { if (ONLY && !name.includes(ONLY)) continue; const why = {};
-  let s = 0, gsum = 0, aR = 0, close = 0, mins = 0, sc = 0, bk = 0, obs = 0, col = 0, pass = 0, top = 0; const fin = {}; STATS.forEach(k => fin[k] = 0);
+  let hon = 0, s = 0, gsum = 0, aR = 0, close = 0, mins = 0, sc = 0, bk = 0, obs = 0, col = 0, pass = 0, top = 0; const fin = {}; STATS.forEach(k => fin[k] = 0);
   for (let seed = 1; seed <= N; seed++) {
     const r = semester(seed, PERSONAS[name], name === 'planner' ? usage : (places[name] = places[name] || {}));
     if (r.survived) { s++; gsum += r.grades; if (r.grades >= 88) aR++; STATS.forEach(k => fin[k] += r.final[k]); }
-    if (r.survived && r.grades >= 55) pass++; if (r.score.total >= TOP) top++;
+    if (r.survived && r.grades >= 55) pass++; if (r.honors) hon++; if (r.score.total >= TOP) top++;
     mins += r.minBar; sc += r.score.total; bk += r.bucket; obs += r.observer ? 1 : 0; col += r.collapses; if (r.minBar < 15) close++; if (!r.survived) why[r.reason] = (why[r.reason] || 0) + 1;
   }
-  console.log(name.padEnd(24) + (Math.round(s / N * 100) + '%').padStart(8) + String(s ? Math.round(gsum / s) : '-').padStart(7) + (Math.round(aR / N * 100) + '%').padStart(9) + (Math.round(close / N * 100) + '%').padStart(11) + '  ' + ['energy', 'happiness', 'health', 'money', 'social'].map(k => s ? Math.round(fin[k] / s) : '-').join('/') + '  ' + Math.round(mins / N) + '  ' + Math.round(sc / N) + `  pass ${Math.round(pass / N * 100)}% · ${DL.SCORE.ranks[0][1]} ${Math.round(top / N * 100)}% · bucket ${(bk / N).toFixed(1)} · Observer ${Math.round(obs / N * 100)}% · collapses ${(col / N).toFixed(2)}`);
+  console.log(name.padEnd(24) + (Math.round(s / N * 100) + '%').padStart(8) + String(s ? Math.round(gsum / s) : '-').padStart(7) + (Math.round(aR / N * 100) + '%').padStart(9) + (Math.round(close / N * 100) + '%').padStart(11) + '  ' + ['energy', 'happiness', 'health', 'money', 'social'].map(k => s ? Math.round(fin[k] / s) : '-').join('/') + '  ' + Math.round(mins / N) + '  ' + Math.round(sc / N) + `  pass ${Math.round(pass / N * 100)}% · honors ${Math.round(hon / N * 100)}% · ${DL.SCORE.ranks[0][1]} ${Math.round(top / N * 100)}% · bucket ${(bk / N).toFixed(1)} · Observer ${Math.round(obs / N * 100)}% · collapses ${(col / N).toFixed(2)}`);
   for (const w in why) console.log('    out: ' + w + ' ×' + why[w]);
 }
 const tot = Object.values(usage).reduce((a, b) => a + b, 0);

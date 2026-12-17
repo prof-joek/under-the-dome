@@ -365,7 +365,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           <b>How it works</b>
           <ol class="steps4">
             <li><b>14 days, 3 activities a day.</b> Keep every bar above zero.</li>
-            <li><b>Every night, every bar drops 5.</b> <span id="howDrift"></span></li>
+            <li><b>Every night, every bar drops.</b> <span id="howDrift"></span></li>
             <li><b>Pass two exams.</b> <span id="howClass"></span></li>
             <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
           </ol>
@@ -758,7 +758,7 @@ function openTalk(id, spot, actor) {
   const convo = game.talkOptions(id, mem), why = game.canTalk(id, spot, mem);
   typeLine(convo.line);
   const cc = -(game.chatCost(id).energy || 0);
-  const info = (N.legendary ? 'A legend! This chat is free and doesn\u2019t count toward your 3 chats a day.' : cc ? `Chatting uses no time, but this chat costs ${cc} Energy (your free chat today is used).` : 'Chatting is free: no time, no energy.') + (convo.quiz ? ' It\u2019s a quiz: a right answer helps, a wrong one hurts. Or pick one of their other options below.' : ' You won\u2019t know how it goes until you answer.') + ' Gold offers say what they cost; time is only spent if you take one.';
+  const info = (N.legendary ? 'A legend! This chat is free and doesn\u2019t use one of your 3 daily chats.' : cc ? `This chat costs ${cc} Energy and no time.` : 'This chat is free: no time, no Energy.') + (convo.quiz ? ' Answer their question, or take an offer.' : '');
   $('tChoices').innerHTML = `<p class="note">${esc(why || info)}</p>` + (why ? '' : convo.choices.map(c => {
     const cw = game.choiceBlocked(c), T = c.trip && DL.TRIPS[c.trip];
     // Outcomes are a surprise; only trips and sign-ups say what they commit you to.
@@ -861,7 +861,7 @@ function drawGuide(tab) {
       'Your final grade is the Grades bar.',
       `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
     ['Every night', [
-      `Every bar drops ${drift}. Same for everyone, every night.`,
+      `Every bar drops: ${Object.entries(DL.NIGHTLY_DRIFT).sort((a, b) => a[1] - b[1]).map(([k, v]) => DL.STAT_LABEL[k] + ' ' + v).join(', ')}. Same for everyone, every night.`,
       'Sleep refills Energy: early nights help Health, late nights help friends.',
       'A bar below 20 starts dragging the others down. Some nights bring luck, good or bad.']],
     ['Exams', [
@@ -969,10 +969,10 @@ function currentTip() {
   if (low) return { warn: true, text: LOW_TIPS[low] };
   const ex = game.nextExam;
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
-  if (game.isNight) return { text: `Every bar drops ${d} tonight. More sleep means more Energy tomorrow.` };
+  if (game.isNight) return { text: `Tonight every bar drops (Happiness the most, ${-DL.NIGHTLY_DRIFT.happiness}). More sleep means more Energy tomorrow.` };
   if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
   if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: 'New: the bucket list (top right) is the biggest way to raise your score. 20 things a Domer does, +25 each. Open it to pick a goal.' };
-  return { text: `Every bar drops ${d} each night. Sleep refills Energy.` };
+  return { text: `Every bar drops each night, Happiness fastest. Grades only matter if every other bar stays above zero.` };
 }
 function drawTip() {
   const el = $('tip'); el.hidden = !tipsOn || !game || game.over; if (el.hidden) return;
@@ -993,7 +993,7 @@ function drawBucketCard() {
 // The title card's "How it works", filled from the rules themselves so the numbers are always right.
 function fillHowTo() {
   const d = DL.NIGHTLY_DRIFT;
-  $('howDrift').innerHTML = fxChips({ grades: d.grades, happiness: d.happiness, social: d.social, money: d.money, health: d.health }) + '<span style="display:block;margin-top:4px">The same every night. Sleep refills Energy.</span>';
+  $('howDrift').innerHTML = fxChips({ grades: d.grades, happiness: d.happiness, social: d.social, money: d.money, health: d.health }) + '<span style="display:block;margin-top:4px">Every night, for everyone. Sleep refills Energy.</span>';
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
   $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
 }
@@ -1010,7 +1010,7 @@ function drawOffers() {
       ${r.note && r.status !== 'done' ? `<div class="on">${esc(r.note)}</div>` : ''}
       ${r.where && r.status !== 'done' && r.status !== 'missed' ? `<button class="btn sm pinb${world.pin === r.where ? ' on' : ''}" data-pin="${r.where}">${world.pin === r.where ? 'Unpin' : 'Pin on map'}</button>` : ''}
     </div>`).join('') : '<p>No offers yet. Talk to people: most of them have something to offer.</p>')
-    + (hidden ? `<p class="omore">${hidden} more ${hidden === 1 ? 'person has' : 'people have'} an offer you haven\u2019t heard yet. Look for them in the People guide.</p>` : '');
+    ;   // offers from people you haven't met stay hidden until you meet them
 }
 function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');

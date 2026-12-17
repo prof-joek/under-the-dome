@@ -158,12 +158,12 @@ test('the marching band lasts 7 nights, then ends', () => {
   assert.ok(g.blocked('washington', DL.PLACES.washington.actions.find(a => a.id === 'band')));
 });
 
-test('every night, every bar but energy drops by the same 5, whatever you did', () => {
+test('every night, every bar but energy drops, life bars faster than Grades, whatever you did', () => {
   for (const act of [['mendoza', 'class'], ['grotto', 'candle']]) {
     const g = new Game({ randomEvents: false, everyone: true, seed: 9 }); g.student.stats = { energy: 90, happiness: 50, health: 50, money: 50, social: 50, grades: 50 };
     g.act(...act); g.slot = DL.NIGHT; const n = g.log.length; g.sleep('sleep7');
     const drift = g.log.slice(0, g.log.length - n).find(e => e.kind === 'drift');
-    assert.deepStrictEqual(drift.fx, { happiness: -5, social: -5, grades: -5, money: -5, health: -5 });
+    assert.deepStrictEqual(drift.fx, { happiness: -7, social: -6, grades: -5, money: -6, health: -6 });
   }
 });
 
@@ -674,7 +674,7 @@ test('Prof. Ackermann: $10 today or $15 on Friday, if you find him', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 2 }); g.student.stats.money = 50;
   assert.ok(g.talk('ackermann', 'deal', 'roam').ok); assert.ok(g.chooseStory('wait').ok); assert.strictEqual(g.ackPayday(), 5);
   for (let d = 0; d < 4; d++) { g.slot = DL.NIGHT; g.sleep('sleep7'); }
-  const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'roam').ok); assert.strictEqual(g.student.stats.money, m + 15);
+  assert.ok(g.npcsPresent().some(p => p.id === 'ackermann' && p.spot === 'mendoza'), 'outside Mendoza on Friday'); const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'mendoza').ok); assert.strictEqual(g.student.stats.money, m + 15);
   const h = new Game({ randomEvents: false, everyone: true, seed: 2 }); h.talk('ackermann', 'deal', 'roam'); h.chooseStory('wait');
   for (let d = 0; d < 5; d++) { h.slot = DL.NIGHT; h.sleep('sleep7'); }
   assert.ok(h.flags.includes('ack:missed'), 'missing Friday forfeits it');
@@ -714,7 +714,7 @@ test('the advisor reads your schedule; a nightly warning names the bar and a fix
   const g = new Game({ randomEvents: false, seed: 6 }); g.day = 6; g.studyCount = 3;
   assert.ok(g.act('m101', 'advisor').ok); assert.ok(/tomorrow/.test(g.log.find(e => /Your advisor/.test(e.text)).text));
   const h = new Game({ randomEvents: false, seed: 6 }); h.student.stats.social = 22;
-  const w = h.nightWarning(); assert.strictEqual(w.stat, 'social'); assert.ok(/Social will fall to 17 tonight/.test(w.text) && /prevent/.test(w.text));
+  const w = h.nightWarning(); assert.strictEqual(w.stat, 'social'); assert.ok(/Social will fall to 16 tonight/.test(w.text) && /prevent/.test(w.text), w.text);
 });
 
 test('Academic Honors at 93+, separate from Golden Dome', () => {
