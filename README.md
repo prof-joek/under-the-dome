@@ -1,10 +1,10 @@
-# Under the Dome
+# Domer Simulator
 
 A pixel-art campus life game for ITAO 20210 (Mendoza College of Business, University of Notre Dame). Keep every bar above zero for 14 days, pass the midterm and the final, and work through the bucket list.
 
 **Play it:** https://prof-joek.github.io/under-the-dome/
 
-The people in the game are real members of the campus community, but everything they say in it is fictional.
+For educational use in ITAO 20210 only. Not affiliated with or endorsed by the University of Notre Dame. Some characters are named after real members of the campus community, but everything they say in it is fictional. No license to reuse, reproduce or sell any part of this project is granted: see [NOTICE.md](NOTICE.md).
 
 ## How the code is organized
 

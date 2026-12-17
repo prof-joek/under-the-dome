@@ -1,4 +1,4 @@
-# Under the Dome: Learn to Code From Zero
+# Domer Simulator: Learn to Code From Zero
 
 *A guide for students who have never written a line of code. By the end you will have built a small version of the campus game in Python, tested it, and used code to find out whether its rules are fair.*
 
@@ -34,7 +34,7 @@ A program is a list of instructions a computer follows exactly, in order. The co
 
 Every game, and most business software, is built from the same four pieces:
 
-| Piece | In *Under the Dome* | In a business |
+| Piece | In *Domer Simulator* | In a business |
 |---|---|---|
 | **State**: what is true right now | Your bars: energy 75, happiness 30, grades 42 | Inventory, account balances, a customer's order status |
 | **Rules**: how state changes | "Go to class: grades +6, energy −11" | "A sale lowers inventory by 1 and raises revenue by the price" |
@@ -548,7 +548,7 @@ Here is an idea that separates a quick script from a well-designed system: **kee
 
 All the numbers that define the game live in one place, as data:
 
-> **A note on the nightly drop.** The small game in this guide makes some bars drop a little every night (`NIGHTLY_DRIFT`). That's the simplest rule to code, so it's the right place to start. The real *Under the Dome* began that way too, then replaced it with a smarter rule: a bar only drops if you neglected it that day. Chapter 18 tells that story, and Appendix D asks you to build it yourself.
+> **A note on the nightly drop.** The small game in this guide makes some bars drop a little every night (`NIGHTLY_DRIFT`). That's the simplest rule to code, so it's the right place to start. The real *Domer Simulator* began that way too, then replaced it with a smarter rule: a bar only drops if you neglected it that day. Chapter 18 tells that story, and Appendix D asks you to build it yourself.
 
 ```python
 START = {"energy": 70, "happiness": 50, "grades": 60, "money": 50}
@@ -573,7 +573,7 @@ DAYS = 14
 
 Why bother? Because now **changing the balance of the game doesn't touch any logic.** To make the library more social, you edit one line of data. The functions that run the game don't change, so they can't break.
 
-The real *Under the Dome* works the same way. Its file `systems.js` is mostly tables like this one, written in JavaScript instead of Python:
+The real *Domer Simulator* works the same way. Its file `systems.js` is mostly tables like this one, written in JavaScript instead of Python:
 
 ```text
 { id: 'study', label: 'Study alone', fx: { grades: 3, energy: -9, happiness: -2 } },
@@ -821,7 +821,7 @@ None of these requires new Python. They're loops, dictionaries and counts, the t
 
 ## Chapter 20. Interface last
 
-Everything so far has been text in a terminal. The real *Under the Dome* has pixel art, music, a map and a keyboard-driven menu. It was built in an order worth copying:
+Everything so far has been text in a terminal. The real *Domer Simulator* has pixel art, music, a map and a keyboard-driven menu. It was built in an order worth copying:
 
 | Layer | File in the real game | What it does | When to build it |
 |---|---|---|---|
@@ -912,7 +912,7 @@ Errors are normal. The message tells you the **line** and the **kind** of proble
 Here is `mini_dome.py` in one piece: every idea in the guide, about 120 lines. Run it with `python mini_dome.py`.
 
 ```python
-# mini_dome.py: a tiny, text-only version of Under the Dome.
+# mini_dome.py: a tiny, text-only version of Domer Simulator.
 # Every idea in the guide shows up here once.
 
 import random

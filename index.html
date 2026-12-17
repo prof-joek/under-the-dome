@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Under the Dome</title>
+<title>Domer Simulator</title>
 <meta name="claude:search" content="A pixel-art campus life RPG built with sprite-stacked voxel graphics. You customize a small avatar, walk around a college campus with a golden dome, library, stadium and dining hall, talk to professors, coaches and rare characters like a leprechaun and a ghost, and balance energy, happiness, health, money, social life and grades over two weeks. Built as a teaching example of separating data, systems and interface.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Saira+Extra+Condensed:wght@700;800;900&family=Silkscreen&display=swap">
 <style>
@@ -144,7 +144,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
         <button class="tool dark pix" id="restartBtn">New semester</button>
         <button class="tool dark pix" id="devBtn" title="Shows the tools for looking inside the game">Developer mode: off</button>
         <button class="tool dark pix dev" id="inspectBtn" hidden>Inspect</button>
-        <button class="tool dark pix dev" id="howBtn" hidden>How it's built</button>
+        <button class="tool dark pix dev" id="howBtn" hidden>Under the hood</button>
       </div>
     </div>
     <div id="banner" hidden>Night · choose how long to sleep</div>
@@ -207,6 +207,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #log li.legendary span:first-of-type{color:var(--gold)}#log li.good span:first-of-type{color:var(--good)}#log li.rare span:first-of-type,#log li.luck span:first-of-type{color:var(--gold)}#log li.unlucky span:first-of-type,#log li.wrong span:first-of-type{color:var(--bad)}#log li.right span:first-of-type{color:var(--good)}#log li.bad span:first-of-type{color:var(--bad)}
 #log .fx span{background:rgba(70,217,138,.18);color:var(--good)}#log .fx span.neg{background:rgba(255,106,90,.16);color:var(--bad)}
 .drawer{z-index:6}.drawer.wide{width:min(560px,calc(100% - 24px))}
+#how.wide{width:min(680px,calc(100% - 24px))}.htabs{flex-wrap:wrap}.htabs button{font-size:13px;padding:6px 10px 7px}
+#howBody{overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}#howBody p{margin:0;font-size:14.5px;line-height:1.45}
+.code,.idea,.layer,.evtab,#howBody>p,.pick,.simdesc,#simOut{flex-shrink:0}
+.code{background:#0b0d12;border:1px solid var(--line);border-radius:3px;overflow:hidden}.code .ct{font:9px var(--pix);color:var(--gold);padding:6px 9px;border-bottom:1px solid var(--line);text-transform:uppercase}
+.code pre{margin:0;padding:9px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#cfe0f5;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.idea{background:var(--ink2);border-left:4px solid var(--gold);border-radius:3px;padding:8px 10px;display:flex;flex-direction:column;gap:3px}.idea b{font:800 15px/1.1 var(--disp);text-transform:uppercase;color:var(--gold)}.idea span{font-size:14px;line-height:1.45}
+.idea code,#howBody p code{font-size:12.5px;color:#cfe0f5;background:#0b0d12;padding:1px 4px;border-radius:2px}
+.pick{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick select{font:600 14px var(--body);padding:4px 6px;border-radius:3px}
+.evtab{width:100%;border-collapse:collapse;font-size:13px}.evtab th{text-align:left;font:800 13px/1.2 var(--disp);text-transform:uppercase;color:var(--gold);padding:4px 6px;border-bottom:1px solid var(--line)}.evtab td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}.evtab td.neg{color:#ff9d8a}.evtab td.pos{color:#8fe0a0}
+.simdesc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#simRun{align-self:flex-start}
+.legal h3{font:800 16px/1.1 var(--disp);text-transform:uppercase;color:var(--gold);margin:12px 0 4px}.legal p{font-size:13.5px!important}.legal .lsmall{margin-top:12px!important;color:var(--mute)}
+.xray{margin-top:10px;border:2px dashed #7a7f8a;border-radius:3px;padding:6px 10px;background:#f6f3ea}.xray summary{cursor:pointer;font:800 15px/1.4 var(--disp);text-transform:uppercase;color:#0c2340}.xray p{font-size:13.5px;margin:6px 0}.xray .code pre{max-height:240px}
 #offerList{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
 .offer{background:var(--paper);color:#15171c;border-radius:3px;padding:9px 11px;border-left:6px solid #b8860b;display:flex;flex-direction:column;gap:4px}
 .offer.st-active{border-left-color:#2e7d32}.offer.st-done{opacity:.6;border-left-color:#888}.offer.st-missed{opacity:.55;border-left-color:#b3261e}.offer.st-later{border-left-color:#7a7f8a}
@@ -251,15 +263,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="inspect" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Game state</h2><p>Everything the systems layer is tracking. The whole picture you see is drawn from this data, and nothing else.</p><pre id="state"></pre></section>
   <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="offers">Offers</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
   <section id="bucket" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Bucket list</h2><p id="bucketCount"></p><ol id="bucketList" class="bucket"></ol></section>
-  <section id="how" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>How it's built</h2><p>Four layers, built from the bottom up. Each file only talks to the layer below it.</p>
-    <div class="layers">
-      <div class="layer"><div class="n">1</div><div><b>Data</b><code>systems.js</code> · top half<br><span>Tables of places, activities, NPC schedules, rare spawns, sign-ups and sleep. Change a number here to rebalance the game.</span></div></div>
-      <div class="layer"><div class="n">2</div><div><b>Systems</b><code>systems.js</code> · classes<br><span><code>Student</code>, <code>Commitment</code>, <code>Game</code>. Rules such as "places close at night" or "a legend leaves once you meet him". Tested in <code>systems.test.js</code> with no screen, and balanced with <code>balance.js</code>, which plays hundreds of semesters as different kinds of students.</span></div></div>
-      <div class="layer"><div class="n">3</div><div><b>Input and commands</b><code>index.html</code> · script<br><span>Keys and taps become <code>game.act()</code>, <code>game.talk()</code> and <code>game.drop()</code>. Nothing here edits a stat directly.</span></div></div>
-      <div class="layer"><div class="n">4</div><div><b>Interface</b><code>world.js</code> + HUD<br><span>Voxel models sliced into sprite stacks, the camera, lighting by time of day. Built last; swap it out and the game still works.</span></div></div>
-      <div class="layer"><div class="n">5</div><div><b>Leaderboard</b><code>leaderboard/Code.gs</code> · Google Apps Script<br><span>Each finished semester becomes one row in a Google Sheet. The script recomputes the score from the grade and bucket list, and refuses anything that doesn't add up.</span></div></div>
-      <p style="margin-top:6px">Try it: open the browser console and type <code>game.act('library', 'study')</code> or <code>game.npcsPresent()</code>. The game runs without the picture.</p>
-    </div>
+  <section id="how" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Under the hood</h2>
+    <div class="gtabs htabs" role="tablist"><button role="tab" data-htab="layers">Layers</button><button role="tab" data-htab="actions">Actions</button><button role="tab" data-htab="people">People</button><button role="tab" data-htab="luck">Luck</button><button role="tab" data-htab="rules">Rules</button><button role="tab" data-htab="sim">Simulate</button><button role="tab" data-htab="legal">Legal</button></div>
+    <div class="scroll" id="howBody"></div>
   </section>
 
 <style>
@@ -355,7 +361,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="title" class="screen" hidden>
     <div class="make">
       <div class="tleft">
-      <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+      <div class="logo"><h1>Domer<br><span>Simulator</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
         <div class="creator plate">
           <canvas id="preview" width="44" height="56"></canvas>
           <div class="cfields">
@@ -390,7 +396,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           </div>
           <div class="keys">Shortcuts: <kbd>L</kbd> diary · <kbd>G</kbd> guide · <kbd>P</kbd> people · <kbd>B</kbd> bucket list · <kbd>T</kbd> tips · <kbd>M</kbd> music · <kbd>F</kbd> full screen · <kbd>R</kbd> restart</div>
         </div>
-        <div class="keys" style="font-size:12.5px">A class project. All characters' lines are fictional.</div>
+        <div class="keys" style="font-size:12.5px">For educational use in ITAO 20210 only. Not affiliated with or endorsed by the University of Notre Dame. All characters' lines are fictional.</div>
       </div>
       <div class="lbplate plate" id="lbTitle">
         <b>Class leaderboard</b>
@@ -402,7 +408,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </section>
   <section id="end" class="screen" hidden><div class="card plate" id="endCard"></div></section>
   <section id="scores" hidden><div class="card plate"><div class="top"><h2>High scores</h2><span class="lbnote" id="lbStats"></span></div><button class="x" id="scoresClose" aria-label="Close">×</button><div id="lbFull"></div></div></section>
-  <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Under the Dome</h2><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
+  <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Domer Simulator</h2><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
 </div>
 
 <script src="systems.js"></script>
@@ -804,7 +810,7 @@ function openPlace(id) {
       : fxChips(game.preview(a), timeBadge(a) + prepBadge(a.key)) + tagsHTML(a.key) + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note && !why ? `<span class="note2">${esc(a.note)}</span>` : '');
     const price = '';
     return `<button class="act" data-act="${a.id}" ${why ? 'disabled' : ''}><b>${esc(a.label)}</b>${price}${info}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>' + xray('place', 'PLACES.' + id, { name: P.name, actions: game.actionsAt(id) });
   $('panel').hidden = false;
   if (fi >= 0) { const bs = [...$('panelBody').querySelectorAll('.act')]; (bs[fi] && !bs[fi].disabled ? bs[fi] : bs.find(b => !b.disabled))?.focus(); }
 }
@@ -843,7 +849,7 @@ function openTalk(id, spot, actor) {
     const kind = 'correct' in c ? 'answer' : (c.signup || c.trip || c.job || c.project || c.key) ? 'offer' : '';
     const tag = kind ? `<span class="kind">${kind === 'answer' ? 'Answer' : 'Offer'}</span>` : '';
     return `<button class="act${kind ? ' ' + kind : ''}" data-say="${c.id}" ${cw ? 'disabled' : ''}>${tag}<b>${esc(c.label)}</b>${takes}${chips}${cw ? `<span class="why">${esc(cw)}</span>` : ''}</button>`;
-  }).join('')) + `<button class="act" data-close><b>Goodbye</b></button>`;
+  }).join('')) + `<button class="act" data-close><b>Goodbye</b></button>` + (() => { const { convos, quiz, about, ...rest } = N; return xray('person', 'NPCS.' + id, { ...rest, tier: DL.tierOf(N), conversations: (convos || []).length + ' of them', quizQuestions: quiz ? quiz.bank.length + ' of them' : 'none' }); })();
   $('talk').hidden = false;
 }
 function typeLine(text) {
@@ -968,7 +974,7 @@ function toggleDrawer(id, tab) {
   // the Guide and People buttons share one drawer: switching tabs keeps it open
   const keepOpen = id === 'guide' && tab && tab !== guideTab && !$('guide').hidden;
   for (const d of ['diary', 'inspect', 'how', 'bucket', 'guide']) $(d).hidden = d === id ? (keepOpen ? false : !$(d).hidden) : true;
-  if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
+  if (id === 'how') drawHow(); if (id === 'diary') drawDiary(); if (id === 'inspect') drawState(); if (id === 'bucket') drawBucket(); if (id === 'guide') drawGuide(tab || 'rules');
 }
 
 // ---------- title, avatar, end ----------
@@ -1071,6 +1077,143 @@ function fillHowTo() {
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
   $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
 }
+
+// ---------- Developer mode: "Under the hood", a guided tour of how the game works ----------
+let howTab = 'layers';
+// Data as students would see it in systems.js: rules (functions) show as ƒ, long lists are cut short.
+function dataView(o, depth = 0) {
+  const pad = '  '.repeat(depth);
+  if (typeof o === 'function') return 'ƒ (a rule)';
+  if (Array.isArray(o)) { if (!o.length) return '[]'; if (o.every(x => typeof x !== 'object' || x === null)) return '[' + o.map(x => JSON.stringify(x)).join(', ') + ']'; const shown = o.slice(0, 4).map(x => pad + '  ' + dataView(x, depth + 1)); return '[\n' + shown.join(',\n') + (o.length > 4 ? `,\n${pad}  … ${o.length - 4} more` : '') + '\n' + pad + ']'; }
+  if (o && typeof o === 'object') { const ks = Object.keys(o).filter(k => !['key', 'npc'].includes(k)); if (!ks.length) return '{}'; const flat = ks.every(k => typeof o[k] !== 'object' || o[k] === null) && ks.length <= 6; if (flat) return '{ ' + ks.map(k => `${k}: ${typeof o[k] === 'function' ? 'ƒ' : JSON.stringify(o[k])}`).join(', ') + ' }'; return '{\n' + ks.map(k => `${pad}  ${k}: ${dataView(o[k], depth + 1)}`).join(',\n') + '\n' + pad + '}'; }
+  return JSON.stringify(o);
+}
+const codeBox = (text, title) => `<div class="code">${title ? `<div class="ct">${esc(title)}</div>` : ''}<pre>${esc(text)}</pre></div>`;
+const idea = (title, text) => `<div class="idea"><b>${esc(title)}</b><span>${text}</span></div>`;
+const pct = x => Math.round(x * 100) + '%';
+function drawHow(tab) {
+  if (tab) howTab = tab;
+  for (const b of document.querySelectorAll('[data-htab]')) b.setAttribute('aria-selected', b.dataset.htab === howTab);
+  const B = $('howBody');
+  if (howTab === 'layers') B.innerHTML = `<p>The game is built in layers, from the bottom up. Each layer only talks to the one below it. This is how most real software is built, from banking apps to airline booking.</p>
+    <div class="layers">
+      <div class="layer"><div class="n">1</div><div><b>Data</b><code>systems.js</code> · top half<br><span>Tables: places, activities, people, events, prices. Every number that balances the game lives here. Change a number and the game changes; no logic is touched.</span></div></div>
+      <div class="layer"><div class="n">2</div><div><b>Rules</b><code>systems.js</code> · the Game class<br><span>Functions that read the data and change the state: <code>act()</code>, <code>talk()</code>, <code>sleep()</code>. They never draw anything. Tested with <code>systems.test.js</code> and balanced with <code>balance.js</code>, which plays hundreds of semesters by itself.</span></div></div>
+      <div class="layer"><div class="n">3</div><div><b>Input</b><code>index.html</code> · script<br><span>Keys and clicks become commands. This layer never changes a stat by itself; it asks the rules.</span></div></div>
+      <div class="layer"><div class="n">4</div><div><b>Picture and sound</b><code>world.js</code> and the HUD<br><span>The map, the people walking, the music. Built last. Swap it out and the game still works underneath.</span></div></div>
+      <div class="layer"><div class="n">5</div><div><b>Leaderboard</b><code>leaderboard/Code.gs</code><br><span>A Google Apps Script that adds each finished semester to a Google Sheet, after re-checking the score.</span></div></div>
+    </div>
+    ${idea('How to think about it', 'Design the system first and the interface last. If the rules work as plain data and functions, the picture is just a way of showing them. Try it: open the browser console and type <code>game.act(\'library\', \'study\')</code>.')}
+    ${idea('Turn on x-ray', 'While developer mode is on, every place and every conversation has a <b>{ } How this works</b> box at the bottom, showing the exact data behind it.')}`;
+  else if (howTab === 'actions') {
+    const opts = Object.entries(DL.PLACES).map(([id, P]) => `<option value="${id}">${esc(P.name)}</option>`).join('');
+    B.innerHTML = `<p>An <b>action</b> is one row of data: a name, what it costs and what it gives. You get three a day, so every action has an <b>opportunity cost</b>: choosing to study means not eating with friends.</p>
+      ${codeBox(dataView(DL.PLACES.library.actions[0]), 'One action, exactly as it is written in systems.js')}
+      ${idea('How to think about it', '<code>fx</code> means "effects": a plus is a benefit, a minus is a cost. Energy is the budget you spend; the other bars are what you are trying to keep healthy. A good action is one whose benefits you need more than its costs.')}
+      ${idea('The same action is not always worth the same', `Do the same fun thing twice in a day and it gives only ${pct(DL.VARIETY.repeatFactor)} of its benefits (diminishing returns). Your 2nd study session in a day counts ${pct(DL.STUDY_FATIGUE[1])}, your 3rd ${pct(DL.STUDY_FATIGUE[2])} (fatigue). That rule lives in <code>preview()</code>.`)}
+      <label class="pick">See a place's data: <select id="howPlace">${opts}</select></label><div id="howPlaceData"></div>`;
+    const show = () => { const id = $('howPlace').value; $('howPlaceData').innerHTML = codeBox(dataView(DL.PLACES[id].actions), `PLACES.${id}.actions`); };
+    $('howPlace').onchange = show; show();
+  } else if (howTab === 'people') {
+    const opts = Object.entries(DL.NPCS).map(([id, n]) => `<option value="${id}">${esc(n.name)}</option>`).join('');
+    B.innerHTML = `<p>Every person is data too: a <b>schedule</b> (where they are each time of day), a <b>tier</b> (how likely they are to show up), conversations, a quiz bank and an <b>offer</b>.</p>
+      ${idea('Schedules are just lists', '<code>schedule: [\'mendoza\', \'mendoza\', \'library\', null]</code> means: Mendoza in the morning and afternoon, the library in the evening, gone at night. <code>\'roam\'</code> means walking the paths.')}
+      ${idea('Tiers are probabilities', `Common people are always on their schedule. Uncommon people show up some of the time: Coach Freeman's chance is ${DL.NPCS.freeman.uncommon} × 0.6 (the uncommon rate), so he is there in about ${pct(DL.NPCS.freeman.uncommon * 0.6)} of the time slots he's scheduled. Rare people spawn by chance; legends come twice a semester, for one moment each.`)}
+      ${idea('Offers are contracts', 'An offer says what you give (actions, energy, money, future time slots) and what you get. Prof. Reed\u2019s index fund pays $3 a night, so it is worth more the earlier you take it: the time value of money, in one line of data.')}
+      ${idea('Why chats don\u2019t raise grades', 'Everyday chats lift one bar by a little. Early tests showed that when chats gave grades, players who talked to people ended 18 points ahead of players who didn\u2019t. Now people matter through what they offer.')}
+      <label class="pick">See a person's data: <select id="howNpc">${opts}</select></label><div id="howNpcData"></div>`;
+    const show = () => { const n = DL.NPCS[$('howNpc').value], { convos, quiz, ...rest } = n; $('howNpcData').innerHTML = codeBox(dataView({ ...rest, tier: DL.tierOf(n), conversations: (convos || []).length + ' of them', quizQuestions: quiz ? quiz.bank.length + ' of them' : 'none' }), 'NPCS.' + $('howNpc').value); };
+    $('howNpc').onchange = show; show();
+  } else if (howTab === 'luck') {
+    const ev = e => { const s = Object.values(e.fx || {}).reduce((a, v) => a + v, 0); return `<tr><td>${esc(e.name || e.id)}</td><td>${pct(e.chance * DL.EVENT_RATE)}</td><td>${esc(fxText(e.fx || {}))}</td><td class="${s < 0 ? 'neg' : 'pos'}">${(s * e.chance * DL.EVENT_RATE).toFixed(2)}</td><td>${e.safeText ? esc(e.safeText) : ''}</td></tr>`; };
+    B.innerHTML = `<p>Luck is <b>probability × effect</b>. After every action the game rolls a die for each rare event; at night it rolls for night events. Multiply the chance by the effect and you get its <b>expected value</b>: what it is worth on average, per roll.</p>
+      <table class="evtab"><tr><th>During the day</th><th>Chance</th><th>Effect</th><th>Expected value</th><th>You're protected if</th></tr>${DL.RARE_EVENTS.map(ev).join('')}</table>
+      <table class="evtab"><tr><th>At night</th><th>Chance</th><th>Effect</th><th>Expected value</th><th>You're protected if</th></tr>${DL.NIGHT_EVENTS.map(ev).join('')}</table>
+      ${idea('How to think about it', 'Each single event is small, but they add up over 14 days. "Protected if" is insurance: a healthy bar can make some bad luck miss you. That is risk management, the same idea as an emergency fund.')}
+      ${idea('Random, but repeatable', 'The dice come from a <b>seeded</b> random number generator. Same seed, same luck: that is how the tests can check random things, and how a class could all play the same semester.')}
+      ${idea('Some rules are secret', 'Not everything is in this list. Read <code>systems.js</code> carefully and you may find a rule that changes your luck.')}`;
+  } else if (howTab === 'rules') {
+    const snippet = [
+      "// Which needs did you look after today? (An early night counts for Health.)",
+      "const need = this.needs(plan && plan.id === 'sleep9');",
+      "const missed = Object.keys(NEEDS).filter(k => !need[k]);",
+      "",
+      "// Every need you skipped costs you tonight.",
+      "for (const k of missed) {",
+      "  const drop = k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;",
+      "  this.write(NEEDS[k].miss, this.student.apply({ [k]: -drop }));",
+      "}"].join('\n');
+    B.innerHTML = `<p>Every night the game runs the same steps in order: your clubs and jobs, your sleep, the <b>neglect rule</b>, any exam, luck, then the <b>knock-on effects</b>. Here are the ones that matter most.</p>
+      ${idea('The neglect rule', `Nothing drops by itself. A bar falls ${DL.NEGLECT.penalty} overnight only if you did nothing for it that day: no time with people, no fun, no real meal or exercise. No class or studying costs ${DL.NEGLECT.grades} Grades. An early night covers Health.`)}
+      ${codeBox(snippet, 'The rule, from endNight() in systems.js (lightly simplified)')}
+      ${codeBox(dataView(Object.fromEntries(Object.entries(DL.NEEDS).map(([k, n]) => [k, { needs: n.min ? '+' + n.min + ' ' + DL.STAT_LABEL[k] + ' from something you do' : 'a class or study session' }]))), 'What counts as looking after each bar')}
+      ${idea('Knock-on effects (feedback loops)', 'A bar that gets low drags others down: stress hurts Health, loneliness hurts Happiness. That is a <b>reinforcing loop</b>: once things slide, they slide faster. Your actions are the <b>balancing loop</b> that pushes back.')}
+      ${codeBox(dataView(DL.STRESS_RULES), 'STRESS_RULES')}
+      ${idea('One safety net', 'The first time any bar hits zero, you are rescued once. The second time, the semester ends. Grades only count if you finish all 14 days.')}`;
+  } else if (howTab === 'sim') {
+    B.innerHTML = `<p>Game designers don't guess whether a game is fair: they let the computer play it hundreds of times and count what happens. This is called a <b>Monte Carlo simulation</b>. Here are three simple players. Press the button to have each one play 40 semesters right now, in your browser.</p>
+      <div class="simdesc">${idea('Random', 'Picks any open activity at random.')}${idea('Grinder', 'Goes to class and studies every time it can. Ignores everything else unless a bar is nearly empty.')}${idea('Balanced', 'Each day: class or study, something with people, something fun, and a real meal when it can.')}</div>
+      <button class="btn sm" id="simRun">Run 120 semesters</button><div id="simOut"></div>
+      ${idea('Try it yourself', 'The full version is <code>balance.js</code>: run <code>node balance.js</code> in a terminal. Change one number in <code>systems.js</code>, run it again, and see who wins and who loses.')}`;
+  } else {
+    B.innerHTML = LEGAL_HTML;
+  }
+}
+// The three simple players for the in-browser simulation.
+function simSemester(seed, kind) {
+  const g = new DL.Game({ seed }); let guard = 0;
+  const open = () => { const o = []; for (const pid in DL.PLACES) for (const a of g.actionsAt(pid)) if (!a.signup && !a.trip && !a.job && !a.project && !a.quick && !a.gives && !g.blocked(pid, a)) o.push([pid, a]); return o; };
+  const by = (o, f) => o.filter(([p, a]) => f(g.preview(a) || {}, p + '.' + a.id));
+  while (!g.over && guard++ < 400) {
+    if (g.currentStory) { const c = g.currentStory.choices.find(c => !c.actions) || g.currentStory.choices[0]; g.chooseStory(c.id); continue; }
+    if (g.isNight) { g.sleep(kind === 'balanced' && !g.needs().health ? 'sleep9' : 'sleep7'); continue; }
+    const o = open(); if (!o.length) { g.slot = DL.NIGHT; continue; }
+    let pick, S = g.student.stats, low = ['happiness', 'health', 'social', 'money'].find(k => S[k] < 15);
+    if (kind === 'random') pick = o[Math.floor(g.rng.next() * o.length)];
+    else if (S.energy < 20) pick = by(o, fx => fx.energy > 0)[0];
+    else if (kind === 'grinder') pick = low ? by(o, fx => fx[low] > 0)[0] : by(o, (fx, k) => DL.ACADEMIC.includes(k)).sort((a, b) => (g.preview(b[1]).grades || 0) - (g.preview(a[1]).grades || 0))[0];
+    else { const n = g.needs(); pick = (!n.grades && by(o, (fx, k) => DL.ACADEMIC.includes(k))[0]) || (!n.social && by(o, fx => fx.social >= 5)[0]) || (!n.happiness && by(o, fx => fx.happiness >= 5)[0]) || (!n.health && by(o, fx => fx.health >= 3)[0]) || (low && by(o, fx => fx[low] > 0)[0]) || by(o, (fx, k) => DL.ACADEMIC.includes(k))[0]; }
+    pick = pick || o[0]; g.act(pick[0], pick[1].id);
+  }
+  return g.report();
+}
+function runSim() {
+  const out = $('simOut'); out.innerHTML = '<p>Playing…</p>';
+  setTimeout(() => {
+    const rows = ['random', 'grinder', 'balanced'].map(kind => { let alive = 0, gsum = 0, close = 0; for (let s = 1; s <= 40; s++) { const r = simSemester(1000 + s, kind); if (r.survived) { alive++; gsum += r.grades; } } return { kind, alive, avg: alive ? Math.round(gsum / alive) : '-' }; });
+    out.innerHTML = `<table class="evtab"><tr><th>Player</th><th>Finished all 14 days</th><th>Average final grade (finishers)</th></tr>${rows.map(r => `<tr><td>${r.kind[0].toUpperCase() + r.kind.slice(1)}</td><td>${r.alive} of 40</td><td>${r.avg}</td></tr>`).join('')}</table>
+      ${idea('What does this tell you?', 'Compare the grinder and the balanced player. The rules were written so that ignoring everything except grades usually ends badly. If you changed one number, could you make the grinder win? That is the question a designer, or a manager setting incentives, has to ask.')}`;
+  }, 30);
+}
+// X-ray: in developer mode, places and people show the data behind them.
+const XRAY_IDEA = {
+  place: 'Each button above is one row in <code>PLACES</code>. The game reads this table; nothing about these activities is written anywhere else.',
+  person: 'This person is one entry in <code>NPCS</code>. Their schedule says where they are; their tier says how often; their offer is a small contract.',
+};
+function xray(kind, title, data) {
+  if (!devOn) return '';
+  return `<details class="xray"><summary>{ } How this works</summary><p>${XRAY_IDEA[kind]}</p>${codeBox(dataView(data), title)}</details>`;
+}
+const LEGAL_HTML = `<div class="legal">
+  <h3>Educational use only</h3>
+  <p><b>Domer Simulator</b> is a teaching tool created by Prof. Junyuan (Joe) Ke for <b>ITAO 20210</b> at the Mendoza College of Business, University of Notre Dame. It exists only to help students in that course learn programming, systems design and data analysis. It is free, non-commercial and not for sale.</p>
+  <h3>Not affiliated with or endorsed by the University</h3>
+  <p>This game is not an official publication or product of the University of Notre Dame du Lac. It is not sponsored, endorsed, licensed or approved by the University. Its content reflects only the author's own teaching choices.</p>
+  <h3>Names and trademarks</h3>
+  <p>"Notre Dame," "Fighting Irish," the Leprechaun, the Golden Dome, and the names of campus buildings, residence halls, teams and traditions are trademarks or names of the University of Notre Dame du Lac or of their respective owners. They are used here only to describe the campus setting of a classroom exercise. No claim of ownership is made, and no endorsement is implied.</p>
+  <h3>Real people</h3>
+  <p>Some characters are named after real members of the campus community or public figures. <b>Everything they say or do in the game is fictional</b>, written for teaching, and does not represent their views, statements or conduct. Anyone who would like their name changed or removed can email <b>jke@nd.edu</b>, and it will be done promptly.</p>
+  <h3>No rights granted</h3>
+  <p>All rights reserved. Nothing here grants anyone a license to copy, reproduce, distribute, publish, sell, sublicense, publicly perform or display, or create derivative works from this game or any part of it, including its code, art, music and text, except that students enrolled in ITAO 20210 may view, play, read and run it for their coursework. Any other use requires written permission.</p>
+  <h3>Music</h3>
+  <p>The music is original. It is written in the style of a school hymn and a marching-band fight song, and does not reproduce any University song, recording or arrangement.</p>
+  <h3>No warranty</h3>
+  <p>The game is provided "as is," without warranty of any kind. To the fullest extent the law allows, the author is not liable for any claim or damage arising from its use. Nothing in it is academic, financial, medical or career advice.</p>
+  <h3>The class leaderboard</h3>
+  <p>If you enter a name, it is stored with your score, hall and avatar colors in a Google Sheet that the class can see. Use a first name and last initial, not your full name. Ask your instructor to remove an entry at any time.</p>
+  <p class="lsmall">© 2026 Junyuan Ke. Questions or takedown requests: jke@nd.edu.</p>
+</div>`;
+
 // ---------- My offers: everything people have offered you, with progress and deadlines ----------
 const STATUS_TEXT = { active: 'In progress', open: 'Open now', later: 'Not today', done: 'Done', missed: 'Too late' };
 function drawOffers() {
@@ -1330,6 +1473,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'diaryBtn') toggleDrawer('diary');
   else if (t.id === 'inspectBtn') toggleDrawer('inspect');
   else if (t.id === 'howBtn') toggleDrawer('how');
+  else if (t.dataset && t.dataset.htab) drawHow(t.dataset.htab);
+  else if (t.id === 'simRun') runSim();
   else if (t.id === 'fullBtn' || t.id === 'fullBtn2') toggleFull();
   else if (t.closest('#bucketCard')) toggleDrawer('bucket');
   else if (t.id === 'restartBtn') askRestart();
