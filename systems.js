@@ -1756,6 +1756,9 @@ function minOther(s) { return Math.min(...STATS.filter(k => k !== 'grades').map(
 // ---------------------------------------------------------------------
 
 // Seeded random numbers: the same seed replays the same semester.
+// Hidden rule: after any activity at these places, no bad luck strikes that day or the next.
+const BLESSED_PLACES = ['grotto', 'basilica'];
+const badLuck = ev => Object.values(ev.fx || {}).reduce((a, v) => a + v, 0) < 0;
 // Talking to one member of a group (like the football players) is its own conversation.
 const talkKey = (id, member) => member == null ? id : id + '#' + member;
 function hashText(t) { let h = 2166136261; for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1874,6 +1877,7 @@ class Game {
     this.story = save.story || null;                       // a story moment waiting for your choice
     this.prompt = save.prompt || null;                     // a follow-up decision waiting for your choice (plain data)
     this.echoes = save.echoes || [];                       // things you set in motion that come back later: [{ day, flag }]
+    this.blessedUntil = save.blessedUntil || 0;            // hidden: a visit to the Grotto or the Basilica keeps bad luck away today and tomorrow
     this.internShifts = save.internShifts || [];           // days you worked a shift of Tom Mendoza\u2019s internship
     if (!save.stats) this.rollSpawns();   // a brand-new game
   }
@@ -2096,6 +2100,7 @@ class Game {
     if (why) return { ok: false, why };
     if (!this.did(placeId + '.' + actionId)) this.doneList.push(placeId + '.' + actionId);
     this.lastPlace = placeId;
+    if (BLESSED_PLACES.includes(placeId)) this.blessedUntil = this.day + 1;
     if (ACADEMIC.includes(placeId + '.' + actionId)) this.studied(placeId + '.' + actionId);
     if (action.trip) { const r = this.travel(action.trip); this.checkBucket(); return r; }
     if (action.job) {   // hired: it starts tomorrow, and signing on takes no time
@@ -2134,6 +2139,7 @@ class Game {
 
   // A tired brain learns less: grades from the 2nd and 3rd study session of the day shrink (STUDY_FATIGUE).
   fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(1, Math.round(fx.grades * f)) } : { ...fx }; }
+  get blessed() { return this.day <= this.blessedUntil; }
   // Use up n time slots (stops early at night or if the semester ends).
   spend(n) { for (let i = 0; i < n && !this.over && !this.isNight; i++) { if (this.checkZero()) return; this.advance(); } }
   // One class or study session: counts toward the next exam, and toward Prof. Ke\u2019s AI challenge if it\u2019s studying.
@@ -2232,6 +2238,7 @@ class Game {
     const speaker = member != null && npc.group ? npc.group[member].split(',')[0] : npc.name;
     if (choice.key) { if (choice.once || choice.job) this.flags.push('offer:' + choice.key); if (choice.daily) this.today.push('offer:' + choice.key); }
     if (choice.grant) this.flags.push(choice.grant);
+    if (choice.key === 'fatherpete.reflect') this.blessedUntil = this.day + 1;
     this.write(`${speaker}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, this.student.apply(fx), npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
     if (choice.academic) { this.studied(choice.key || npcId + '.' + choice.id); this.studiedToday++; }
     if (choice.project) this.startProject(choice.project);
@@ -2521,6 +2528,7 @@ class Game {
     if (!this.randomEvents) return null;
     for (const ev of RARE_EVENTS) {
       if (this.rng.next() < ev.chance * EVENT_RATE) {
+        if (this.blessed && badLuck(ev)) return null;   // quietly, nothing happens
         this.rareSeen.push(ev.id);
         if (ev.safe && ev.safe(this)) { this.write(ev.dodge, {}, 'good'); return ev; }   // protected
         this.write(ev.text, this.student.apply(ev.fx), Object.values(ev.fx).reduce((a, v) => a + v, 0) < 0 ? 'unlucky' : 'luck');
@@ -2567,7 +2575,7 @@ class Game {
       this.studyCount = 0;
     }
     if (this.checkZero()) { this.history.push({ day: this.day, ...this.student.stats }); return; }
-    if (!away && this.randomEvents) for (const ev of NIGHT_EVENTS) if (this.rng.next() < ev.chance * EVENT_RATE * 1.5) { if (ev.safe && ev.safe(this)) { this.write(ev.dodge, {}, 'good'); break; } this.write(ev.text, this.student.apply(ev.fx), Object.values(ev.fx).reduce((a, v) => a + v, 0) < 0 ? 'unlucky' : 'luck'); break; }
+    if (!away && this.randomEvents) for (const ev of NIGHT_EVENTS) if (this.rng.next() < ev.chance * EVENT_RATE * 1.5) { if (this.blessed && badLuck(ev)) break; if (ev.safe && ev.safe(this)) { this.write(ev.dodge, {}, 'good'); break; } this.write(ev.text, this.student.apply(ev.fx), Object.values(ev.fx).reduce((a, v) => a + v, 0) < 0 ? 'unlucky' : 'luck'); break; }
     for (const r of STRESS_RULES) if (this.student.stats[r.stat] < r.below) this.write(r.text, this.student.apply(r.fx), 'bad');
     this.history.push({ day: this.day, ...this.student.stats });
     if (this.checkZero()) return;
@@ -2636,7 +2644,7 @@ class Game {
       seed: this.seed, rngState: this.rng.state, day: this.day, slot: this.slot,
       stats: { ...this.student.stats }, commitments: this.commitments.map(c => c.toJSON()),
       spawned: { ...this.spawned }, talked: [...this.talked], metOnce: [...this.metOnce], legends: JSON.parse(JSON.stringify(this.legends)), storyPlan: JSON.parse(JSON.stringify(this.storyPlan)), storiesDone: [...this.storiesDone], storyChoices: { ...this.storyChoices }, story: this.story,
-      prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts],
+      prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts], blessedUntil: this.blessedUntil,
       rareSeen: [...this.rareSeen], trips: [...this.trips], items: [...this.items], games: [...this.games], snowDay: this.snowDay,
       conditions: this.conditions.map(c => ({ ...c })), job: this.job && { ...this.job }, project: this.project && { ...this.project }, rescued: [...this.rescued], lostDay: this.lostDay, lastPlace: this.lastPlace, academicToday: this.academicToday, studyCount: this.studyCount, exams: [...this.exams],
       dorm: this.dorm, metCount: { ...this.metCount }, metEver: [...this.metEver], doneList: [...this.doneList], today: [...this.today], chatsToday: this.chatsToday, studiedToday: this.studiedToday, classLog: [...this.classLog], flags: [...this.flags], bucketDone: [...this.bucketDone], over: this.over, overReason: this.overReason, zeroStat: this.zeroStat,

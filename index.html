@@ -209,7 +209,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .offer .ol{font-weight:700;font-size:14px}.offer .om{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:#3a3d45}.offer .om .op{color:#2e7d32;font-weight:700}
 .offer .on{font-size:12.5px;color:#7a4b00}.offer .pinb{align-self:flex-start;margin-top:2px}.offer .pinb.on{background:var(--gold);color:#15171c}
 .omore{font-size:13px;opacity:.85;margin-top:8px}
-.act .cost{font:9px var(--pix);color:#55585f;text-transform:uppercase}.act .cost.time{color:#b5561d}
+.fx .tm{background:#15171c;color:#fff}.fx .tm.free{background:#e7eef9;color:#0c2340}.fx .pr{background:#e7eef9;color:#0c2340}
+.act .sched .pix{font:700 12.5px/1 var(--body);text-transform:none;letter-spacing:0;color:#55585f;min-width:0}
 .act .tagrow{display:flex;flex-wrap:wrap;gap:4px}.act .tg{font:700 11.5px/1.2 var(--body);background:#e7eef9;color:#0c2340;border-radius:2px;padding:2px 6px}.act .tg.ai{background:#efe3ff;color:#4a1d8a}.act .tg.att{background:#e3f3e6;color:#1d5c2a}
 .honors{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hon{font:700 13px/1.2 var(--body);padding:5px 9px;border-radius:3px;background:#eceae3;color:#55585f}.hon.on{background:#0c2340;color:#fff}.hon.on.gold{background:#f2c230;color:#15171c}
 .endmem{margin:10px 0 4px;padding:10px 12px;background:#fff8e1;border:2px solid #b8860b;border-radius:3px}.endmem b{font:800 16px/1 var(--disp);text-transform:uppercase}.endmem ul{margin:6px 0 0 18px;padding:0}.endmem li{margin:3px 0}
@@ -596,16 +597,23 @@ const COLORS = { energy: '#e2b52a', happiness: '#e07a3f', health: '#2f9f55', mon
 // A sign-up's weekly rhythm as chip rows: which weekdays it meets, and what each night does.
 const dayList = days => days.join() === DL.MON_FRI.join() ? 'Mon–Fri' : days.map(d => d.slice(0, 3)).join(', ');
 function rhythmHTML(def) {
-  if (def.studyGoal) return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}</div><div class="sched"><span class="pix">All ${def.studyGoal.days} days</span>${fxChips(def.studyGoal.finale)}</div>`;
+  if (def.studyGoal) return `<span class="note2">${esc(def.rhythm)}</span><div class="sched"><span class="pix">All ${def.studyGoal.days} days</span>${fxChips(def.studyGoal.finale)}</div>`;
   if (def.classStreak) return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}</div><div class="sched"><span class="pix">Each class</span>${fxChips(def.classStreak.each)}</div><div class="sched"><span class="pix">All ${def.days}</span>${fxChips(def.classStreak.finale)}</div>`;
-  if (!def.schedule) return `<div class="pix" style="color:#55585f">${def.days ? `Every night for ${def.days} nights, starting tonight` : 'Every night'}</div>${fxChips(def.daily)}`;
+  if (!def.schedule) return `<div class="sched"><span class="pix">${def.days ? `Each night, ${def.days} nights` : 'Each night'}</span>${fxChips(def.daily)}</div>`;
   const groups = {};
   for (const d of DL.WEEKDAYS) { const fx = def.schedule[d]; if (fx) (groups[JSON.stringify(fx)] = groups[JSON.stringify(fx)] || []).push(d); }
-  return `<div class="pix" style="color:#55585f">${esc(def.rhythm)}${def.days ? ` · ${def.days} nights` : ''}</div>` + Object.entries(groups).map(([k, days]) => `<div class="sched"><span class="pix">${dayList(days)}</span>${fxChips(JSON.parse(k))}</div>`).join('');
+  return (def.days ? `<span class="note2">For ${def.days} nights</span>` : '') + Object.entries(groups).map(([k, days]) => `<div class="sched"><span class="pix">${dayList(days)}</span>${fxChips(JSON.parse(k))}</div>`).join('');
 }
 // What a choice costs, said plainly: Free, 5 Energy, or 2 actions (Morning + Afternoon).
-function priceHTML(o, chatEnergy) { const t = game.priceOf(o, chatEnergy || 0); return `<span class="cost${/^0 actions/.test(t) ? '' : ' time'}">${esc(t)}</span>`; }
-function tagsHTML(key) { const t = game.studyTags(key); return t.length ? `<div class="tagrow">${t.map(x => `<span class="tg${/^AI/.test(x) ? ' ai' : /^Attendance/.test(x) ? ' att' : ''}">${esc(x)}</span>`).join('')}</div>` : ''; }
+// Time shown as a badge, and only when it isn't the usual: a place activity takes 1 action, a chat takes none.
+function timeBadge(o, inTalk) {
+  if (o.trip || o.job || o.project || o.signup) return '';
+  const n = o.quick ? 0 : game.actionsOf(o) || (inTalk ? 0 : 1);
+  if (inTalk) return n ? `<span class="tm">${n} action${n > 1 ? 's' : ''}${o.optionalMore ? ' (+1 optional)' : ''}</span>` : '';
+  return n === 1 ? '' : `<span class="tm${n ? '' : ' free'}">${n ? n + ' actions' : 'No time'}</span>`;
+}
+const prepBadge = key => DL.ACADEMIC.includes(key) && game.nextExam ? '<span class="pr">+1 Prep</span>' : '';
+function tagsHTML(key) { const t = game.studyTags(key).filter(x => /^AI/.test(x)); return t.length ? `<div class="tagrow">${t.map(x => `<span class="tg${/^AI/.test(x) ? ' ai' : /^Attendance/.test(x) ? ' att' : ''}">${esc(x)}</span>`).join('')}</div>` : ''; }
 const fxText = fx => Object.entries(fx).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + DL.STAT_LABEL[k]).join(', ');
 function command(fn) {
   const before = { ...game.student.stats }, day = game.day, logLen = game.log.length;
@@ -715,7 +723,7 @@ function dayCard() {
   const d = $('daycard'); d.innerHTML = `Day ${game.day}<small>${game.weekday}</small>`; d.classList.add('on');
   clearTimeout(dayCard.t); dayCard.t = setTimeout(() => d.classList.remove('on'), 1600);
 }
-function fxChips(fx) { return '<div class="fx">' + Object.entries(fx || {}).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v} ${DL.STAT_LABEL[k]}</span>`).join('') + '</div>'; }
+function fxChips(fx, extra = '') { return '<div class="fx">' + extra + Object.entries(fx || {}).filter(([, v]) => v).map(([k, v]) => `<span class="${v < 0 ? 'neg' : ''}">${v > 0 ? '+' : ''}${v} ${DL.STAT_LABEL[k]}</span>`).join('') + '</div>'; }
 
 // ---------- places ----------
 function openPlace(id) {
@@ -726,12 +734,12 @@ function openPlace(id) {
     const why = game.blocked(id, a);
     const C = a.signup && DL.COMMITMENTS[a.signup], T = a.trip && DL.TRIPS[a.trip];
     const P = a.project && DL.PROJECTS[a.project], J = a.job && DL.JOBS[a.job];
-    const info = J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow · signing on takes no time</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>`
-      : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}${a.quick ? '<span class="note2">Quick: uses no time slot</span>' : ''}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="why">${Math.round(C.injuryChance * 100)}% injury risk each practice · injured: ${fxText(C.injuredDaily)} a night for ${C.injuryDays} nights</span>` : '')
-      : T ? `<div class="pix" style="color:#55585f">${T.days} days away · nightly drift still applies${game.tripConflict(a.trip) ? ` · ${game.tripConflict(a.trip).name} falls during it!` : ''}</div>${fxChips(T.fx)}`
-      : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
-      : priceHTML(a) + tagsHTML(a.key) + fxChips(game.preview(a)) + (a.quick ? `<span class="note2">Quick: uses no time slot</span>` : '') + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note ? `<span class="note2">${esc(a.note)}</span>` : '');
-    const price = (J || C || T || P) ? priceHTML(a) : '';
+    const info = J ? `<span class="note2">${esc(J.rhythm)}, for ${J.days} days from tomorrow</span><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>`
+      : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="note2">${Math.round(C.injuryChance * 100)}% injury risk each practice</span>` : '')
+      : T ? `<span class="note2">${T.days} days away${game.tripConflict(a.trip) ? ` · ${game.tripConflict(a.trip).name} falls during it!` : ''}</span>${fxChips(T.fx)}`
+      : P ? `<span class="note2">${esc(P.rhythm)}</span><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
+      : fxChips(game.preview(a), timeBadge(a) + prepBadge(a.key)) + tagsHTML(a.key) + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note && !why ? `<span class="note2">${esc(a.note)}</span>` : '');
+    const price = '';
     return `<button class="act" data-act="${a.id}" ${why ? 'disabled' : ''}><b>${esc(a.label)}</b>${price}${info}${why ? `<span class="why">${esc(why)}</span>` : ''}</button>`;
   }).join('') + '</div>';
   $('panel').hidden = false;
@@ -745,7 +753,7 @@ function openStory() {
   $('tName').textContent = S.title; $('tTitle').textContent = 'A moment in your semester'; $('tLine').textContent = S.text;
   const pc = $('portrait'); pc.hidden = !S.who; if (S.who) world.portrait(pc, S.who, LOOKS[S.who] || LOOKS.roommate, 0);
   $('talk').querySelector('.x').hidden = true;
-  $('tChoices').innerHTML = `<p class="note">${game.story ? 'What do you do?' : 'Your call. Only choices marked with actions use time.'}</p>` + S.choices.map(c => { const n = c.actions || 0, no = n && (game.isNight || game.freeActions() < n); return `<button class="act${'correct' in c ? ' answer' : ''}" data-story="${c.id}"${no ? ' disabled' : ''}><b>${esc(c.label)}</b>${game.story || !n ? '' : priceHTML(c, 0)}${no ? '<span class="why">Not enough time left today.</span>' : ''}</button>`; }).join('');
+  $('tChoices').innerHTML = `<p class="note">${game.story ? 'What do you do?' : 'Your call. Only choices marked with actions use time.'}</p>` + S.choices.map(c => { const n = c.actions || 0, no = n && (game.isNight || game.freeActions() < n); return `<button class="act${'correct' in c ? ' answer' : ''}" data-story="${c.id}"${no ? ' disabled' : ''}><b>${esc(c.label)}</b>${game.story || !n ? '' : `<div class="fx"><span class="tm">${n} action${n > 1 ? 's' : ''}</span></div>`}${no ? '<span class="why">Not enough time left today.</span>' : ''}</button>`; }).join('');
   $('talk').hidden = false; $('tChoices').querySelector('.act').focus({ preventScroll: true });
 }
 
@@ -763,10 +771,11 @@ function openTalk(id, spot, actor) {
     const cw = game.choiceBlocked(c), T = c.trip && DL.TRIPS[c.trip];
     // Outcomes are a surprise; only trips and sign-ups say what they commit you to.
     const J = c.job && DL.JOBS[c.job], P = c.project && DL.PROJECTS[c.project];
-    const chips = T ? `<div class="pix" style="color:#55585f">${T.days} days away</div>` + fxChips(T.fx) : c.signup ? (c.fx ? `<div class="sched"><span class="pix">Now</span>${fxChips(c.fx)}</div>` : '') + rhythmHTML(DL.COMMITMENTS[c.signup])
-      : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}${P.academic ? ' · counts as studying' : ''}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
-      : c.academic ? `<div class="pix" style="color:#55585f">Counts as studying today</div>${fxChips(c.fx)}` : J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>` : '';
-    const takes = ('correct' in c || !c.key && !c.signup && !c.trip && !c.job && !c.project ? `<span class="cost">${cc ? cc + ' Energy to chat' : 'Free'} \u00b7 0 actions</span>` : priceHTML(c, cc)) + (c.key && !chips && c.fx && Object.keys(c.fx).length ? fxChips(c.fx) : '') + (c.key ? (() => { const nt = game.offerNote(c); return nt ? `<span class="note2">${esc(nt)}</span>` : ''; })() : '') + (c.academic ? tagsHTML(c.key) : '');
+    const chips = T ? `<span class="note2">${T.days} days away</span>` + fxChips(T.fx) : c.signup ? (c.fx ? `<div class="sched"><span class="pix">Now</span>${fxChips(c.fx)}</div>` : '') + rhythmHTML(DL.COMMITMENTS[c.signup])
+      : P ? `<span class="note2">${esc(P.rhythm)}</span><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
+      : J ? `<span class="note2">${esc(J.rhythm)}, for ${J.days} days from tomorrow</span><div class="sched"><span class="pix">Each shift</span>${fxChips(game.jobDaily(c.job))}</div>` : '';
+    const nt = c.key ? game.offerNote(c) : '';
+    const takes = (c.key && !chips ? fxChips(c.fx || {}, timeBadge(c, true) + (c.academic ? '<span class="pr">+1 Prep</span>' : '')) : '') + (c.key === 'tommendoza.intern' ? '<span class="note2">5 shifts of 2 actions, on days you choose</span>' : '') + (nt ? `<span class="note2">${esc(nt)}</span>` : '');
     // Three kinds of choice look different: answers to their question, offers (sign-ups, trips, jobs, projects), and plain conversation.
     const kind = 'correct' in c ? 'answer' : (c.signup || c.trip || c.job || c.project || c.key) ? 'offer' : '';
     const tag = kind ? `<span class="kind">${kind === 'answer' ? 'Answer' : 'Offer'}</span>` : '';

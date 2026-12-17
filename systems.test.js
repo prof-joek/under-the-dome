@@ -741,6 +741,15 @@ test('football players walking together ask different questions', () => {
   }
 });
 
+test('hidden: a visit to the Grotto or the Basilica keeps bad luck away that day and the next', () => {
+  const bad = seedDay => { let n = 0; for (let seed = 1; seed <= 150; seed++) { const g = new Game({ seed }); g.student.stats = { energy: 100, happiness: 90, health: 90, money: 90, social: 90, grades: 90 };
+    seedDay(g); for (let d = 0; d < 2; d++) { while (!g.isNight && !g.over) { g.student.stats.energy = 100; g.act('dining', 'eat'); } if (!g.over) g.sleep('sleep7'); }
+    n += g.log.filter(e => e.kind === 'unlucky').length; } return n; };
+  assert.ok(bad(() => {}) > 0, 'bad luck exists without a visit');
+  assert.strictEqual(bad(g => g.act('grotto', 'candle')), 0);
+  assert.strictEqual(bad(g => g.act('basilica', 'quiet')), 0);
+});
+
 console.log(`\n${passed} tests passed${failed ? `, ${failed} FAILED` : ''}\n`);
 if (failed) process.exitCode = 1;
 
