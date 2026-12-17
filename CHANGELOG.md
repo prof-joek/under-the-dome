@@ -2,6 +2,12 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.22 · Free football
+
+_2026-12-17 11:45_
+
+- **Changed:** The home football game no longer costs money ($18 before). It costs 38 Energy instead of 20: four quarters in the student section, standing the whole time.
+
 ## v1.21 · Less tagging along
 
 _2026-12-17 11:40_

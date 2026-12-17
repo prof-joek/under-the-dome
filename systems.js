@@ -87,7 +87,7 @@ const PLACES = {
   stadium: { name: 'Notre Dame Stadium', blurb: 'Nearly eighty thousand seats. Open on Saturdays.',
     actions: [
       { id: 'tailgate', label: 'Tailgate in the stadium lots', weekday: 'Saturday', slots: [0, 1], fx: { social: 9, happiness: 8, energy: -10, money: -10, health: -3, grades: -1 } },
-      { id: 'game', label: 'Home football game (student section)', weekday: 'Saturday', slots: [1, 2], special: 'football', note: 'About a 70% chance the Irish win. A win is a huge happiness boost; a loss still counts. The Shirt adds a bonus.', fx: { energy: -20, money: -18 } },
+      { id: 'game', label: 'Home football game (student section)', weekday: 'Saturday', slots: [1, 2], special: 'football', note: 'About a 70% chance the Irish win. A win is a huge happiness boost; a loss still counts. The Shirt adds a bonus.', fx: { energy: -38 } },
     ] },
   // The Main Building: student employment. A tour shift pays now; the others are week-long jobs that start tomorrow.
   dome: { name: 'Main Building', blurb: 'Student employment, under the Golden Dome. One job at a time.',
