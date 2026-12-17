@@ -149,7 +149,7 @@ const FOOTBALL = { winChance: 0.7, win: { happiness: 20, social: 12, health: 3 }
 // question from their quiz bank instead.
 // Everything these characters say is fictional, written for this class game.
 const NPCS = {
-  joe: { faculty: true, name: 'Prof. Ke', title: 'Teaches Python and AI in Mendoza', about: 'Will ask if you can explain your own code. Always recruiting for a challenge that lives in the library, and rewards the students who keep showing up there.',
+  joe: { faculty: true, name: 'Prof. Ke', title: 'Teaches Python and AI in Mendoza', about: 'Will ask if you can explain your own code. Always recruiting for a challenge: show up to class every single day, and he makes it worth your while.',
     quiz: { chance: 0.6, right: { grades: 6, happiness: 2 }, wrong: { happiness: -4 },
       rightReply: 'Correct! See, you know more than you think.', wrongReply: a => `Not quite: it\u2019s ${a}. Run it in Python and see for yourself.`,
       bank: [
@@ -1386,10 +1386,10 @@ for (const more of [MORE_TALK, MORE_TALK_2, MORE_TALK_3]) for (const id in more)
 // ---------------------------------------------------------------------
 const SIGNATURES = {
   joe: [
-    { id: 'applyai', label: 'Take the AI challenge: library study on 7 of the next 8 days', signup: 'applyai', lastDay: 6, when: g => g.day <= 6,
-      reply: 'Here\u2019s the deal: starting tomorrow, study at the library on seven of the next eight days, and try one new way of using AI each time. You get one day off. Class doesn\u2019t count; that\u2019s attendance.' },
-    { id: 'aisprint', label: 'Take the short AI challenge: library study on 3 of the next 4 days', signup: 'aisprint', lastDay: 10, when: g => g.day > 6 && g.day <= 10 && !g.flags.includes('joined:applyai'),
-      reply: 'Not enough semester left for the full seven. Three library days out of the next four, with AI, and I\u2019ll call it a win.' } ],
+    { id: 'applyai', label: 'Take the AI challenge: go to class 7 days in a row', signup: 'applyai', lastDay: 6, when: g => g.day <= 6,
+      reply: 'Here\u2019s the deal: starting tomorrow, come to class seven days in a row, and try one new way of using AI in each one. Class, not studying alone in the library. Miss a single day and it\u2019s over. Make it, and there\u2019s a prize.' },
+    { id: 'aisprint', label: 'Take the short AI challenge: go to class 3 days in a row', signup: 'aisprint', lastDay: 10, when: g => g.day > 6 && g.day <= 10 && !g.flags.includes('joined:applyai'),
+      reply: 'Not enough semester left for the full seven. Come to class three days in a row, with AI, and I\u2019ll call it a win.' } ],
   ackermann: [
     { id: 'deal', label: 'Hear his one-time offer about money and time', once: true, then: 'ackDeal', when: g => ['Monday', 'Tuesday', 'Wednesday', 'Thursday'].includes(g.weekday) && g.day + (5 - (g.day - 1) % 7) <= DAYS_IN_GAME,
       reply: 'I have a little experiment for you.' },
@@ -1685,8 +1685,8 @@ const COMMITMENTS = {
   indexfund: { name: 'Index fund', daily: { money: 3 }, injuryChance: 0 },
   // studyGoal: study on this many different days (any of AI_STUDY counts) before the semester ends.
   // studyGoal: study at the library on `days` different days within a window of `within` days, starting tomorrow. One session a day counts.
-  applyai: { name: 'AI challenge', once: true, rhythm: 'Study at the library on 7 of the next 8 days, starting tomorrow (study, group study or cramming; one a day counts)', studyGoal: { days: 7, within: 8, finale: { grades: 12, happiness: 5, social: 3 } }, injuryChance: 0 },
-  aisprint: { name: 'AI mini-challenge', once: true, rhythm: 'Study at the library on 3 of the next 4 days, starting tomorrow', studyGoal: { days: 3, within: 4, finale: { grades: 5, happiness: 3, social: 1 } }, injuryChance: 0 },
+  applyai: { name: 'AI challenge', once: true, rhythm: 'Go to class at Mendoza 7 days in a row, starting tomorrow (only class counts, not studying; miss a day and it ends)', studyGoal: { days: 7, within: 7, count: 'class', finale: { grades: 16, money: 40, happiness: 5, social: 3 } }, injuryChance: 0 },
+  aisprint: { name: 'AI mini-challenge', once: true, rhythm: 'Go to class at Mendoza 3 days in a row, starting tomorrow (only class counts)', studyGoal: { days: 3, within: 3, count: 'class', finale: { grades: 7, money: 15, happiness: 3, social: 1 } }, injuryChance: 0 },
   maxmendoza: { name: 'Maximizing Mendoza', days: 7, daily: { grades: 1, energy: -4 }, injuryChance: 0 },
   // A commitment with days ends by itself after that many nights.
   band:   { name: 'Marching band', involved: true, days: 7, rhythm: 'Rehearsal every night; Friday pep rally and Saturday game day are the big ones',
@@ -1796,6 +1796,9 @@ const STUDY_FATIGUE = [1, 0.7, 0.4];
 const ACADEMIC = ['library.study', 'library.group', 'library.cram', 'mendoza.class', 'mendoza.office', 'mendoza.rehearse'];
 // What counts as studying for Prof. Ke\u2019s AI challenge (going to class is attendance, not studying).
 const AI_STUDY = ['library.study', 'library.group', 'library.cram'];
+// Prof. Ke's AI challenge counts going to class, nothing else: showing up every day is the point.
+const AI_CLASS = ['mendoza.class'];
+const goalKeys = G => G.count === 'class' ? AI_CLASS : AI_STUDY;
 
 // You can be in at most this many clubs, sports and programs at once.
 const INVOLVEMENT = { maxSignups: 4 };
@@ -2261,14 +2264,13 @@ class Game {
   // One class or study session: counts toward the next exam, and toward Prof. Ke\u2019s AI challenge if it\u2019s studying.
   studied(key) {
     this.academicToday = true; this.studyCount++;
-    if (!AI_STUDY.includes(key)) return;
     for (const c of this.commitments) {
-      const G = c.def.studyGoal; if (!G || c.progress.includes(this.day) || this.day < c.startDay || this.day >= c.startDay + G.within) continue;
+      const G = c.def.studyGoal; if (!G || !goalKeys(G).includes(key) || c.progress.includes(this.day) || this.day < c.startDay || this.day >= c.startDay + G.within) continue;
       c.progress.push(this.day);
       if (c.progress.length >= G.days) {
         c.nightsLeft = 0; this.flags.push('aichallenge');
-        this.write(`${c.def.name}: ${G.days} different study days with AI. Prof. Ke is impressed, and it shows in your work.`, this.student.apply(G.finale), 'event');
-      } else this.write(`${c.def.name}: day ${c.progress.length} of ${G.days} counted.`, {}, 'good');
+        this.write(G.count === 'class' ? `${c.def.name}: ${G.days} classes in a row. Prof. Ke is impressed: a prize, and it shows in your work.` : `${c.def.name}: ${G.days} different study days with AI. Prof. Ke is impressed, and it shows in your work.`, this.student.apply(G.finale), 'event');
+      } else this.write(`${c.def.name}: ${G.count === 'class' ? 'class' : 'day'} ${c.progress.length} of ${G.days} counted.`, {}, 'good');
     }
     this.commitments = this.commitments.filter(c => !(c.def.studyGoal && c.done));
   }
@@ -2492,7 +2494,7 @@ class Game {
       else out.push(`You\u2019ve done enough for the ${ex.name.toLowerCase()}. Keep showing up anyway.`);
     }
     if (this.interning) { const done = this.internShifts.length, need = INTERNSHIP.shifts - done; out.push(`Your internship needs ${need} more shift${need > 1 ? 's' : ''}, and each takes two actions in a row. ${this.daysLeft - need <= 0 ? 'You have exactly enough days left, so don\u2019t skip one.' : `You have ${this.daysLeft} days to do it.`}`); }
-    for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, need = G.days - c.progress.length, left = c.startDay + G.within - this.day; if (this.day >= c.startDay) out.push(`${c.def.name}: ${need} more library day${need > 1 ? 's' : ''} in the next ${left} days.${c.progress.includes(this.day) ? ' Today already counts.' : ' Study at the library today and it counts.'}`); }
+    for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, need = G.days - c.progress.length, left = c.startDay + G.within - this.day; if (this.day >= c.startDay) out.push(G.count === 'class' ? `${c.def.name}: ${need} more class${need > 1 ? 'es' : ''} in a row.${c.progress.includes(this.day) ? ' Today already counts.' : ' Go to class at Mendoza today, or the streak ends.'}` : `${c.def.name}: ${need} more library day${need > 1 ? 's' : ''} in the next ${left} days.${c.progress.includes(this.day) ? ' Today already counts.' : ' Study at the library today and it counts.'}`); }
     if (this.ackPayday() && !this.flags.includes('ack:collected') && this.ackPayday() >= this.day) out.push(`Don\u2019t forget Prof. Ackermann\u2019s $15 ${this.ackPayday() === this.day ? 'today' : 'on Friday'}: he\u2019s fishing at St. Mary\u2019s Lake all day.`);
     const low = STATS.filter(k => k !== 'grades' && k !== 'energy' && this.student.stats[k] < 30);
     if (low.length) out.push(`Your ${low.map(k => STAT_LABEL[k]).join(' and ')} ${low.length > 1 ? 'are' : 'is'} low. Fix that before it ends your semester.`);
@@ -2510,7 +2512,7 @@ class Game {
     if (o.project) { const P = PROJECTS[o.project]; return `0 actions now \u00b7 ${nrg(-(P.daily.energy || 0))} a day \u00b7 reserves your ${SLOTS[P.slot].toLowerCase()}s for ${P.days} days from tomorrow`; }
     if (o.signup) {
       const C = COMMITMENTS[o.signup];
-      if (C.studyGoal) return `0 actions now \u00b7 no extra Energy \u00b7 library study on ${C.studyGoal.days} of days ${this.day + 1}\u2013${this.day + C.studyGoal.within}`;
+      if (C.studyGoal) return C.studyGoal.count === 'class' ? `0 actions now \u00b7 no extra Energy \u00b7 class every day, days ${this.day + 1}\u2013${this.day + C.studyGoal.within}` : `0 actions now \u00b7 no extra Energy \u00b7 library study on ${C.studyGoal.days} of days ${this.day + 1}\u2013${this.day + C.studyGoal.within}`;
       if (!C.schedule && !(C.daily && C.daily.energy < 0) && !C.days) return '0 actions now \u00b7 no Energy \u00b7 pays you every night';
       const nights = C.schedule ? Object.keys(C.schedule) : null, e = Math.max(0, ...Object.values(C.schedule || { x: C.daily || {} }).map(f => -(f.energy || 0)));
       return `0 actions now \u00b7 ${nrg(e)} each night it meets \u00b7 ${nights ? days(WEEKDAYS.filter(d => nights.includes(d))) + ' nights' : 'every night'}${C.days ? `, for ${C.days} nights` : ''}`;
@@ -2542,7 +2544,7 @@ class Game {
     if (ACADEMIC.includes(key) && ex) out.push(`${key === 'mendoza.class' ? 'Class' : 'Studying'} \u00b7 ${ex.name} ${Math.min(this.studyCount, ex.need)}/${ex.need}`);
     if (this.day === 1) return out;   // Day 1 keeps it simple: just the midterm
     if (key === 'mendoza.class') out.push(`Attendance \u00b7 ${new Set(this.classLog).size} day${new Set(this.classLog).size === 1 ? '' : 's'}${this.classLog.includes(this.day) ? ' \u00b7 here today' : ''}`);
-    if (AI_STUDY.includes(key)) for (const c of this.commitments) if (c.def.studyGoal) { const G = c.def.studyGoal, left = c.startDay + G.within - this.day; out.push(this.day < c.startDay ? `${c.def.name} \u00b7 starts tomorrow` : `${c.def.name} \u00b7 ${c.progress.length}/${G.days} study days \u00b7 ${left} day${left === 1 ? '' : 's'} remaining${c.progress.includes(this.day) ? ' \u00b7 counted today' : ''}`); }
+    for (const c of this.commitments) if (c.def.studyGoal && goalKeys(c.def.studyGoal).includes(key)) { const G = c.def.studyGoal, left = c.startDay + G.within - this.day; out.push(this.day < c.startDay ? `${c.def.name} \u00b7 starts tomorrow` : `${c.def.name} \u00b7 ${c.progress.length}/${G.days} study days \u00b7 ${left} day${left === 1 ? '' : 's'} remaining${c.progress.includes(this.day) ? ' \u00b7 counted today' : ''}`); }
     return out;
   }
   // Every signature offer you know about: who, where, what it costs, how far along you are, and the last day to start it.
@@ -2551,7 +2553,7 @@ class Game {
     for (const id in SIGNATURES) for (const o of NPCS[id].offers) {
       const met = this.metEver.some(m => m === id || m.startsWith(id + '#')), open = this.openOffers(NPCS[id]).includes(o);
       let status = null, progress = '';
-      if (o.signup) { const c = this.commitments.find(c => c.id === o.signup); if (c) { status = 'active'; progress = c.def.studyGoal ? `${c.progress.length}/${c.def.studyGoal.days} study days` : 'Pays every night'; } else if (this.flags.includes('joined:' + o.signup)) status = 'done'; }
+      if (o.signup) { const c = this.commitments.find(c => c.id === o.signup); if (c) { status = 'active'; progress = c.def.studyGoal ? `${c.progress.length}/${c.def.studyGoal.days} ${c.def.studyGoal.count === 'class' ? 'classes in a row' : 'study days'}` : 'Pays every night'; } else if (this.flags.includes('joined:' + o.signup)) status = 'done'; }
       if (o.job) { if (this.job && this.job.id === o.job) { status = 'active'; progress = this.day < this.job.startDay ? 'Starts tomorrow' : `${this.shiftsLeft()} shifts left`; } else if (this.flags.includes('offer:' + o.key)) status = 'done'; }
       if (o.project) { if (this.project && this.project.id === o.project && (this.project.done || 0) < PROJECTS[o.project].days) { status = 'active'; progress = `Day ${this.project.done || 0} of ${PROJECTS[o.project].days}`; } else if (this.flags.includes('started:' + o.project)) status = 'done'; }
       if (o.trip && this.trips.includes(o.trip)) status = 'done';
@@ -2660,7 +2662,7 @@ class Game {
     for (const c of this.commitments) {
       const n = c.nightly(this.student, this.rng, away && c.id !== 'indexfund', this.weekday); if (n) this.write(n.text, n.fx, n.kind);
       const G = c.def.studyGoal;   // a study goal ends once it can no longer be reached in its window
-      if (G && G.days - c.progress.length > c.startDay + G.within - 1 - this.day) { c.nightsLeft = 0; this.write(`${c.def.name}: not enough days left in the window to reach ${G.days}. It\u2019s over, with no grade boost this time.`, {}, 'bad'); }
+      if (G && G.days - c.progress.length > c.startDay + G.within - 1 - this.day) { c.nightsLeft = 0; this.write(G.count === 'class' ? `${c.def.name}: you missed a day of class, so the streak is broken. It\u2019s over, with no prize this time.` : `${c.def.name}: not enough days left in the window to reach ${G.days}. It\u2019s over, with no grade boost this time.`, {}, 'bad'); }
     }
     if (this.ackPayday() === this.day && !this.flags.includes('ack:collected') && !this.flags.includes('ack:missed')) {
       this.flags.push('ack:missed');

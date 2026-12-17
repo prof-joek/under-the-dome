@@ -1556,19 +1556,19 @@ class World {
         const close = Math.hypot(p.x - a.x, p.y - a.y) < 28 || (L && Math.hypot(p.x - L.x, p.y - L.y) < 28);
         if (close) { a.moving = false; a.ang = Math.atan2(p.y - a.y, p.x - a.x); continue; }
         if (L) {   // walk a step behind and beside the leader, as a pack
-          // While the leader walks: keep a spot behind and beside them, set by the direction they walk (a.walkAng), not where they face.
-          // While the leader stands: stop where you are if close; otherwise come to about 11 units away, on your own side. Never circle.
-          const k = a.follow ? a.slotK : 1, dist = Math.hypot(L.x - a.x, L.y - a.y);
-          if (L.moving) L.walkAng = L.ang;
-          let gx, gy;
-          if (L.moving) { const wa = L.walkAng, back = wa + Math.PI, side = k % 2 ? 1 : -1; gx = L.x + Math.cos(back) * 7 * k + Math.cos(wa + Math.PI / 2) * 5 * side; gy = L.y + Math.sin(back) * 7 * k + Math.sin(wa + Math.PI / 2) * 5 * side; }
-          else if (dist > 16) { const u = Math.atan2(a.y - L.y, a.x - L.x); gx = L.x + Math.cos(u) * 11; gy = L.y + Math.sin(u) * 11; }
-          else { a.moving = false; if (dist < 7 && dist > 0) { a.x += (a.x - L.x) / dist * 8 * dt; a.y += (a.y - L.y) / dist * 8 * dt; } continue; }   // standing together: just don't overlap
-          const dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy);
-          if (d > 1.5) { const v = Math.min(d, (d > 20 ? 60 : 34) * dt); a.x += dx / d * v; a.y += dy / d * v; a.ang = Math.atan2(dy, dx); a.moving = true; a.step += dt * 5; } else { a.moving = false; }
+          // Follow like a string: aim for a point a few steps from the leader, on the follower's own side of them.
+          // The target depends only on where the two of them are, never on which way the leader faces, so a leader
+          // who turns around at the end of a path is simply walked past, never circled.
+          const k = a.follow ? a.slotK : 1, gap = 7 + 3 * k, dist = Math.hypot(L.x - a.x, L.y - a.y) || .01;
+          let mx = 0, my = 0;
+          if (dist > gap) { const v = Math.min(dist - gap, (dist > 24 ? 60 : 34) * dt); mx = (L.x - a.x) / dist * v; my = (L.y - a.y) / dist * v; }
+          for (const o of Object.values(this.actors)) if (o !== a && !o.scene) { const dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy); if (dd > 0 && dd < 6) { mx += dx / dd * 10 * dt; my += dy / dd * 10 * dt; } }   // don't stand on anyone
+          if (Math.hypot(mx, my) > .05 && this.walkable(a.x + mx, a.y + my)) { a.x += mx; a.y += my; if (dist > gap) { a.ang = Math.atan2(my, mx); a.moving = true; a.step += dt * 5; } else a.moving = false; }
+          else a.moving = false;
           continue;
         }
         this.stepRoute(a, 30, dt); a.moving = true;
+        for (const o of Object.values(this.actors)) if (o !== a && !o.scene) { const dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy); if (dd > 0 && dd < 5) { const nx = a.x + dx / dd * 8 * dt, ny = a.y + dy / dd * 8 * dt; if (this.walkable(nx, ny)) { a.x = nx; a.y = ny; } } }   // step aside instead of walking through someone
         continue;
       }
       if (a.base === 'leprechaun') {

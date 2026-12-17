@@ -2,6 +2,13 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.17 · Class streak challenge, no more circling
+
+_2026-12-17 11:10_
+
+- **Changed:** Prof. Ke’s AI challenge: go to class at Mendoza 7 days in a row (studying alone in the library no longer counts; miss one day and it ends). The prize is now +16 Grades and $40 (was +12 Grades). The short version: class 3 days in a row for +7 Grades and $15.
+- **Bug fixed:** Two people walking together could still run around each other when the leader turned back at the end of a path. Followers now trail at a set distance, aimed only by where the two of them stand, and people step aside instead of walking through each other.
+
 ## v1.16 · Hearts, pull-ups and high fives
 
 _2026-12-17 11:05_

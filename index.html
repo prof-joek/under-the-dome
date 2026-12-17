@@ -824,7 +824,7 @@ function hud() {
   if (J) { const n = game.shiftsLeft() + (game.blockAt(J.slot) && game.slot <= J.slot ? 1 : 0); busyLines.push(`Job: ${J.name.replace('Mendoza Instagram social media manager', 'Mendoza Instagram')} · ${game.day < game.job.startDay ? 'starts tomorrow' : n + ' shift' + (n === 1 ? '' : 's') + ' left'}`); }
   if (P) busyLines.push(`${P.name}: ${game.day < game.project.startDay ? 'starts tomorrow ' + DL.SLOTS[P.slot].toLowerCase() : `day ${Math.min(P.days, (game.project.done || 0) + (game.slot <= P.slot ? 1 : 0))} of ${P.days}`}`);
   if (game.interning) busyLines.push(`Internship: ${game.internShifts.length}/${DL.INTERNSHIP.shifts} shifts${game.internShifts.includes(game.day) ? ' \u00b7 done today' : ''}`);
-  for (const c of game.commitments) if (c.def.studyGoal) busyLines.push(`${c.def.name}: ${c.progress.length}/${c.def.studyGoal.days} study days${c.progress.includes(game.day) ? ' \u00b7 today counts' : ''}`);
+  for (const c of game.commitments) if (c.def.studyGoal) busyLines.push(`${c.def.name}: ${c.progress.length}/${c.def.studyGoal.days} ${c.def.studyGoal.count === 'class' ? 'classes in a row' : 'study days'}${c.progress.includes(game.day) ? ' \u00b7 today counts' : ''}`);
   if (game.ackPayday() && game.ackPayday() >= game.day && !game.flags.includes('ack:collected')) busyLines.push(`Prof. Ackermann owes you $15 ${game.ackPayday() === game.day ? 'TODAY' : 'on Friday'}`);
   if (game.lostDay >= game.day) busyLines.push(`${DL.WEEKDAYS[(game.lostDay - 1) % 7].slice(0, 3)} (day ${game.lostDay}): promised to move boxes`);
   $('jobTxt').innerHTML = busyLines.map(esc).join('<br>');
@@ -1281,6 +1281,9 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.17', when: '2026-12-17 11:10', title: 'Class streak challenge, no more circling', items: [
+    ['tune', 'Prof. Ke\u2019s AI challenge: go to class at Mendoza 7 days in a row (studying alone in the library no longer counts; miss one day and it ends). The prize is now +16 Grades and $40 (was +12 Grades). The short version: class 3 days in a row for +7 Grades and $15.'],
+    ['fix', 'Two people walking together could still run around each other when the leader turned back at the end of a path. Followers now trail at a set distance, aimed only by where the two of them stand, and people step aside instead of walking through each other.'] ] },
   { v: '1.16', when: '2026-12-17 11:05', title: 'Hearts, pull-ups and high fives', items: [
     ['new', 'A big red heart pops up beside a person after a good interaction: a right answer, or anything you gain from them. The visiting USC and Miami fans show a green one.'],
     ['new', 'Prof. Reed and Prof. Battalio do pull-ups on a little bar, counting reps.'],

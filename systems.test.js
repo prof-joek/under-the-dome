@@ -465,29 +465,29 @@ test('professors keep their standing offers even when they quiz you', () => {
   }
 });
 
-test('Prof. Ke\u2019s AI challenge: library study on 7 of the 8 days from tomorrow, one a day', () => {
-  const fresh = () => ({ energy: 90, happiness: 90, health: 90, money: 90, social: 90, grades: 50 });
+test('Prof. Ke\u2019s AI challenge: class 7 days in a row from tomorrow; studying alone never counts', () => {
+  const fresh = () => ({ energy: 90, happiness: 90, health: 90, money: 50, social: 90, grades: 50 });
   const k = new Game({ randomEvents: false, everyone: true, seed: 82 });
   assert.ok(k.talk('joe', 'applyai', 'mendoza').ok);
-  k.student.stats = fresh(); k.act('library', 'study');
+  k.student.stats = fresh(); k.act('mendoza', 'class');
   assert.strictEqual(k.commitments.find(c => c.id === 'applyai').progress.length, 0, 'today does not count: it starts tomorrow');
   k.slot = DL.NIGHT; k.sleep('sleep7');
-  let boost = 0;
-  for (let d = 0; d < 8; d++) {
+  let fin = null;
+  for (let d = 0; d < 7; d++) {
     k.student.stats = fresh();
-    if (d !== 3) { k.act('library', 'study'); k.act('library', 'group'); }   // one day off; two sessions in a day still count once
-    const fin = k.log.find(e => /different study days|7 different/.test(e.text) && e.fx && e.fx.grades); if (fin && !boost) boost = fin.fx.grades;
+    k.act('library', 'study');   // studying alone: never counts
+    if (d === 0) assert.strictEqual(k.commitments.find(c => c.id === 'applyai').progress.length, 0, 'library study does not count');
+    k.act('mendoza', 'class');
+    fin = fin || k.log.find(e => /classes in a row/.test(e.text) && e.fx && e.fx.grades);
     k.slot = DL.NIGHT; k.sleep('sleep7');
   }
-  assert.strictEqual(boost, 12); assert.ok(k.flags.includes('aichallenge'));
-  // Class is attendance, not studying: it never counts.
+  assert.ok(fin, 'finished'); assert.strictEqual(fin.fx.grades, 16); assert.strictEqual(fin.fx.money, 40); assert.ok(k.flags.includes('aichallenge'));
+  // Miss one day of class and the streak is over.
   const h = new Game({ randomEvents: false, everyone: true, seed: 81 });
   assert.ok(h.talk('joe', 'applyai', 'mendoza').ok); h.slot = DL.NIGHT; h.sleep('sleep7');
-  h.student.stats = fresh(); h.act('mendoza', 'class');
-  assert.strictEqual(h.commitments.find(c => c.id === 'applyai').progress.length, 0);
-  // Miss two days and it can no longer be done: it ends.
-  for (let d = 0; d < 2; d++) { h.slot = DL.NIGHT; h.sleep('sleep7'); }
-  assert.ok(!h.commitments.some(c => c.id === 'applyai') && h.log.some(e => /not enough days left/.test(e.text)));
+  h.student.stats = fresh(); h.act('mendoza', 'class'); h.slot = DL.NIGHT; h.sleep('sleep7');
+  h.student.stats = fresh(); h.act('library', 'study'); h.slot = DL.NIGHT; h.sleep('sleep7');
+  assert.ok(!h.commitments.some(c => c.id === 'applyai') && h.log.some(e => /streak is broken/.test(e.text)));
 });
 
 test('CPA study: ten afternoons, then a massive grade boost', () => {
