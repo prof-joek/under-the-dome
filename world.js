@@ -539,7 +539,7 @@ function bush(seed, flower) { const v = new Vox(10, 10, 6); v.ell(5, 5, 1, 4.5, 
   ndpd:       { skin: 0xc68e5e, hair: 0x1d1b1f, long: 1, shirt: 0x1c2b4a, pants: 0x1c2b4a, shoes: 0x111114, cap: 0x1c2b4a, brim: 0x111114, tie: 0xe2b52a },
   servicedog: { animal: 'dog', fur: 0xd9a45a, vest: 0xc8442f },
   uscfan:     { skin: 0xf0c8a0, hair: 0xd9b45a, long: 1, shirt: 0x990000, pants: 0x3a3a44, shoes: 0xf0ede4, cap: 0xffcc00, brim: 0x990000 },
-  cremers:    { skin: 0xf0c8a0, hair: 0x8a7a6a, shirt: 0x22304a, tie: 0xe2b52a, pants: 0x22304a, shoes: 0x111114, glasses: 1 },
+  tommendoza: { skin: 0xf0c8a0, hair: 0xd8d4cc, shirt: 0x1c2b4a, collar: 0xf0ede4, tie: 0xc99700, pocket: 0xc99700, pants: 0x1c2b4a, shoes: 0x111114 },   // silver hair, navy suit, gold tie
   cdonovan:   { skin: 0xf3d0b0, hair: 0xc9a06a, shirt: 0x6b2f4a, collar: 0xf0ede4, pants: 0x2b2b33, shoes: 0x111114, long: 1 },
   waddell:    { skin: 0xf3d0b0, hair: 0x7a4a2a, long: true, shirt: 0x2f7f8f, pants: 0x2b2b33, shoes: 0x1a1a1f },
   wendelborn: { skin: 0xf0c8a0, hair: 0x6a4a2c, shirt: 0x0c2340, tie: 0xc99700, pants: 0x3a3f4a, shoes: 0x1a1a1f },

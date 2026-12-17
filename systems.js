@@ -223,12 +223,12 @@ const NPCS = {
       { line: 'Gratitude is a muscle. Name three good things from today.', choices: [
         { id: 'three', label: 'Name three good things', fx: { happiness: 9 }, reply: 'See? Now do it again tomorrow.' } ] },
     ] },
-  cremers: { faculty: true, name: 'Dean Martijn Cremers', about: 'The Mendoza dean, out for a think by the lakes. Advice on majors and teams: grades and friends.', title: 'Rare: walking by the lakes near the Grotto', rare: true,
-    spawn: { chance: 0.12, slots: [0, 1], spot: 'grotto' },
+  tommendoza: { name: 'Tom Mendoza', about: 'The alum whose name is on the building, back for a visit. Talks careers and teamwork: grades and friends.', title: 'Rare: visiting the college that bears his name', rare: true,
+    spawn: { chance: 0.12, slots: [0, 1], spot: 'mendoza' },
     convos: [
-      { line: 'Business can be a powerful force for good. That’s the Mendoza idea.', choices: [
-        { id: 'mission', label: 'Ask what that means in practice', fx: { grades: 3, happiness: 3 }, reply: 'Ask who your work serves, not just what it earns.' },
-        { id: 'major', label: 'Ask for advice on choosing a major', fx: { happiness: 4, grades: 2 }, reply: 'Pick the problems you want to spend your life on, then the major that gets you there.' } ] },
+      { line: 'Every time I walk past this building, I think about the people who make it work.', choices: [
+        { id: 'career', label: 'Ask for one piece of career advice', fx: { grades: 3, happiness: 3 }, reply: 'Be the person others want on their team. Skills get you hired; that gets you trusted.' },
+        { id: 'thanks', label: 'Ask what he learned from building a company', fx: { happiness: 4, grades: 2 }, reply: 'Catch people doing something right, and tell them. It costs nothing and it changes everything.' } ] },
       { line: 'I hear you are leading a lab team this week.', choices: [
         { id: 'lead', label: 'Ask how to lead a team well', fx: { social: 5, grades: 2 }, reply: 'Make it safe to disagree, then decide together.' } ] },
     ] },
@@ -594,16 +594,16 @@ const MORE_TALK = {
         { id: 'rest', label: 'Promise to sleep tonight', fx: { happiness: 6, energy: 4 }, reply: 'I’ll hold you to it. Nine hours. Doctor’s orders, and I’m not a doctor.' } ] },
     ],
   },
-  cremers: {
+  tommendoza: {
     convos: [
-      { line: 'Mendoza’s mission fits on a coffee cup: grow the good in business.', choices: [
-        { id: 'good', label: 'Ask what “the good” means', fx: { grades: 3, happiness: 3 }, reply: 'Making things people need, treating people right, and still making the numbers work.' },
-        { id: 'cup', label: 'Ask where to get that coffee cup', fx: { happiness: 4, social: 2 }, reply: 'Career fair. Bring a résumé, leave with a cup.' } ] },
-      { line: 'The best analysts I know read widely: history, novels, even poetry.', choices: [
+      { line: 'A great company is just a lot of people who decided to help each other win.', choices: [
+        { id: 'win', label: 'Ask how a team learns to win together', fx: { grades: 3, happiness: 3 }, reply: 'Celebrate the small wins out loud. People repeat what gets noticed.' },
+        { id: 'sales', label: 'Ask how to get better at selling an idea', fx: { happiness: 4, social: 2 }, reply: 'Listen twice as long as you talk. Then solve the problem they actually have.' } ] },
+      { line: 'Read widely. The best business ideas usually come from somewhere else.', choices: [
         { id: 'read', label: 'Ask for one book recommendation', fx: { grades: 4 }, reply: 'Anything that changes your mind. That’s the whole test.' } ] },
     ],
     newQuiz: { chance: 0.3, right: { grades: 5, social: 2 }, wrong: { happiness: -2 },
-      rightReply: 'Exactly right. You’d do well in my class.', wrongReply: a => `Close, but it’s ${a}. Come by office hours.`,
+      rightReply: 'Exactly right. You’ll do well out there.', wrongReply: a => `Close, but it’s ${a}. Ask a classmate to walk you through it.`,
       bank: [
         { q: 'A company’s market capitalization is...', options: ['Share price × number of shares', 'Its total debt', 'Its yearly revenue'], answer: 0 },
         { q: 'Owning a share of stock means you own...', options: ['A loan to the company', 'A small slice of the company', 'A coupon'], answer: 1 },

@@ -243,7 +243,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sw{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}
 .swatch{width:34px;height:34px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c}
 .swatch.on{outline:3px solid var(--gold);outline-offset:1px}
-.make{flex-wrap:nowrap}.creator{flex:0 1 640px}.startcol{flex:0 1 330px}
+.make{flex-wrap:nowrap}.creator{flex:0 1 640px}.startcol{flex:0 0 460px}
 @media (max-width:900px){.make{flex-wrap:wrap}.creator{flex-basis:100%}}
 @media (max-height:900px){.logo h1{font-size:clamp(44px,9vh,92px)}.logo p{margin-top:8px}}
 @media (max-height:860px){.logo p{display:none}.swatch{width:28px;height:28px}.sw{margin:3px 0 5px}.style{height:30px}.dormb{height:25px}#preview{width:96px;height:120px}}
@@ -254,12 +254,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dormnote{font-size:13px;font-weight:600;color:#55585f;max-width:52ch}
 .style{height:34px;padding:0 12px;border:2px solid #15171c;border-radius:2px;box-shadow:0 2px 0 #15171c;font:800 17px/1 var(--disp);text-transform:uppercase;background:#fff;color:#15171c}.style.on{background:var(--gold)}
 .startcol{display:flex;flex-direction:column;gap:8px;min-width:220px}
-.howto{padding:10px 12px 8px;font-size:13.5px;line-height:1.35}
-.howto>b{font:900 20px/1 var(--disp);text-transform:uppercase}
+.howto{padding:12px 14px 10px;font-size:17px;line-height:1.4}
+.howto>b{font:900 26px/1 var(--disp);text-transform:uppercase}
 .btn.sm{font-size:17px;min-height:38px;padding:6px 10px;background:#15171c;color:var(--paper);border-color:#15171c}
 .howto ul{margin:6px 0 0;padding-left:16px}.howto li{margin:0 0 5px}.howto li b{font-weight:700}
-.steps4{margin:8px 0 4px;padding-left:20px}.steps4 li{margin:0 0 8px}.steps4 li::marker{font:900 16px var(--disp);color:var(--navy)}
-.steps4 .fx{margin-top:4px}.steps4 .fx span{font-size:12.5px}
+.steps4{margin:10px 0 6px;padding-left:24px}.steps4 li{margin:0 0 10px}.steps4 li::marker{font:900 20px var(--disp);color:var(--navy)}
+.steps4 .fx{margin-top:5px}.steps4 .fx span{font-size:14.5px}
 .steps4 .bucketline{display:inline-block;background:#fff4cf;border:2px solid #c99700;border-radius:2px;padding:1px 5px;font-weight:700}
 .startcol .btn.go{font-size:32px;min-height:64px}
 .keys{font-size:14px;color:var(--mute);font-weight:600}
@@ -276,12 +276,46 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lv-critical em{color:#c8322a}.lv-struggling em{color:#b86a10}.lv-okay em{color:#55585f}.lv-thriving em{color:#1d7a45}
 @media(max-width:520px){.erow{grid-template-columns:70px minmax(0,1fr) 26px}.erow em{grid-column:1/-1;margin-top:-3px}}
 #end h2{font:900 40px/.9 var(--disp);text-transform:uppercase;margin:0 0 6px}
+/* class leaderboard */
+.titletop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.lbplate{width:380px;max-width:100%;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lbplate>b,#scores h2,.lbend>b{font:900 24px/1 var(--disp);text-transform:uppercase;margin:0}
+.lbname{display:flex;flex-direction:column;gap:4px}.lbname label{font-weight:700;font-size:14px;color:#55585f}
+.lbname input{font:700 18px var(--body);padding:8px 10px;min-height:44px;border:2px solid #15171c;border-radius:2px;background:#fff;color:#15171c;width:100%}
+.lbname input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.lbnote{font-size:14px;color:#55585f;margin:0}.lbnote a{color:var(--navy);font-weight:700}
+.hs{display:grid;grid-template-columns:30px 48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px dashed #b9b2a0}
+.hs:last-child{border-bottom:0}.hs.me{background:rgba(226,181,42,.22);border-radius:2px}
+.hs .n{font:900 22px/1 var(--disp);text-align:center}
+.hs canvas{width:44px;height:55px;image-rendering:pixelated;background:linear-gradient(#c9d9e8,#e9e2cf);border:2px solid #15171c;display:block}
+.hs .who{display:flex;flex-direction:column;gap:3px;min-width:0}.hs .who b{font:800 19px/1.05 var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs .who span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#55585f}
+.hs .pts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.hs .pts b{font:900 26px/1 var(--disp)}
+.tier{font:700 12px/1 var(--body);padding:3px 6px;border-radius:2px;background:#e4dfd2;color:#3a3a3a;white-space:nowrap}
+.tier.gold{background:var(--gold);color:#1a1400}.tier.silver{background:#c9ced6;color:#1d2330}.tier.bronze{background:#c98a4b;color:#2a1606}
+.pennant{display:block;height:22px;width:auto}
+.lbplate .hs{grid-template-columns:22px 40px minmax(0,1fr) auto;padding:4px 2px}.lbplate .hs canvas{width:36px;height:45px}.lbplate .hs .pts b{font-size:21px}.lbplate .hs .who b{font-size:17px}
+#scores{position:absolute;inset:0;z-index:7;background:rgba(10,12,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#scores .card{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px;position:relative}
+#scores .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;padding-right:44px}
+#scores .x{position:absolute;top:10px;right:10px;width:44px;height:44px;font:900 22px/1 var(--disp);background:#15171c;color:var(--paper);border:0;border-radius:2px;cursor:pointer}
+.lbend{margin:12px 0;padding:12px;border:2px solid #15171c;border-radius:3px;background:#fff;display:flex;flex-direction:column;gap:8px}
+@media(max-width:900px){.titletop{flex-direction:column}.lbplate{width:100%}}
+@media(max-width:520px){.hs{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:8px}.hs canvas{width:36px;height:45px}.hs .pts b{font-size:21px}}
 #loading{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gr) calc(var(--sb) + 34px) var(--gl);z-index:6}
 #loading h2{font:900 clamp(54px,14vw,110px)/.85 var(--disp);text-transform:uppercase;margin:0 0 10px}
 #loading .lbar{height:10px;background:rgba(255,255,255,.1);max-width:520px}#loading .lbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 </style>
   <section id="title" class="screen" hidden>
-    <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+    <div class="titletop">
+      <div class="logo"><h1>Under<br>the <span>Dome</span></h1><div class="dust"><i></i><i></i><i></i></div><p>Fourteen days on campus. Keep every bar above zero and finish with the highest grade you can.</p></div>
+      <div class="lbplate plate" id="lbTitle">
+        <b>Class leaderboard</b>
+        <div class="lbname"><label for="lbNameInput">Your name on the leaderboard</label><input id="lbNameInput" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."></div>
+        <div id="lbMini"></div>
+        <button class="btn sm" id="scoresBtn" style="width:100%">All high scores</button>
+      </div>
+    </div>
     <div class="make">
       <div class="creator plate">
         <canvas id="preview" width="44" height="56"></canvas>
@@ -309,6 +343,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     </div>
   </section>
   <section id="end" class="screen" hidden><div class="card plate" id="endCard"></div></section>
+  <section id="scores" hidden><div class="card plate"><div class="top"><h2>High scores</h2><span class="lbnote" id="lbStats"></span></div><button class="x" id="scoresClose" aria-label="Close">×</button><div id="lbFull"></div></div></section>
   <section id="loading"><div class="pix" style="color:var(--gold)">Loading campus</div><h2>Under the Dome</h2><div class="lbar"><i id="lbar"></i></div><div class="pix" id="ltext" style="margin-top:8px;color:var(--mute)"></div></section>
 </div>
 
@@ -820,6 +855,7 @@ function showTitle() {
   mode = 'title'; closeAll(); $('end').hidden = true; $('hud').hidden = true; $('title').hidden = false;
   $('continueBtn').hidden = !(game && !game.over);
   swatches(); fillHowTo(); musicLabel(); fitTitle();
+  $('lbNameInput').value = lbName(); lbLoad();
   ($('continueBtn').hidden ? $('startBtn') : $('continueBtn')).focus({ preventScroll: true });
 }
 function startGame(fresh) {
@@ -882,6 +918,96 @@ function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');
   $('bucketCount').textContent = `${game.bucketDone.length} of ${DL.BUCKET.length} done. Each one gives +3 Happiness now and +${DL.SCORE.perBucketItem} points on your final score (+${DL.SCORE.fullBucket} for all ${DL.BUCKET.length}).`;
 }
+// ---------- class leaderboard (a Google Sheet behind an Apps Script web app) ----------
+// Each finished semester is sent once; the board shows each player's best. Pages served by
+// Claude can't reach other sites, so there the board points to the class site instead.
+const LEADERBOARD_URL = 'https://script.google.com/macros/s/AKfycbz1Oy94mRSwsoEJIDuQJwwymIlZmStEIi2_wCFlSsFWtCB_Ra-k42-Uqmr2dleyIVgWjQ/exec';
+const CLASS_SITE = 'https://prof-joek.github.io/under-the-dome/';
+const LB = { top: null, stats: null, err: null, loading: false, sent: null };
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const lbName = () => lsGet('underTheDome.name').trim();
+const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
+const TIER_CLASS = { 'Golden Dome': 'gold', Silver: 'silver', Bronze: 'bronze' };
+const rankOf = score => DL.SCORE.ranks.find(([m]) => score >= m)[1];
+function pennant(hall) {
+  const D = DL.DORMS[hall]; if (!D) return '';
+  const [a, b] = D.colors.map(hex), label = (D.short || D.name.replace(/ Hall$| Community$/, '')).toUpperCase();
+  const w = Math.max(70, label.length * 7.4 + 28);
+  return `<svg class="pennant" viewBox="0 0 ${w} 22" width="${w}" height="22" aria-label="${esc(D.name)}"><rect x="0" y="0" width="3" height="22" fill="#6b4a2c"/><path d="M3 1H${w - 1}L${w - 9} 11L${w - 1} 21H3Z" fill="${a}" stroke="#15171c" stroke-width="1.5"/><path d="M3 17H${w - 5}" stroke="${b}" stroke-width="2"/><text x="9" y="14" font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="11" fill="${b}">${esc(label)}</text></svg>`;
+}
+function hsRow(p, i) {
+  const me = lbName() && p.name.toLowerCase() === lbName().toLowerCase();
+  const tier = p.rank || rankOf(p.score), letter = p.survived ? DL.GRADE_SCALE.find(([m]) => p.grade >= m)[1] : 'F';
+  return `<div class="hs${me ? ' me' : ''}"><span class="n">${i + 1}</span><canvas width="48" height="60" data-look="${esc(JSON.stringify(p.look || {}))}"></canvas>
+    <div class="who"><b>${esc(p.name)}</b><span>${pennant(p.hall)}<span>Grade ${esc(letter)} · ${p.bucket} bucket</span></span></div>
+    <div class="pts"><b>${Number(p.score).toLocaleString()}</b><span class="tier ${TIER_CLASS[tier] || ''}">${esc(tier || 'Unranked')}</span></div></div>`;
+}
+function paintAvatars(root) {
+  for (const c of root.querySelectorAll('canvas[data-look]')) {
+    let l = {}; try { l = JSON.parse(c.dataset.look); } catch (e) {}
+    const lk = { skin: l.skin ?? AVATAR_OPTIONS.skin[0], hair: l.hair ?? AVATAR_OPTIONS.hair[1], shirt: l.shirt ?? AVATAR_OPTIONS.shirt[0], pants: 0x3a5a8a, shoes: 0xf0ede4, long: !!l.long };
+    try { world.portrait(c, 'player', lk, 0); } catch (e) {}
+  }
+}
+function lbStatus() {
+  if (!LEADERBOARD_URL) return '<p class="lbnote">The leaderboard isn’t connected yet.</p>';
+  if (LB.err === 'offline') return `<p class="lbnote">The class leaderboard works on the class site: <a href="${CLASS_SITE}" target="_blank" rel="noopener">${CLASS_SITE.replace('https://', '')}</a></p>`;
+  if (LB.err) return `<p class="lbnote">Leaderboard: ${esc(LB.err)}</p>`;
+  if (!LB.top) return '<p class="lbnote">Loading scores…</p>';
+  if (!LB.top.length) return '<p class="lbnote">No scores yet. Finish a semester to be first.</p>';
+  return '';
+}
+function renderLB() {
+  const mini = $('lbMini');
+  if (mini) { mini.innerHTML = lbStatus() || LB.top.slice(0, 3).map(hsRow).join(''); paintAvatars(mini); }
+  const full = $('lbFull');
+  if (full) { full.innerHTML = lbStatus() || LB.top.map(hsRow).join(''); paintAvatars(full); }
+  if ($('lbStats')) $('lbStats').textContent = LB.stats ? `${LB.stats.players} players · ${LB.stats.semesters} semesters` : '';
+  if (!$('title').hidden) fitTitle();   // the panel's height changed: refit the title card
+  const end = $('lbEndList');
+  if (end) {
+    const mine = LB.top && lbName() ? LB.top.findIndex(p => p.name.toLowerCase() === lbName().toLowerCase()) : -1;
+    end.innerHTML = lbStatus() || LB.top.slice(0, 10).map(hsRow).join('') + (mine >= 10 ? hsRow(LB.top[mine], mine) : '');
+    paintAvatars(end);
+  }
+}
+async function lbLoad() {
+  if (!LEADERBOARD_URL || LB.loading) { renderLB(); return; }
+  LB.loading = true; renderLB();
+  try {
+    const res = await fetch(LEADERBOARD_URL + '?n=25'), j = await res.json();
+    if (j.ok) { LB.top = j.top; LB.stats = { players: j.players, semesters: j.semesters }; LB.err = null; } else LB.err = j.error || 'unavailable';
+  } catch (e) { LB.err = 'offline'; }
+  LB.loading = false; renderLB();
+}
+// Send a finished semester once (the key is the semester's seed), then refresh the board.
+async function lbSubmit(r) {
+  const name = lbName(), key = game.seed + ':' + game.day, say = t => { if ($('lbEndMsg')) $('lbEndMsg').textContent = t; };
+  if (!LEADERBOARD_URL) return say('');
+  if (!name) return say('Add your name above to put this semester on the class leaderboard.');
+  if (lsGet('underTheDome.sent') === key) { say(`Recorded as ${name}.`); return lbLoad(); }
+  say(`Sending your score as ${name}…`);
+  const body = { name, score: r.score.total, grade: r.grades, bucket: r.bucket, survived: r.survived, days: r.daysCompleted, rank: rankOf(r.score.total), hall: game.dorm, look: { shirt: look.shirt, hair: look.hair, skin: look.skin, long: look.long ? 1 : 0 }, version: '2026.12' };
+  try {
+    const res = await fetch(LEADERBOARD_URL, { method: 'POST', body: JSON.stringify(body) }), j = await res.json();
+    if (j.ok) { lsSet('underTheDome.sent', key); say(`Recorded as ${name}.`); } else say('The leaderboard didn’t accept this score: ' + (j.error || 'unknown error'));
+  } catch (e) { LB.err = 'offline'; say(''); }
+  lbLoad();
+}
+// The name box: saved in this browser. On the end screen, saving it also sends the semester.
+function saveName(input, send) {
+  const v = (input.value || '').replace(/[^\p{L}\p{N} ._'-]/gu, '').trim().slice(0, 20);
+  input.value = v; lsSet('underTheDome.name', v);
+  for (const id of ['lbNameInput', 'lbNameEnd']) if ($(id) && $(id) !== input) $(id).value = v;
+  renderLB();
+  if (send && v && mode === 'end' && game && game.over) lbSubmit(game.report());
+}
+document.addEventListener('change', e => { if (e.target.id === 'lbNameInput') saveName(e.target, false); });
+document.addEventListener('click', e => { if (e.target.id === 'scores') closeScores(); });
+function openScores() { $('scores').hidden = false; renderLB(); lbLoad(); $('scoresClose').focus({ preventScroll: true }); }
+function closeScores() { $('scores').hidden = true; }
+
 function showEnd() {
   mode = 'end'; closeAll();
   const r = game.report(), h = game.history, W = 460, H = 120;
@@ -894,6 +1020,10 @@ function showEnd() {
     <div class="score"><div><span class="pix">Total score</span><b>${r.score.total.toLocaleString()}</b>${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1], next = [...DL.SCORE.ranks].reverse().find(([m]) => m > r.score.total); return `<span class="pix">${rank ? rank + ' rank' : 'No rank yet'}${next ? ` · ${next[1]} at ${next[0].toLocaleString()}` : ''}</span>`; })()}</div><ul>
       ${r.survived ? `<li><span>Grade ${r.grades} × ${DL.SCORE.perGradePoint}</span><b>${r.score.grade}</b></li>` : `<li><span>${r.daysCompleted} days lasted × ${DL.SCORE.perDayIfOut} (no grade points: a bar hit zero)</span><b>${r.score.days}</b></li>`}
       <li><span>Bucket list ${r.bucket} of ${r.bucketTotal} × ${DL.SCORE.perBucketItem}${r.bucket === r.bucketTotal ? ` + ${DL.SCORE.fullBucket} full-list bonus` : ''}</span><b>${r.score.bucket}</b></li></ul></div>
+    <div class="lbend"><b>Class leaderboard</b>
+      ${lbName() ? '' : `<div class="lbname"><label for="lbNameEnd">Your name on the leaderboard</label><div style="display:flex;gap:8px"><input id="lbNameEnd" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."><button class="btn sm" id="lbSendBtn">Send score</button></div></div>`}
+      <p class="lbnote" id="lbEndMsg"></p><div id="lbEndList"></div>
+      <button class="btn sm" id="scoresBtn2" style="width:100%">All high scores</button></div>
     <p class="verdict">${esc(verdict)}</p>
     <div class="rows">${r.rows.map(x => `<div class="erow lv-${x.level.toLowerCase()}"><span class="pix">${x.label}</span><div class="bar"><i style="width:${x.value}%;background:${COLORS[x.stat]}"></i></div><b>${x.value}</b><em>${x.level}${x.note ? ' · ' + x.note : ''}</em></div>`).join('')}</div>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin:10px 0 4px;background:#fff;border:2px solid #15171c" role="img" aria-label="Stats over the semester">${DL.STATS.map(k => `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="3" points="${h.map((q, i) => `${X(i)},${Y(q[k])}`).join(' ')}"/>`).join('')}</svg>
@@ -901,6 +1031,7 @@ function showEnd() {
     <button class="btn go" id="againBtn" style="width:100%">New semester</button>`;
   $('end').hidden = false;
   $('againBtn').focus({ preventScroll: true });
+  lbSubmit(r);
 }
 
 // ---------- keyboard inside a sheet: 1-9 pick, W/S or arrows move, Space/Enter choose ----------
@@ -935,6 +1066,8 @@ function sheetKey(e) {
 // ---------- input: keyboard, pointer, buttons ----------
 const KEYMAP = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
 addEventListener('keydown', e => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.code === 'Escape' || e.code === 'Enter') e.target.blur(); if (e.code === 'Enter' && e.target.id === 'lbNameEnd') saveName(e.target, true); return; }
+  if (!$('scores').hidden) { if (e.code === 'Escape' || e.code === 'KeyX' || e.code === 'Backspace') { e.preventDefault(); closeScores(); } return; }
   if ((e.code === 'KeyX' || e.code === 'Backspace') && !(e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); e = { code: 'Escape', target: e.target, preventDefault() {} }; }   // X and Backspace close things, like Esc
   const up = e.code === 'ArrowUp' || e.code === 'KeyW', down = e.code === 'ArrowDown' || e.code === 'KeyS', left = e.code === 'ArrowLeft' || e.code === 'KeyA', right = e.code === 'ArrowRight' || e.code === 'KeyD';
   // A drawer (Guide, Bucket list, Diary...) is open: W/S scroll it, A/D switch the Guide's tabs, Esc closes. The student stays put.
@@ -1016,6 +1149,9 @@ document.addEventListener('click', e => {
   else if (t.dataset && t.dataset.gtab) drawGuide(t.dataset.gtab);
   else if (t.id === 'restartYes') restart();
   else if (t.id === 'musicBtn' || t.id === 'musicBtn2') { CampusMusic.toggle(); musicLabel(); }
+  else if (t.id === 'scoresBtn' || t.id === 'scoresBtn2') openScores();
+  else if (t.id === 'scoresClose') closeScores();
+  else if (t.id === 'lbSendBtn') saveName($('lbNameEnd'), true);
   else if (t.id === 'startBtn') { CampusMusic.begin(); musicLabel(); startGame(true); }
   else if (t.id === 'continueBtn') { CampusMusic.begin(); musicLabel(); startGame(false); }
   else if (t.id === 'againBtn') showTitle();

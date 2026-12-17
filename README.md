@@ -17,7 +17,14 @@ The game is built in layers, with the rules first and the screen last:
 | `balance.js`, `audit.js`, `oneclass.js`, `value.js` | Simulated players that play thousands of semesters and report on balance. |
 | `index.html` | The interface: menus, buttons, keyboard, music. |
 | `world.js` | The campus map and everything drawn on it. |
+| `leaderboard/Code.gs` | The class leaderboard: a Google Apps Script that stores each finished semester in a Google Sheet and checks that the score adds up. |
 | `guide/` | A from-zero guide to coding that rebuilds a small version of the game in Python. |
+
+## The class leaderboard
+
+Players type a name on the title screen. When a semester ends, the game sends the name, score, grade, bucket-list count, hall and avatar colors to a Google Apps Script web app (`leaderboard/Code.gs`), which adds a row to a Google Sheet. The board shows each player's best semester.
+
+The script recomputes the score from the grade and bucket list and rejects anything that doesn't add up, but a determined player could still send a fake grade from the browser. Checking scores on a server you trust is the real fix, and a good class discussion.
 
 ## Run the checks
 
