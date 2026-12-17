@@ -627,10 +627,14 @@ const _people = {};
 // Scenes: a person at one spot who stays put and does something there.
 const SCENES = { 'joe@mendoza@1': 'desk', 'wendelborn@dining': 'tea', 'ackermann@lake': 'fish' };
 // What a person does when alone (people not listed pick the phone, the paper or a thought).
+// Anyone else, alone, mostly shows what's on their mind (their own emotes), and sometimes checks a phone.
+const every = (t, h, n, k) => Math.floor((t + h) / 8) % n < k;   // true for k of every n eight-second stretches
 const SIGNATURE_ACT = {
-  joe: 'laptop', reed: 'paper', freeman: 'football', waddell: 'tennis',
-  battalio: (t, h) => Math.floor((t + h) / 9) % 4 === 3 ? 'think' : 'paper',     // the paper, most of the time
-  olsen: (t, h) => Math.floor((t + h) / 8) % 2 ? 'phone' : null,                  // sometimes the phone
+  freeman: 'football', waddell: (t, h) => every(t, h, 3, 2) ? 'tennis' : 'think',
+  joe: (t, h) => every(t, h, 2, 1) ? 'laptop' : 'think',
+  reed: (t, h) => every(t, h, 3, 1) ? 'paper' : 'think',
+  battalio: (t, h) => every(t, h, 3, 1) ? 'paper' : 'think',
+  olsen: (t, h) => every(t, h, 3, 1) ? 'phone' : 'think',
 };
 const human = L => !!L && !L.ghost && !L.animal;
 const isPack = a => !!(a && a.id && a.id.includes('#'));
@@ -685,17 +689,43 @@ const ICONS = {
   pizza: ['ooooooo', '.oroor.', '..ooo..', '..oro..', '...o...'],
   tube: ['.s.', '.s.', 'sGs', 'sGs', '.s.'],
   clover: ['.gg.gg.', 'gGgggGg', '.gg.gg.', 'gGg.gGg', '.gg.gg.', '...g...'],
+  gpa: ['b.b..bbb', 'b.b..b.b', 'bbb..b.b', '..b..b.b', '..b.kbbb'],
+  ai: ['.m..bbb', 'm.m..b.', 'mmm..b.', 'm.m..b.', 'm.m.bbb'],
+  nd: ['y...y.yyy.', 'yy..y.y..y', 'y.y.y.y..y', 'y..yy.y..y', 'y...y.yyy.'],
+  pct: ['yy...b', 'yy..b.', '...b..', '..b.gg', '.b..gg'],
+  helmet: ['..yyyy.', '.yyyyyy', 'yyyy.kk', 'yyyyk..', '.yy.kkk'],
+  trophy: ['yyyyy', 'yYYYy', '.yYy.', '..y..', '.yyy.'],
+  whistle: ['.sss..', 'sssssk', 'ssss.k', '.ss...'],
+  gradcap: ['...k...', '.kkkkk.', 'kkkkkkk', '..kkk.y', '..kkk.y'],
+  sheet: ['kkkkkkk', 'kGkGkGk', 'kkkkkkk', 'kGkGkGk', 'kkkkkkk'],
+  megaphone: ['....r', '..rrr', 'krrrr', '..rrr', '....r'],
+  coin: ['.yyy.', 'yYyYy', 'yyYyy', 'yYyYy', '.yyy.'],
+  sweat: ['..B..', '.BBB.', 'BBBBB', 'BBBBB', '.BBB.'],
+  smile: ['.yyyyy.', 'yykykyy', 'yyyyyyy', 'ykyyyky', '.ykkky.'],
+  badge: ['.yyyyy.', 'yybbbyy', 'yybYbyy', '.ybbby.', '..yyy..'],
+  dog: ['n...n..', 'nn.nn..', 'nnnnnk.', 'nnnnnnn', '.n...n.'],
   ha: null,   // drawn as letters
 };
 // What each person has on their mind (anyone not listed: everyday student things).
 const MOODS = {
-  joe: ['computer', 'code', 'computer', 'bulb'], waddell: ['bell', 'bars', 'bell', 'question'], reed: ['up', 'down', 'up', 'money'],
-  leprechaun: ['clover'], ackermann: ['money', 'hourglass', 'fish'], freeman: ['football', 'star', 'football'],
-  fatherbob: ['dome', 'heart', 'sun'], fatherpete: ['candle', 'heart', 'sun'], tommendoza: ['briefcase', 'money', 'bulb'],
-  olsen: ['camera', 'heart', 'star'], angst: ['globe', 'bulb', 'heart'], cdonovan: ['calculator', 'money', 'book'],
-  wendelborn: ['tea', 'book', 'star'], battalio: ['question', 'aplus', 'bulb'], usher: ['ticket', 'football'],
-  ndpd: ['star', 'coffee'], uscfan: ['football', 'question'], miamifan: ['football', 'sun'], bandmember: ['note', 'note', 'football'],
-  roommate: ['pizza', 'tube', 'coffee', 'book'], footballers: ['football', 'pizza', 'star'], irishguard: ['note', 'clover'], montana: ['football', 'star'],
+  joe: ['code', 'computer', 'ai', 'bulb'],                    // Python and AI
+  waddell: ['bell', 'pct', 'bars', 'question'],               // stats
+  reed: ['up', 'down', 'money', 'coin'],                      // the market
+  ackermann: ['money', 'hourglass', 'sheet', 'fish'],         // $10 now or $15 later; Fridays at the lake
+  cdonovan: ['calculator', 'sheet', 'money'],                 // accounting
+  battalio: ['aplus', 'gpa', 'question', 'bulb'],             // pop quizzes
+  wendelborn: ['gradcap', 'tea', 'book', 'gpa'],              // advising
+  tommendoza: ['briefcase', 'money', 'trophy', 'nd'],         // the business school's namesake
+  olsen: ['megaphone', 'camera', 'heart', 'star'],            // marketing
+  angst: ['globe', 'bulb', 'heart'],                          // impact consulting
+  freeman: ['helmet', 'whistle', 'trophy', 'football'],       // the coach
+  fatherbob: ['dome', 'nd', 'heart', 'sun'],                  // the president
+  fatherpete: ['candle', 'heart', 'clover', 'sun'],           // campus ministry
+  leprechaun: ['clover', 'coin', 'clover', 'note'],           // luck of the Irish
+  usher: ['ticket', 'helmet', 'smile'], ndpd: ['badge', 'whistle', 'coffee'], bandmember: ['note', 'nd', 'helmet'],
+  irishguard: ['note', 'clover', 'nd'], uscfan: ['sweat', 'football', 'sun'], miamifan: ['sweat', 'sun', 'football'],
+  roommate: ['tube', 'pizza', 'gpa', 'coffee'],               // a chemistry major
+  footballers: ['helmet', 'football', 'pizza', 'trophy'], montana: ['trophy', 'helmet', 'nd', 'star'], servicedog: ['dog', 'heart'],
 };
 const EVERYDAY = ['heart', 'coffee', 'pizza', 'sun', 'book', 'football'];
 const THINK_ICONS = ['question', 'bulb', 'football', 'coffee', 'pizza', 'money'];
@@ -1544,7 +1574,7 @@ class World {
         else if (a.base === 'olsen' && Math.sin(this.time * .23 + h) > .35) a.act = 'phone';   // sometimes on his phone, even walking
         continue;
       }
-      if (Math.hypot(p.x - a.x, p.y - a.y) < 40) { if (a.base === 'reed') a.act = 'ticker'; continue; }   // listening to you
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 40) continue;   // listening to you
       if (a.base === 'freeman') { a.act = 'football'; a.with = this.catchFor(a); continue; }
       const near = list.find(o => o !== a && !o.scene && human(o.look) && o.base !== 'leprechaun' && Math.hypot(o.x - a.x, o.y - a.y) < 30);
       if (near) {
@@ -1553,7 +1583,7 @@ class World {
         continue;
       }
       if (sig) { const k = typeof sig === 'function' ? sig(this.time, h) : sig; if (k) { a.act = k; continue; } }
-      a.act = ['phone', 'paper', 'think'][(Math.floor((this.time + h * 3) / 11) + h) % 3];
+      a.act = every(this.time, h * 3, 4, 1) ? 'phone' : 'think';
     }
   }
   // Coach Freeman's catch partner: the nearest person in range, kept until they leave.
@@ -1685,11 +1715,13 @@ class World {
         R(hx - 1, hy - 3, 3, 5, '#1b1d24'); R(hx, hy - 2, 1, 3, (Math.floor(t * 3 + h) % 4) ? '#7fd0ff' : '#c8f0ff');
         if (!back && a.base === 'olsen') for (let k = 0; k < 2; k++) { const ph = (t * .7 + k / 2 + h) % 1; if (ph < .9) heart(ctx, hx + 2 + Math.round(Math.sin(ph * 7 + k) * 3), hy - 6 - Math.round(ph * 14), ph); }
       }); break;
-      case 'paper': case 'ticker': if (a.act === 'paper') held(() => drawPaper(ctx, x, y, t, h, away, a.base === 'reed', a.look.skin)); if (!back && a.base === 'reed') this.drawTicker(ctx, x, y, h); break;
+      case 'paper': held(() => drawPaper(ctx, x, y, t, h, away, a.base === 'reed', a.look.skin));
+        if (!back && a.base === 'reed') { const k = (t + h) % 9; if (k < 3) this.drawTicker(ctx, x, y, h, Math.min(1, k * 4, (3 - k) * 4)); }   // the market pops up for a moment
+        break;
       case 'think': if (!back) {
-        const s = Math.floor((t + h) / 3) % 2 === 0; if (!s) break;
-        R(x + 5, y - 18, 1, 1, '#fff'); R(x + 6, y - 21, 2, 2, '#fff');
-        moodBubble(ctx, x + 6, y - 23, MOODS[a.base] ? mood(a.base, t, h) : THINK_ICONS[(h + Math.floor((t + h) / 6)) % THINK_ICONS.length]);
+        if ((t + h) % 3 > 2.1) break;   // a short pause between thoughts
+        R(x + 5, y - 17, 1, 1, '#fff'); R(x + 6, y - 19, 1, 1, '#fff');
+        moodBubble(ctx, x + 6, y - 20, mood(a.base, t, h));
       } break;
       case 'laptop': held(() => {   // Prof. Ke, coding wherever he is
         R(hx - 4, hy - 1, 9, 2, '#8a8f99'); R(hx - 4, hy - 7, 9, 6, '#2a2e38'); R(hx - 3, hy - 6, 7, 4, '#0f1a14');
@@ -1754,8 +1786,9 @@ class World {
     }
   }
   // Prof. Reed's market: a tiny floating chart, green going up, red going down.
-  drawTicker(ctx, x, y, h) {
-    const t = this.time, X = x + 7, Y = y - 28 + Math.round(Math.sin(t * 1.5) * 1);
+  drawTicker(ctx, x, y, h, pop = 1) {
+    ctx.globalAlpha = pop;
+    const t = this.time, X = x + 7, Y = y - 28 + Math.round((1 - pop) * 4 + Math.sin(t * 1.5) * 1);
     ctx.fillStyle = '#11131a'; ctx.fillRect(X - 1, Y - 1, 17, 11); ctx.fillStyle = '#f4f0e2'; ctx.fillRect(X, Y, 15, 9);
     let prev = null;
     for (let i = 0; i < 8; i++) {
@@ -1767,6 +1800,7 @@ class World {
     ctx.fillStyle = up ? '#2f9d55' : '#d8402f';
     if (up) { ctx.fillRect(X + 17, Y + 1, 1, 1); ctx.fillRect(X + 16, Y + 2, 3, 1); ctx.fillRect(X + 15, Y + 3, 5, 1); }
     else { ctx.fillRect(X + 15, Y + 5, 5, 1); ctx.fillRect(X + 16, Y + 6, 3, 1); ctx.fillRect(X + 17, Y + 7, 1, 1); }
+    ctx.globalAlpha = 1;
   }
   // The leprechaun's jig: music notes floating up around him.
   drawNotes(ctx, sx, sy, a) {

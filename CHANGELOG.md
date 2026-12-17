@@ -2,6 +2,14 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.15 · Personal emotes
+
+_2026-12-17 10:55_
+
+- **Changed:** Prof. Reed’s stock chart only pops up for a moment while he reads, instead of hanging beside him all the time.
+- **Changed:** Far fewer newspapers: only Prof. Reed and Prof. Battalio read one, now and then. Everyone else mostly shows what is on their mind.
+- **New:** Each person has their own emotes: Prof. Ke code and AI, Prof. Waddell a bell curve and percentages, Prof. Reed stocks and coins, Prof. Battalio A+ and a 4.0 GPA, Dean Wendelborn a graduation cap, Coach Freeman a helmet and a whistle, the Leprechaun clovers and gold, Father Bob the Dome and ND, and more.
+
 ## v1.14 · Simpler leaderboard
 
 _2026-12-17 10:45_
