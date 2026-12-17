@@ -39,3 +39,5 @@ node audit.js            # a random player, looking for broken rules
 ## Learn to code with it
 
 Start with [`guide/learn-to-code-from-zero.md`](guide/learn-to-code-from-zero.md). It assumes no background and ends with a working simulation in Python (`guide/mini_dome.py`).
+
+See [CHANGELOG.md](CHANGELOG.md) for every version and what changed.

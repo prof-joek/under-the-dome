@@ -1,0 +1,156 @@
+# Change log
+
+Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
+
+## v1.12 · Change log
+
+_2026-12-17 10:20_
+
+- **New:** Developer mode: this change log, with every version, its time and what changed.
+
+## v1.11 · Notre Dame music, one font, actions left
+
+_2026-12-17 10:06_
+
+- **New:** New campus music: Basilica bells, "The Irish Washerwoman" (traditional, public domain), the band playing a hymn with brass, timpani and bells.
+- **New:** Game day: the band plays the Washerwoman as a jig, with piccolos the second time.
+- **New:** The clock shows how many actions you have left today.
+- **Changed:** Time-of-day music changes take about half a second instead of a few seconds.
+- **Changed:** Stat labels, Diary, Guide and Menu use the same font as the clock.
+- **Changed:** New semester is red in the menu, so nobody picks it by accident.
+- **Bug fixed:** The faster music change restarted the song on every frame, so the music went almost silent. The track check now compares the right names.
+
+## v1.10 · More Irish music
+
+_2026-12-17 09:52_
+
+- **Changed:** Irish ornaments (cuts and rolls), fiddle, uilleann-pipe drones, bodhrán and low whistle; pipes over the game-day drumline.
+
+## v1.9 · Menu dropdown
+
+_2026-12-17 09:49_
+
+- **Bug fixed:** Menu opened a long list of buttons instead of a compact menu. It is now a dropdown that closes on an outside click, Esc, or after you pick.
+
+## v1.8 · Under the Dome: Domer Simulator
+
+_2026-12-17 09:46_
+
+- **Changed:** Under the Dome stays the title; Domer Simulator is the subtitle.
+
+## v1.7 · Under the hood
+
+_2026-12-17 09:42_
+
+- **New:** Developer mode: Under the hood tour (layers, actions, people, luck, rules, simulation) and x-ray views on places and people.
+- **New:** Legal notice in the game, README and NOTICE.md.
+- **Bug fixed:** An escaped apostrophe in the new tour broke the whole page: the title screen never loaded. Replaced with a typographic apostrophe.
+- **Bug fixed:** The Rules tab showed an empty code box, because the function it printed was wrapped by another one. It now shows a written-out version.
+- **Bug fixed:** Code boxes in the tour were squashed flat when the drawer was short.
+
+## v1.6 · Readable badges
+
+_2026-12-17 09:34_
+
+- **Bug fixed:** Grey text on gold time badges in the Events guide was hard to read. It is now dark.
+
+## v1.5 · The neglect rule
+
+_2026-12-17 09:26_
+
+- **New:** Bars no longer drop every night. A bar drops 25 only on a day you neglected it (no people, no fun, no exercise or sleep, no class or study).
+- **New:** Simpler screen: Diary, Guide and Menu toolbar; developer mode; offers inside the Guide; bigger clock; tip under the bars.
+- **Changed:** Grades start at 42 and are earned; fun costs money.
+- **Bug fixed:** The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only real activities count now.
+
+## v1.4 · Cleaner text
+
+_2026-12-17 09:09_
+
+- **Changed:** Time-of-day badges instead of extra dots; shorter labels and names ("Visiting USC fan").
+- **Changed:** "Trip to Chicago" and "Visit family back home" replace the taxi rides.
+- **New:** More campus in-jokes in conversations.
+- **Bug fixed:** People at Mendoza and Mendoza 101 stood on top of each other. They now stand further apart.
+
+## v1.3 · A hidden blessing
+
+_2026-12-17 09:01_
+
+- **New:** Hidden rule: a visit to the Grotto or the Basilica keeps bad luck away that day and the next.
+- **Changed:** Action buttons show badges instead of small lines of text.
+
+## v1.2 · Harder bars, varied footballers
+
+_2026-12-17 08:48_
+
+- **Bug fixed:** Football players walking together all asked the same question: two of them landed on the same question number. Each now starts 4 questions apart.
+- **Changed:** Lower starting bars; chats lift one bar. About half of casual semesters now have a close call.
+
+## v1.1 · Fridays and the bucket list
+
+_2026-12-17 08:43_
+
+- **Bug fixed:** Prof. Ackermann could miss Friday, the day his deal pays. He now stands outside Mendoza all Friday.
+- **Changed:** Bucket list: talk to 15 people. Fewer tags on Day 1; offers from people you have not met are hidden.
+- **Bug fixed:** A sample name was removed from the leaderboard.
+
+## v1.0 · Signature offers
+
+_2026-12-17 08:25_
+
+- **New:** Every person has a signature offer: deals, jobs, an internship, the AI challenge, office hours, lunch with Father Bob and more.
+- **New:** My offers list with a map pin; full prices on every choice; a warning at night about what will drop.
+- **Changed:** Legends are free to talk to; music is off by default.
+
+## v0.9 · Controls panel
+
+_2026-12-17 00:11_
+
+- **New:** Title screen: a Controls panel for mouse, keyboard, or both.
+
+## v0.8 · Game day planes
+
+_2026-12-16 23:53_
+
+- **New:** Banner planes on game day; about 270 quiz questions and 167 conversations; answers shuffle on each visit.
+
+## v0.7 · Consistency pass
+
+_2026-12-16 23:14_
+
+- **Bug fixed:** Olsen and Ackermann were misspelled in places.
+- **Bug fixed:** Stale text that described old rules was updated.
+- **Changed:** Professors by last name; the People guide hints instead of listing stats.
+
+## v0.6 · Pausing banners
+
+_2026-12-16 23:03_
+
+- **Bug fixed:** Event banners disappeared before you could read them. The game now pauses until you confirm.
+- **New:** Professors and other characters stroll around their spots.
+
+## v0.5 · Money rules
+
+_2026-12-16 22:48_
+
+- **Changed:** Only Prof. Battalio gives money: $20 for the first right answer.
+- **Changed:** Up to 3 chats a day.
+
+## v0.4 · Halls and title screen
+
+_2026-12-16 22:39_
+
+- **New:** Your residence hall flies your hall’s banners.
+- **Changed:** Title screen: three columns, larger text, hall dropdown with pennant.
+
+## v0.3 · Class leaderboard
+
+_2026-12-16 22:21_
+
+- **New:** Class leaderboard, saved to a Google Sheet.
+
+## v0.1 · First version
+
+_2026-12-16 22:01_
+
+- **New:** Under the Dome: the game, its tests, balance simulations and a beginner’s coding guide.

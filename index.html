@@ -220,6 +220,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pick{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick select{font:600 14px var(--body);padding:4px 6px;border-radius:3px}
 .evtab{width:100%;border-collapse:collapse;font-size:13px}.evtab th{text-align:left;font:800 13px/1.2 var(--disp);text-transform:uppercase;color:var(--gold);padding:4px 6px;border-bottom:1px solid var(--line)}.evtab td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}.evtab td.neg{color:#ff9d8a}.evtab td.pos{color:#8fe0a0}
 .simdesc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#simRun{align-self:flex-start}
+.clog{display:flex;flex-direction:column;gap:8px;flex-shrink:0}.cver{background:#0b0d12;border:1px solid var(--line);border-radius:3px;padding:8px 10px}
+.chead{display:flex;align-items:baseline;gap:8px;font:800 17px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.3px}.chead b{color:var(--gold);text-transform:none}.chead time{margin-left:auto;font:600 12.5px var(--body);text-transform:none;color:var(--mute);white-space:nowrap}
+.cver ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}.cver li{font-size:13.5px;line-height:1.4}
+.ctag{display:inline-block;font:800 11.5px/1 var(--disp);text-transform:uppercase;letter-spacing:.4px;padding:3px 5px;border-radius:2px;margin-right:6px;vertical-align:1px}.ctag.new{background:#1f5fae;color:#fff}.ctag.fix{background:#c8322a;color:#fff}.ctag.tune{background:var(--gold);color:#15171c}
+#howBody a{color:#9fc0f0}
 .legal h3{font:800 16px/1.1 var(--disp);text-transform:uppercase;color:var(--gold);margin:12px 0 4px}.legal p{font-size:13.5px!important}.legal .lsmall{margin-top:12px!important;color:var(--mute)}
 .xray{margin-top:10px;border:2px dashed #7a7f8a;border-radius:3px;padding:6px 10px;background:#f6f3ea}.xray summary{cursor:pointer;font:800 15px/1.4 var(--disp);text-transform:uppercase;color:#0c2340}.xray p{font-size:13.5px;margin:6px 0}.xray .code pre{max-height:240px}
 #offerList{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
@@ -267,7 +272,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="guide" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Guide</h2><div class="gtabs" role="tablist"><button role="tab" data-gtab="rules">Rules</button><button role="tab" data-gtab="people">People</button><button role="tab" data-gtab="offers">Offers</button><button role="tab" data-gtab="events">Events</button></div><div class="scroll" id="guideBody"></div></section>
   <section id="bucket" class="drawer dark" hidden><button class="x" data-close aria-label="Close">×</button><h2>Bucket list</h2><p id="bucketCount"></p><ol id="bucketList" class="bucket"></ol></section>
   <section id="how" class="drawer dark wide" hidden><button class="x" data-close aria-label="Close">×</button><h2>Under the hood</h2>
-    <div class="gtabs htabs" role="tablist"><button role="tab" data-htab="layers">Layers</button><button role="tab" data-htab="actions">Actions</button><button role="tab" data-htab="people">People</button><button role="tab" data-htab="luck">Luck</button><button role="tab" data-htab="rules">Rules</button><button role="tab" data-htab="sim">Simulate</button><button role="tab" data-htab="legal">Legal</button></div>
+    <div class="gtabs htabs" role="tablist"><button role="tab" data-htab="layers">Layers</button><button role="tab" data-htab="actions">Actions</button><button role="tab" data-htab="people">People</button><button role="tab" data-htab="luck">Luck</button><button role="tab" data-htab="rules">Rules</button><button role="tab" data-htab="sim">Simulate</button><button role="tab" data-htab="changes">Changes</button><button role="tab" data-htab="legal">Legal</button></div>
     <div class="scroll" id="howBody"></div>
   </section>
 
@@ -1250,10 +1255,92 @@ function drawHow(tab) {
       <div class="simdesc">${idea('Random', 'Picks any open activity at random.')}${idea('Grinder', 'Goes to class and studies every time it can. Ignores everything else unless a bar is nearly empty.')}${idea('Balanced', 'Each day: class or study, something with people, something fun, and a real meal when it can.')}</div>
       <button class="btn sm" id="simRun">Run 120 semesters</button><div id="simOut"></div>
       ${idea('Try it yourself', 'The full version is <code>balance.js</code>: run <code>node balance.js</code> in a terminal. Change one number in <code>systems.js</code>, run it again, and see who wins and who loses.')}`;
+  } else if (howTab === 'changes') {
+    const TAG = { new: 'New', fix: 'Bug fixed', tune: 'Changed' };
+    const when = w => { const d = new Date(w.replace(' ', 'T')); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+    const n = k => CHANGELOG.reduce((s, c) => s + c.items.filter(i => i[0] === k).length, 0);
+    B.innerHTML = `<p>Every change to the game, newest first. Version ${CHANGELOG[0].v} is what you are playing. ${n('new')} new features, ${n('fix')} bugs fixed, ${n('tune')} changes.</p>
+      ${idea('How to read a version number', 'The number before the dot goes up for a big change that alters how the game plays (1.0 added signature offers). The number after it goes up for smaller additions and fixes. Each version here is one <b>commit</b>: a saved snapshot of the code, with a time and a message saying what changed.')}
+      ${idea('Bugs are normal', 'Most versions fix something the one before broke. Look at 1.11: making the music switch faster accidentally restarted the song on every frame. The tests caught it because the music\u2019s measured loudness fell from 0.2 to 0.02. Always test after a change, even a small one.')}
+      <div class="clog">${CHANGELOG.map(c => `<div class="cver"><div class="chead"><b>v${c.v}</b> ${esc(c.title)}<time>${when(c.when)}</time></div><ul>${c.items.map(([k, t]) => `<li><span class="ctag ${k}">${TAG[k]}</span>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>
+      <p>The full history, with every line of code that changed, is on GitHub: <a href="https://github.com/prof-joek/under-the-dome/commits/main" target="_blank" rel="noopener">commits on main</a>.</p>`;
   } else {
     B.innerHTML = LEGAL_HTML;
   }
 }
+// The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
+const CHANGELOG = [
+  { v: '1.12', when: '2026-12-17 10:20', title: 'Change log', items: [
+    ['new', 'Developer mode: this change log, with every version, its time and what changed.'] ] },
+  { v: '1.11', when: '2026-12-17 10:06', title: 'Notre Dame music, one font, actions left', items: [
+    ['new', 'New campus music: Basilica bells, "The Irish Washerwoman" (traditional, public domain), the band playing a hymn with brass, timpani and bells.'],
+    ['new', 'Game day: the band plays the Washerwoman as a jig, with piccolos the second time.'],
+    ['new', 'The clock shows how many actions you have left today.'],
+    ['tune', 'Time-of-day music changes take about half a second instead of a few seconds.'],
+    ['tune', 'Stat labels, Diary, Guide and Menu use the same font as the clock.'],
+    ['tune', 'New semester is red in the menu, so nobody picks it by accident.'],
+    ['fix', 'The faster music change restarted the song on every frame, so the music went almost silent. The track check now compares the right names.'] ] },
+  { v: '1.10', when: '2026-12-17 09:52', title: 'More Irish music', items: [
+    ['tune', 'Irish ornaments (cuts and rolls), fiddle, uilleann-pipe drones, bodhr\u00e1n and low whistle; pipes over the game-day drumline.'] ] },
+  { v: '1.9', when: '2026-12-17 09:49', title: 'Menu dropdown', items: [
+    ['fix', 'Menu opened a long list of buttons instead of a compact menu. It is now a dropdown that closes on an outside click, Esc, or after you pick.'] ] },
+  { v: '1.8', when: '2026-12-17 09:46', title: 'Under the Dome: Domer Simulator', items: [
+    ['tune', 'Under the Dome stays the title; Domer Simulator is the subtitle.'] ] },
+  { v: '1.7', when: '2026-12-17 09:42', title: 'Under the hood', items: [
+    ['new', 'Developer mode: Under the hood tour (layers, actions, people, luck, rules, simulation) and x-ray views on places and people.'],
+    ['new', 'Legal notice in the game, README and NOTICE.md.'],
+    ['fix', 'An escaped apostrophe in the new tour broke the whole page: the title screen never loaded. Replaced with a typographic apostrophe.'],
+    ['fix', 'The Rules tab showed an empty code box, because the function it printed was wrapped by another one. It now shows a written-out version.'],
+    ['fix', 'Code boxes in the tour were squashed flat when the drawer was short.'] ] },
+  { v: '1.6', when: '2026-12-17 09:34', title: 'Readable badges', items: [
+    ['fix', 'Grey text on gold time badges in the Events guide was hard to read. It is now dark.'] ] },
+  { v: '1.5', when: '2026-12-17 09:26', title: 'The neglect rule', items: [
+    ['new', 'Bars no longer drop every night. A bar drops 25 only on a day you neglected it (no people, no fun, no exercise or sleep, no class or study).'],
+    ['new', 'Simpler screen: Diary, Guide and Menu toolbar; developer mode; offers inside the Guide; bigger clock; tip under the bars.'],
+    ['tune', 'Grades start at 42 and are earned; fun costs money.'],
+    ['fix', 'The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only real activities count now.'] ] },
+  { v: '1.4', when: '2026-12-17 09:09', title: 'Cleaner text', items: [
+    ['tune', 'Time-of-day badges instead of extra dots; shorter labels and names ("Visiting USC fan").'],
+    ['tune', '"Trip to Chicago" and "Visit family back home" replace the taxi rides.'],
+    ['new', 'More campus in-jokes in conversations.'],
+    ['fix', 'People at Mendoza and Mendoza 101 stood on top of each other. They now stand further apart.'] ] },
+  { v: '1.3', when: '2026-12-17 09:01', title: 'A hidden blessing', items: [
+    ['new', 'Hidden rule: a visit to the Grotto or the Basilica keeps bad luck away that day and the next.'],
+    ['tune', 'Action buttons show badges instead of small lines of text.'] ] },
+  { v: '1.2', when: '2026-12-17 08:48', title: 'Harder bars, varied footballers', items: [
+    ['fix', 'Football players walking together all asked the same question: two of them landed on the same question number. Each now starts 4 questions apart.'],
+    ['tune', 'Lower starting bars; chats lift one bar. About half of casual semesters now have a close call.'] ] },
+  { v: '1.1', when: '2026-12-17 08:43', title: 'Fridays and the bucket list', items: [
+    ['fix', 'Prof. Ackermann could miss Friday, the day his deal pays. He now stands outside Mendoza all Friday.'],
+    ['tune', 'Bucket list: talk to 15 people. Fewer tags on Day 1; offers from people you have not met are hidden.'],
+    ['fix', 'A sample name was removed from the leaderboard.'] ] },
+  { v: '1.0', when: '2026-12-17 08:25', title: 'Signature offers', items: [
+    ['new', 'Every person has a signature offer: deals, jobs, an internship, the AI challenge, office hours, lunch with Father Bob and more.'],
+    ['new', 'My offers list with a map pin; full prices on every choice; a warning at night about what will drop.'],
+    ['tune', 'Legends are free to talk to; music is off by default.'] ] },
+  { v: '0.9', when: '2026-12-17 00:11', title: 'Controls panel', items: [
+    ['new', 'Title screen: a Controls panel for mouse, keyboard, or both.'] ] },
+  { v: '0.8', when: '2026-12-16 23:53', title: 'Game day planes', items: [
+    ['new', 'Banner planes on game day; about 270 quiz questions and 167 conversations; answers shuffle on each visit.'] ] },
+  { v: '0.7', when: '2026-12-16 23:14', title: 'Consistency pass', items: [
+    ['fix', 'Olsen and Ackermann were misspelled in places.'],
+    ['fix', 'Stale text that described old rules was updated.'],
+    ['tune', 'Professors by last name; the People guide hints instead of listing stats.'] ] },
+  { v: '0.6', when: '2026-12-16 23:03', title: 'Pausing banners', items: [
+    ['fix', 'Event banners disappeared before you could read them. The game now pauses until you confirm.'],
+    ['new', 'Professors and other characters stroll around their spots.'] ] },
+  { v: '0.5', when: '2026-12-16 22:48', title: 'Money rules', items: [
+    ['tune', 'Only Prof. Battalio gives money: $20 for the first right answer.'],
+    ['tune', 'Up to 3 chats a day.'] ] },
+  { v: '0.4', when: '2026-12-16 22:39', title: 'Halls and title screen', items: [
+    ['new', 'Your residence hall flies your hall\u2019s banners.'],
+    ['tune', 'Title screen: three columns, larger text, hall dropdown with pennant.'] ] },
+  { v: '0.3', when: '2026-12-16 22:21', title: 'Class leaderboard', items: [
+    ['new', 'Class leaderboard, saved to a Google Sheet.'] ] },
+  { v: '0.1', when: '2026-12-16 22:01', title: 'First version', items: [
+    ['new', 'Under the Dome: the game, its tests, balance simulations and a beginner\u2019s coding guide.'] ] },
+];
+
 // The three simple players for the in-browser simulation.
 function simSemester(seed, kind) {
   const g = new DL.Game({ seed }); let guard = 0;
