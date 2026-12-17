@@ -163,6 +163,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .act:active:not([disabled]){transform:translateY(2px);box-shadow:0 1px 0 #15171c}
 .note2{font-size:13.5px;font-weight:600;color:#55585f}
 .act.special{background:#fff1c2;border-color:#b8860b}
+.act.answer{background:#e7eef9;border-color:#0c2340;border-left-width:6px}
+.act.offer{background:#fff1c2;border-color:#b8860b;border-left-width:6px}
+.act .kind{font:700 11px/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:2px;background:#0c2340;color:#fff}
+.act.offer .kind{background:#b8860b;color:#1a1400}
+.act.answer:hover:not([disabled]),.act.answer:focus-visible{background:#d3e0f3}.act.offer:hover:not([disabled]),.act.offer:focus-visible{background:#ffe7a3}
 .act[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
 .act:focus-visible{background:#fff7dc}
 .acts{counter-reset:k}
@@ -724,7 +729,10 @@ function openTalk(id, spot, actor) {
       : P ? `<div class="pix" style="color:#55585f">${esc(P.rhythm)}${P.academic ? ' · counts as studying' : ''}</div><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
       : c.academic ? `<div class="pix" style="color:#55585f">Counts as studying today</div>${fxChips(c.fx)}` : J ? `<div class="pix" style="color:#55585f">${esc(J.rhythm)} · ${J.days} days from tomorrow</div><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>` : '';
     const takes = c.slot && !game.isNight ? `<div class="pix" style="color:#b5561d">Takes your ${game.slotName.toLowerCase()}</div>` : '';
-    return `<button class="act" data-say="${c.id}" ${cw ? 'disabled' : ''}><b>${esc(c.label)}</b>${takes}${chips}${cw ? `<span class="why">${esc(cw)}</span>` : ''}</button>`;
+    // Three kinds of choice look different: answers to their question, offers (sign-ups, trips, jobs, projects), and plain conversation.
+    const kind = 'correct' in c ? 'answer' : (c.signup || c.trip || c.job || c.project) ? 'offer' : '';
+    const tag = kind ? `<span class="kind">${kind === 'answer' ? 'Answer' : 'Offer'}</span>` : '';
+    return `<button class="act${kind ? ' ' + kind : ''}" data-say="${c.id}" ${cw ? 'disabled' : ''}>${tag}<b>${esc(c.label)}</b>${takes}${chips}${cw ? `<span class="why">${esc(cw)}</span>` : ''}</button>`;
   }).join('')) + `<button class="act" data-close><b>Goodbye</b></button>`;
   $('talk').hidden = false;
 }

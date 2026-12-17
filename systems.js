@@ -444,7 +444,7 @@ const NPCS = {
     ] },
   leprechaun: { name: 'The Leprechaun', about: 'Will challenge you to a jig. Hard to find, impossible to forget.', title: 'Rare: wanders the quad', rare: true,
     quiz: { chance: 0.4, right: { happiness: 8 }, wrong: { happiness: -2 },
-      rightReply: 'Ye know yer stuff! Here\u2019s a coin for ye.', wrongReply: a => `Ha! It\u2019s ${a}, ye goose.`,
+      rightReply: 'Ye know yer stuff! The luck o\u2019 the Irish is with ye.', wrongReply: a => `Ha! It\u2019s ${a}, ye goose.`,
       bank: [
         { q: 'Riddle me this: what\u2019s on top of the Golden Dome?', options: ['A statue of Mary', 'A clock', 'A leprechaun'], answer: 0 },
         { q: 'What\u2019s a \u201cDomer\u201d?', options: ['A roof tile', 'Any Notre Dame student', 'A football play'], answer: 1 },
@@ -789,8 +789,490 @@ const MORE_TALK = {
     ],
   },
 };
-for (const id in MORE_TALK) {
-  const n = NPCS[id], m = MORE_TALK[id];
+// ---------------------------------------------------------------------
+// Even more to talk about (added so a returning player can't just memorize
+// the answers). Same format as MORE_TALK. Quiz options are also shuffled
+// each visit (see talkOptions), so the right answer moves around.
+// ---------------------------------------------------------------------
+const MORE_TALK_2 = {
+  joe: {
+    convos: [
+      { line: 'Print statements are the flashlight of debugging. Fancy tools are great, but start with the flashlight.', choices: [
+        { id: 'print', label: 'Ask where to put the prints', fx: { grades: 4, energy: -2 }, reply: 'Right before the line you think is wrong, and right after. Then compare.' },
+        { id: 'tools', label: 'Ask about real debuggers', fx: { grades: 3, happiness: 1 }, reply: 'Breakpoints let you pause time. It’s the closest thing to a superpower this class offers.' } ] },
+      { line: 'Copying code is fine. Copying code you can’t explain is not.', choices: [
+        { id: 'cite', label: 'Ask how to credit code you borrowed', fx: { grades: 3, happiness: 2 }, reply: 'A comment with where it came from. Takes five seconds and saves you a very awkward meeting.' },
+        { id: 'own', label: 'Promise to rewrite it in your own words', fx: { grades: 4 }, reply: 'Good. If you can rewrite it, you understand it.' } ] },
+      { line: 'Every big program is just small programs holding hands.', choices: [
+        { id: 'split', label: 'Ask how to break a big project into pieces', fx: { grades: 4, energy: -2 }, reply: 'One function, one job. If you need the word “and” to describe it, split it.' },
+        { id: 'cute', label: 'Say that’s weirdly sweet', fx: { happiness: 4, social: 2 }, reply: 'I contain multitudes. Mostly functions.' } ] },
+      { line: 'Teams that ship write things down. Teams that don’t, argue about what they agreed.', choices: [
+        { id: 'notes', label: 'Ask what to write down', fx: { grades: 2, social: 3 }, reply: 'Who does what, by when, and what “done” means. One page. Pin it.' },
+        { id: 'team', label: 'Vent about a teammate who vanished', fx: { happiness: 3, social: 2 }, reply: 'Message them today, kindly, with a clear ask. Then tell me if it doesn’t work.' } ] },
+      { line: 'Ask the AI for three different answers, then pick. The first answer is rarely the best one.', choices: [
+        { id: 'three', label: 'Ask why three', full: true, fx: { grades: 3, happiness: 2 }, reply: 'Comparing teaches you what good looks like. That’s the skill employers want.' },
+        { id: 'judge', label: 'Ask how to judge which one is best', full: true, fx: { grades: 4, social: 1 }, reply: 'Decide your test before you read them. Then grade them like I grade you.' } ] },
+    ],
+    quiz: [
+      { q: 'What does "abc"[0] return?', options: ['"a"', '"c"', '"abc"'], answer: 0 },
+      { q: 'What does len("Irish") return?', options: ['5', '6', '4'], answer: 0 },
+      { q: 'What is 7 % 3 in Python?', options: ['1', '2', '2.33'], answer: 0 },
+      { q: 'What does type(3.0) give?', options: ['float', 'int', 'str'], answer: 0 },
+      { q: 'What does int("42") + 1 give?', options: ['43', '"421"', 'An error'], answer: 0 },
+      { q: 'What does "Go" + "Irish" give?', options: ['"GoIrish"', '"Go Irish"', 'An error'], answer: 0 },
+      { q: 'What does "ha" * 3 give?', options: ['"hahaha"', '"ha3"', 'An error'], answer: 0 },
+      { q: 'nums = [4, 8, 15]. What is nums[-1]?', options: ['15', '4', 'An error'], answer: 0 },
+      { q: 'Which operator checks if two values are equal?', options: ['==', '=', '=>'], answer: 0 },
+      { q: 'What does [1, 2] + [3] give?', options: ['[1, 2, 3]', '[4, 2]', '[1, 2, [3]]'], answer: 0 },
+      { q: 'x = 5, then x += 2. What is x now?', options: ['7', '5', '52'], answer: 0 },
+      { q: 'Which keyword sends a value back out of a function?', options: ['return', 'print', 'send'], answer: 0 },
+      { q: 'What is bool(0)?', options: ['False', 'True', '0'], answer: 0 },
+      { q: 'd = {"a": 1}. What does d["a"] give?', options: ['1', '"a"', 'An error'], answer: 0 },
+      { q: 'Which loop keeps going as long as a condition is true?', options: ['while', 'until', 'repeat'], answer: 0 },
+      { q: 'What does sorted([3, 1, 2]) return?', options: ['[1, 2, 3]', '[3, 2, 1]', '[3, 1, 2]'], answer: 0 },
+      { q: 'What does "a,b,c".split(",") return?', options: ['["a", "b", "c"]', '"abc"', '["a,b,c"]'], answer: 0 },
+      { q: 'What is round(2.567, 1)?', options: ['2.6', '2.5', '3'], answer: 0 },
+      { q: 'Which of these is a valid Python variable name?', options: ['my_score', '2nd_score', 'my-score'], answer: 0 },
+      { q: 'What does 10 / 4 give in Python 3?', options: ['2.5', '2', '3'], answer: 0 },
+      { q: 'What does "Domer".lower() return?', options: ['"domer"', '"DOMER"', '"Domer"'], answer: 0 },
+      { q: 'An if/else lets your program...', options: ['Choose between paths based on a condition', 'Repeat forever', 'Save a file'], answer: 0 },
+      { q: 'Before you trust a fact an AI gives you, you should...', options: ['Check it against a reliable source', 'Ask it if it’s sure, then trust it', 'Trust it if it sounds confident'], answer: 0 },
+      { q: 'Pasting private data into a random AI tool is...', options: ['A privacy risk: check the rules first', 'Always fine', 'Required for good answers'], answer: 0 },
+    ],
+  },
+  ackermann: {
+    convos: [
+      { line: 'Compound interest is the closest thing finance has to magic. Debt uses the same spell against you.', choices: [
+        { id: 'early', label: 'Ask why starting early matters', fx: { grades: 3, happiness: 2 }, reply: 'Because the last years of growth are the biggest, and you only get them if you start.' },
+        { id: 'debt', label: 'Ask about credit cards', fx: { happiness: 3, grades: 1 }, reply: 'Pay the full balance every month and they’re a tool. Don’t, and they’re a trap.' } ] },
+      { line: 'Every number in a model is an opinion wearing a suit.', choices: [
+        { id: 'assume', label: 'Ask how to check assumptions', fx: { grades: 4 }, reply: 'Change one number at a time and watch what moves. If one guess swings everything, that’s the one to research.' },
+        { id: 'suit', label: 'Ask if his opinions wear suits too', fx: { happiness: 4, social: 2 }, reply: 'Only on recruiting days.' } ] },
+      { line: 'The best finance students I know are curious, not just good at math.', choices: [
+        { id: 'read', label: 'Ask what to read', fx: { grades: 3, happiness: 1 }, reply: 'One annual report, cover to cover. Start with the letter from the CEO, end with the footnotes.' },
+        { id: 'math', label: 'Admit math scares you a little', fx: { happiness: 4 }, reply: 'Good news: most of finance is arithmetic and patience.' } ] },
+      { line: 'Diversify your investments, your friendships and your lunch spots.', choices: [
+        { id: 'lunch', label: 'Ask for his lunch rotation', fx: { happiness: 3, social: 2 }, reply: 'North, South, Duncan Student Center, repeat. Risk-adjusted, it’s excellent.' },
+        { id: 'invest', label: 'Ask how to start investing small', fx: { grades: 2, happiness: 2 }, reply: 'A low-cost index fund and a lot of patience. Boring is a feature.' } ] },
+    ],
+    quiz: [
+      { q: 'Interest earned on past interest is called...', options: ['Compound interest', 'Simple interest', 'A dividend'], answer: 0 },
+      { q: 'A bond is basically...', options: ['A loan you make to a company or government', 'A slice of ownership', 'A savings account'], answer: 0 },
+      { q: 'When interest rates rise, prices of existing bonds usually...', options: ['Fall', 'Rise', 'Stay the same'], answer: 0 },
+      { q: 'Inflation means...', options: ['Prices rise, so a dollar buys less', 'Your savings grow faster', 'Prices fall'], answer: 0 },
+      { q: 'A dividend is...', options: ['Cash a company pays its shareholders', 'A fee for buying stock', 'A kind of tax'], answer: 0 },
+      { q: 'The APR on a credit card is...', options: ['The yearly interest rate on what you owe', 'Your credit limit', 'Your rewards rate'], answer: 0 },
+      { q: 'Paying only the minimum on a credit card each month usually...', options: ['Costs a lot in interest', 'Saves money', 'Raises your limit for free'], answer: 0 },
+      { q: 'An emergency fund is...', options: ['Savings set aside for surprises', 'A loan from your parents', 'A risky stock'], answer: 0 },
+      { q: 'A project with a positive net present value (NPV) is expected to...', options: ['Add value', 'Lose money', 'Carry no risk'], answer: 0 },
+      { q: 'Liquidity is how easily something can be...', options: ['Turned into cash', 'Stored', 'Taxed'], answer: 0 },
+      { q: 'A 401(k) is a kind of...', options: ['Retirement savings account', 'Student loan', 'Credit card'], answer: 0 },
+      { q: 'Your credit score mostly reflects...', options: ['How reliably you repay what you borrow', 'How much you earn', 'Your GPA'], answer: 0 },
+    ],
+  },
+  freeman: {
+    convos: [
+      { line: 'Film doesn’t lie. Watch your own tape, in football and in life.', choices: [
+        { id: 'tape', label: 'Ask how to “watch your tape” as a student', fx: { grades: 3, happiness: 2 }, reply: 'After every exam, look at what you missed and why. That’s your film session.' },
+        { id: 'oops', label: 'Admit you’d rather not', fx: { happiness: 3 }, reply: 'Nobody likes it. Everybody who gets better does it anyway.' } ] },
+      { line: 'Sleep is the most underrated part of any training plan.', choices: [
+        { id: 'sleep', label: 'Ask how much sleep he wants players to get', fx: { health: 4, happiness: 2 }, reply: 'Eight hours. The guys who sleep are the guys who don’t pull hamstrings.' },
+        { id: 'allnight', label: 'Confess to an all-nighter', fx: { happiness: 2, energy: 3 }, reply: 'One is a story. Two is a pattern. Don’t let it be a pattern.' } ] },
+      { line: 'Leaders talk last in the huddle. Listen first.', choices: [
+        { id: 'lead', label: 'Ask how to lead a group project', fx: { social: 4, grades: 1 }, reply: 'Ask everyone what they’re good at, then put them there. Same as a depth chart.' },
+        { id: 'quiet', label: 'Say you’re the quiet one', fx: { happiness: 3, social: 2 }, reply: 'Quiet leaders are still leaders. Some of my best captains barely talked.' } ] },
+      { line: 'Gameday starts on Tuesday. That’s when the work happens.', choices: [
+        { id: 'week', label: 'Ask what Tuesday looks like for the team', fx: { happiness: 3, energy: 2 }, reply: 'Hardest practice of the week. Saturday should feel easy by comparison.' },
+        { id: 'exam', label: 'Ask how that applies to exams', fx: { grades: 3 }, reply: 'Same idea. The exam is Saturday; the studying is Tuesday.' } ] },
+    ],
+    quiz: [
+      { q: 'How many points is a touchdown, before the extra point?', options: ['6', '7', '3'], answer: 0 },
+      { q: 'A field goal is worth...', options: ['3 points', '2 points', '1 point'], answer: 0 },
+      { q: 'A safety is worth...', options: ['2 points', '1 point', '3 points'], answer: 0 },
+      { q: 'How many yards does the offense need for a first down?', options: ['10', '5', '15'], answer: 0 },
+      { q: 'How many downs does the offense get to make those yards?', options: ['4', '3', '5'], answer: 0 },
+      { q: 'How many players per team are on the field at once?', options: ['11', '10', '12'], answer: 0 },
+      { q: 'How long is the field between the goal lines?', options: ['100 yards', '120 yards', '80 yards'], answer: 0 },
+      { q: 'How long is a college football game, not counting overtime?', options: ['60 minutes', '90 minutes', '48 minutes'], answer: 0 },
+      { q: 'An interception is...', options: ['A defender catching a pass meant for the offense', 'A missed field goal', 'A penalty'], answer: 0 },
+      { q: 'Which Notre Dame coach won national titles in 1966 and 1973?', options: ['Ara Parseghian', 'Lou Holtz', 'Knute Rockne'], answer: 0 },
+    ],
+  },
+  fatherbob: {
+    convos: [
+      { line: 'The Basilica bells ring through the day. Some students set their whole schedule by them.', choices: [
+        { id: 'bells', label: 'Say you’ve started noticing them', fx: { happiness: 4, health: 1 }, reply: 'Then you’re becoming a Domer. Let them remind you to breathe.' },
+        { id: 'late', label: 'Admit they mostly tell you you’re late', fx: { happiness: 3, social: 1 }, reply: 'That counts too. Walk, don’t run. You’ll still make it.' } ] },
+      { line: 'Gratitude is a muscle. Name three good things from today.', choices: [
+        { id: 'three', label: 'Name three', fx: { happiness: 5 }, reply: 'See? Harder to name than you thought, and better once you did.' },
+        { id: 'one', label: 'Manage one', fx: { happiness: 3, health: 1 }, reply: 'One is a start. Tomorrow, try for two.' } ] },
+      { line: 'You don’t have to be at Mass to stop in and sit for a minute. The door is open.', choices: [
+        { id: 'sit', label: 'Sit with him a minute', fx: { happiness: 4, health: 2 }, reply: 'A minute of quiet goes further than an hour of worry.' },
+        { id: 'faith', label: 'Say you’re not sure what you believe', fx: { happiness: 3, social: 2 }, reply: 'Honest questions are welcome here. You don’t need answers to walk in.' } ] },
+      { line: 'Call your grandmother. I promise you’ll both feel better.', choices: [
+        { id: 'call', label: 'Promise you will', fx: { happiness: 4, social: 2 }, reply: 'Tell her I said hello. She won’t know who I am, but she’ll like it.' },
+        { id: 'text', label: 'Ask if a text counts', fx: { happiness: 3 }, reply: 'A text is good. A voice is better.' } ] },
+    ],
+  },
+  fatherpete: {
+    convos: [
+      { line: 'You can’t pour from an empty cup. When did you last rest?', choices: [
+        { id: 'rest', label: 'Admit it’s been a while', fx: { health: 3, happiness: 2 }, reply: 'Then tonight, rest on purpose. That’s an order from a priest.' },
+        { id: 'busy', label: 'List everything you have to do', fx: { happiness: 2, social: 1 }, reply: 'That’s a lot. Pick the one thing that matters most and let the rest wait a day.' } ] },
+      { line: 'Failure isn’t the opposite of success here. It’s part of the curriculum.', choices: [
+        { id: 'fail', label: 'Tell him about a bad grade', fx: { happiness: 4 }, reply: 'One grade is a chapter, not the book. What will you do differently next time?' },
+        { id: 'fear', label: 'Ask how to stop fearing failure', fx: { happiness: 3, health: 1 }, reply: 'Fail small and often. It gets less scary each time.' } ] },
+      { line: 'The Grotto has been lit with candles for over a century. Every one is somebody’s hope.', choices: [
+        { id: 'candle', label: 'Ask if he lights one too', fx: { happiness: 4, social: 1 }, reply: 'Every week. Usually for my students. Probably one for you now.' },
+        { id: 'whose', label: 'Wonder who lit the others', fx: { happiness: 3, health: 1 }, reply: 'Parents, alumni, scared first-years. You’re in good company.' } ] },
+      { line: 'Find people who make you better, not just people who make you laugh. Ideally both.', choices: [
+        { id: 'friends', label: 'Say your floor is like that', fx: { social: 4, happiness: 2 }, reply: 'Then hold on to them. Hall friends become wedding guests.' },
+        { id: 'lonely', label: 'Admit you’re still looking', fx: { happiness: 3, social: 2 }, reply: 'Join one thing and show up three times. Friendships hide in repetition.' } ] },
+    ],
+  },
+  tommendoza: {
+    convos: [
+      { line: 'The best salespeople I ever met were the best listeners.', choices: [
+        { id: 'listen', label: 'Ask how to get better at listening', fx: { social: 5, grades: 2 }, reply: 'Ask a question, then stay quiet three seconds longer than feels comfortable.' },
+        { id: 'sell', label: 'Ask if he still sells', fx: { happiness: 4, social: 2 }, reply: 'Everyone sells. Ideas, plans, themselves. Learn to do it honestly.' } ] },
+      { line: 'Your first job isn’t your forever job. Pick one where you’ll learn the most.', choices: [
+        { id: 'first', label: 'Ask how to tell where you’ll learn most', fx: { grades: 3, social: 3 }, reply: 'Look at the people, not the logo. Will they teach you?' },
+        { id: 'pay', label: 'Ask about picking the highest pay', fx: { happiness: 3, grades: 2 }, reply: 'Pay matters. Early on, what you learn compounds faster.' } ] },
+      { line: 'Treat everyone, from the CEO to the night custodian, with the same respect. People notice.', choices: [
+        { id: 'respect', label: 'Agree completely', fx: { happiness: 4, social: 3 }, reply: 'Then you already have the hardest part of business figured out.' } ] },
+    ],
+    quiz: [
+      { q: 'Revenue is...', options: ['Money a company brings in from sales', 'Profit after all costs', 'Money it borrows'], answer: 0 },
+      { q: 'A startup’s first simple version of a product is often called an...', options: ['MVP: minimum viable product', 'IPO', 'ROI'], answer: 0 },
+      { q: 'An IPO is when a company...', options: ['First sells shares to the public', 'Goes bankrupt', 'Hires its first employee'], answer: 0 },
+      { q: 'ROI stands for...', options: ['Return on investment', 'Rate of inflation', 'Revenue over income'], answer: 0 },
+      { q: 'A company’s culture is mostly...', options: ['How people there actually work and treat each other', 'The art in the lobby', 'Its logo'], answer: 0 },
+      { q: 'Profit margin is...', options: ['Profit as a share of revenue', 'Total sales', 'The number of products sold'], answer: 0 },
+      { q: 'Great customer service mostly builds...', options: ['Trust and repeat customers', 'Higher taxes', 'Shorter meetings'], answer: 0 },
+    ],
+  },
+  olsen: {
+    quiz: [
+      { q: 'Customer acquisition cost is...', options: ['What you spend to win one new customer', 'Your product’s price', 'Your rent'], answer: 0 },
+      { q: 'A value proposition says...', options: ['Why a customer should pick you', 'How much your company is worth', 'Your return policy'], answer: 0 },
+      { q: 'Splitting customers into groups with similar needs is called...', options: ['Segmentation', 'Diversification', 'Depreciation'], answer: 0 },
+      { q: 'A focus group is...', options: ['A small group asked for opinions on a product', 'A study group before finals', 'A team of designers'], answer: 0 },
+      { q: 'Word of mouth is...', options: ['Customers telling other people about you', 'A radio ad', 'Your slogan'], answer: 0 },
+      { q: 'Positioning is about...', options: ['The place your brand holds in customers’ minds', 'Where your product sits on a shelf', 'Your office address'], answer: 0 },
+      { q: 'A website’s conversion rate is...', options: ['The share of visitors who do what you hoped', 'An exchange rate', 'How fast the page loads'], answer: 0 },
+      { q: 'Brand loyalty means customers...', options: ['Keep coming back to you', 'Always pay the lowest price', 'Only shop on sale'], answer: 0 },
+      { q: 'A customer persona is...', options: ['A made-up profile of a typical customer', 'Your personal brand', 'A celebrity ad'], answer: 0 },
+      { q: 'Primary research means...', options: ['Collecting new data yourself', 'Reading what others found', 'Researching first thing in the morning'], answer: 0 },
+      { q: 'Price skimming means...', options: ['Starting high, then lowering the price over time', 'Always charging the least', 'Hiding fees'], answer: 0 },
+      { q: 'Influencer marketing works mostly through...', options: ['Trust in the person recommending it', 'Lower prices', 'Longer ads'], answer: 0 },
+    ],
+  },
+  reed: {
+    convos: [
+      { line: 'The stock market is a device for moving money from the impatient to the patient. Somebody smarter than me said that first.', choices: [
+        { id: 'patient', label: 'Ask how to stay patient when prices drop', fx: { happiness: 3, grades: 2 }, reply: 'Don’t check daily. Decide your plan when you’re calm, then follow it when you’re not.' },
+        { id: 'who', label: 'Ask who said it', fx: { grades: 2, social: 2 }, reply: 'Usually credited to Warren Buffett. Look it up; checking sources is part of investing.' } ] },
+      { line: 'Most people lose money in markets by doing something, not by doing nothing.', choices: [
+        { id: 'nothing', label: 'Ask what “doing nothing” looks like', fx: { grades: 3, happiness: 1 }, reply: 'Buy a broad fund, keep adding, don’t panic-sell. Boring, on purpose.' },
+        { id: 'trade', label: 'Mention a friend who day-trades', fx: { happiness: 3, social: 1 }, reply: 'Ask your friend to show you a full year of results. Not just the good weeks.' } ] },
+      { line: 'Students who run real money in AIM learn more from one mistake than from a whole textbook.', choices: [
+        { id: 'aim', label: 'Ask what AIM students actually do', fx: { grades: 3, social: 2 }, reply: 'Research companies, pitch them, defend the pitch, and live with the result.' },
+        { id: 'mistake', label: 'Ask about his biggest mistake', fx: { happiness: 4 }, reply: 'Falling in love with a stock. Companies don’t love you back.' } ] },
+    ],
+    quiz: [
+      { q: 'An ETF is...', options: ['A fund that trades on an exchange like a stock', 'A type of bank account', 'A government bond'], answer: 0 },
+      { q: 'The S&P 500 tracks about how many large U.S. companies?', options: ['500', '50', '5,000'], answer: 0 },
+      { q: 'Dollar-cost averaging means...', options: ['Investing a fixed amount on a regular schedule', 'Buying only after prices drop', 'Investing everything at once'], answer: 0 },
+      { q: 'A fund’s expense ratio is...', options: ['The yearly fee it charges', 'Its return', 'The number of stocks it owns'], answer: 0 },
+      { q: 'A bear market is...', options: ['A long stretch of falling prices', 'A market for outdoor gear', 'A stretch of rising prices'], answer: 0 },
+      { q: 'Rebalancing a portfolio means...', options: ['Moving back to your target mix of investments', 'Selling everything', 'Checking it daily'], answer: 0 },
+      { q: 'Timing the market means...', options: ['Trying to predict moves to buy low and sell high', 'Investing on the same day each month', 'Holding forever'], answer: 0 },
+      { q: 'Why do index funds usually charge low fees?', options: ['They follow a list instead of paying stock pickers', 'The government pays their fees', 'They never trade at all'], answer: 0 },
+      { q: 'A P/E ratio compares a stock’s price to its...', options: ['Earnings per share', 'Number of employees', 'Expenses'], answer: 0 },
+      { q: 'Your investing time horizon is...', options: ['How long until you need the money', 'The hour the market opens', 'Your age'], answer: 0 },
+      { q: 'Which usually helps a long-term investor most?', options: ['Starting early and staying invested', 'Checking prices every hour', 'Following hot tips'], answer: 0 },
+      { q: 'After a 2-for-1 stock split, each old share becomes...', options: ['Two shares worth about half as much each', 'Two shares worth the same each', 'Half a share'], answer: 0 },
+    ],
+  },
+  angst: {
+    convos: [
+      { line: 'Answer first, then the reasons. Executives read the first line and maybe the second.', choices: [
+        { id: 'pyramid', label: 'Ask how to structure an email that way', fx: { grades: 4 }, reply: 'Line one: what you recommend. Lines two to four: why. Then stop.' },
+        { id: 'essays', label: 'Ask if that works for essays', fx: { grades: 3, happiness: 1 }, reply: 'Your thesis is your answer. Put it where nobody can miss it.' } ] },
+      { line: 'Impact is measured by what changed for people, not by how many slides you made.', choices: [
+        { id: 'measure', label: 'Ask how to measure impact', fx: { grades: 3, social: 2 }, reply: 'Pick one number that matters to the people you serve, measure it before, then after.' },
+        { id: 'slides', label: 'Confess your last deck had 40 slides', fx: { happiness: 3 }, reply: 'Cut it to ten. The other thirty go in the appendix, where they belong.' } ] },
+      { line: 'The client usually knows the problem. They just haven’t said it out loud yet.', choices: [
+        { id: 'ask', label: 'Ask what question brings it out', fx: { social: 4, grades: 1 }, reply: '“If we fix one thing this year, what should it be?” Then listen.' },
+        { id: 'hard', label: 'Ask what happens when they disagree', fx: { grades: 2, happiness: 2 }, reply: 'Then you show them the data gently. Being right is useless if nobody listens.' } ] },
+    ],
+    quiz: [
+      { q: 'A hypothesis-driven approach means you...', options: ['Start with a best guess, then test it with data', 'Collect every piece of data before thinking', 'Let the client decide everything'], answer: 0 },
+      { q: 'The 80/20 rule suggests...', options: ['A few causes often drive most of the results', '80% of projects fail', 'Work 80 hours, rest 20'], answer: 0 },
+      { q: '“How many pianos are in Chicago?” is an example of a...', options: ['Market sizing estimate', 'Financial audit', 'Legal question'], answer: 0 },
+      { q: 'A stakeholder is...', options: ['Anyone affected by or able to affect a project', 'Only the shareholders', 'A vampire hunter'], answer: 0 },
+      { q: 'Scope creep is...', options: ['A project slowly growing past what was agreed', 'A software bug', 'A slow consultant'], answer: 0 },
+      { q: 'An executive summary should come...', options: ['First, with the main answer up front', 'Last, after all the details', 'Only if asked'], answer: 0 },
+      { q: 'A deliverable is...', options: ['Something you promised to hand the client', 'A food delivery', 'A training session'], answer: 0 },
+      { q: 'A root cause is...', options: ['The underlying reason a problem keeps happening', 'The first symptom you notice', 'A gardening tool'], answer: 0 },
+      { q: 'KPI stands for...', options: ['Key performance indicator', 'Known profit increase', 'Keep planning, iterate'], answer: 0 },
+      { q: 'A pilot program is...', options: ['A small test before a full rollout', 'A flight school', 'The final launch'], answer: 0 },
+      { q: 'Benchmarking means...', options: ['Comparing your results with others’ best practices', 'Building park benches', 'Setting a budget'], answer: 0 },
+    ],
+  },
+  cdonovan: {
+    convos: [
+      { line: 'Accounting is the language of business. Fluency pays.', choices: [
+        { id: 'learn', label: 'Ask how to get fluent fast', fx: { grades: 4, energy: -2 }, reply: 'Do the practice problems by hand. Your brain learns the T-accounts through your pencil.' },
+        { id: 'boring', label: 'Ask if it ever gets exciting', fx: { happiness: 3, social: 1 }, reply: 'Wait until you find your first error in someone else’s numbers. Pure thrill.' } ] },
+      { line: 'Cash is a fact. Profit is an opinion. Learn both.', choices: [
+        { id: 'cash', label: 'Ask what that means', fx: { grades: 3 }, reply: 'Profit depends on estimates and timing. Cash is just what’s in the bank. Watch both.' },
+        { id: 'quote', label: 'Write it down for the exam', fx: { grades: 2, happiness: 2 }, reply: 'Good instinct. It might show up. Might.' } ] },
+      { line: 'The CPA exam is a marathon. Start training in your head now.', choices: [
+        { id: 'cpa', label: 'Ask what a CPA does', fx: { grades: 2, social: 2 }, reply: 'Audits, taxes, advising. Basically, people trust your signature.' },
+        { id: 'run', label: 'Ask if he’s run an actual marathon', fx: { happiness: 3, health: 1 }, reply: 'One. The CPA exam was harder.' } ] },
+    ],
+    quiz: [
+      { q: 'Money a company owes its suppliers is...', options: ['Accounts payable', 'Accounts receivable', 'Equity'], answer: 0 },
+      { q: 'Cash, inventory and equipment are all...', options: ['Assets', 'Liabilities', 'Expenses'], answer: 0 },
+      { q: 'A loan the company must repay is a...', options: ['Liability', 'Asset', 'Revenue'], answer: 0 },
+      { q: 'Which statement shows what a company owns and owes on one day?', options: ['The balance sheet', 'The income statement', 'The cash flow statement'], answer: 0 },
+      { q: 'The cash flow statement groups cash into operating, investing and...', options: ['Financing', 'Marketing', 'Spending'], answer: 0 },
+      { q: 'Gross profit is revenue minus...', options: ['Cost of goods sold', 'All taxes', 'Dividends'], answer: 0 },
+      { q: 'In accrual accounting, revenue is recorded when...', options: ['It’s earned, even if cash comes later', 'The cash arrives', 'The year ends'], answer: 0 },
+      { q: 'An audit is...', options: ['An independent check of financial statements', 'A tax payment', 'A sales forecast'], answer: 0 },
+      { q: 'In the U.S., GAAP is...', options: ['The rulebook for financial reporting', 'A clothing store', 'A tax form'], answer: 0 },
+      { q: 'Retained earnings are...', options: ['Profits kept in the business instead of paid out', 'Cash in a vault', 'Unpaid wages'], answer: 0 },
+      { q: 'A company buys $100 of supplies on credit. Its liabilities...', options: ['Go up by $100', 'Go down by $100', 'Don’t change'], answer: 0 },
+      { q: 'Credits go on which side of a T-account?', options: ['The right', 'The left', 'The bottom'], answer: 0 },
+    ],
+  },
+  waddell: {
+    quiz: [
+      { q: 'The data are 4, 4, 5, 7. What’s the mode?', options: ['4', '5', '7'], answer: 0 },
+      { q: 'The data are 2, 4, 6. What’s the mean?', options: ['4', '6', '12'], answer: 0 },
+      { q: 'The data are 3, 9, 5. What’s the range?', options: ['6', '9', '5'], answer: 0 },
+      { q: 'In a normal distribution, about what share of data falls within 1 standard deviation of the mean?', options: ['About 68%', 'About 50%', 'About 95%'], answer: 0 },
+      { q: 'You roll a fair six-sided die. The chance of a 6 is...', options: ['1/6', '1/2', '1/3'], answer: 0 },
+      { q: 'Two fair coins are flipped. The chance both land heads is...', options: ['1/4', '1/2', '1/3'], answer: 0 },
+      { q: 'A histogram shows...', options: ['How often values fall in each range', 'Only change over time', 'Parts of a whole as slices'], answer: 0 },
+      { q: 'A scatter plot is best for showing...', options: ['How two numeric variables relate', 'Parts of a whole', 'One category’s total'], answer: 0 },
+      { q: 'Experiments assign people to groups at random so that...', options: ['The groups are alike except for the treatment', 'They cost less', 'The results come out bigger'], answer: 0 },
+      { q: 'A correlation of −0.9 means...', options: ['A strong negative relationship', 'No relationship', 'A weak positive relationship'], answer: 0 },
+      { q: 'A 95% confidence interval comes from a method that...', options: ['Captures the true value in about 95% of repeated samples', 'Contains 95% of the data', 'Is 95% likely to be a typo'], answer: 0 },
+      { q: 'An outlier is...', options: ['A value far from the rest', 'The average value', 'A missing value'], answer: 0 },
+      { q: 'The data are 1, 2, 3, 4. What’s the median?', options: ['2.5', '2', '3'], answer: 0 },
+      { q: 'A probability can never be...', options: ['Greater than 1', 'Exactly 0', 'Exactly 1/2'], answer: 0 },
+    ],
+  },
+  wendelborn: {
+    quiz: [
+      { q: 'Your GPA is...', options: ['An average of your grades, weighted by credit hours', 'The number of classes you take', 'Your class rank'], answer: 0 },
+      { q: 'Office hours are for...', options: ['Any student with questions', 'Only students who are failing', 'Professors to grade in peace'], answer: 0 },
+      { q: 'A good way to explore careers is to...', options: ['Talk to alumni and try internships', 'Pick the highest-paying job title', 'Wait until graduation'], answer: 0 },
+      { q: 'Your four-year plan should be...', options: ['A draft you revisit each semester', 'Set in stone', 'Written senior year'], answer: 0 },
+      { q: 'An elective is...', options: ['A class you choose, not one your major requires', 'A class you must take', 'A student election'], answer: 0 },
+      { q: 'A double major means...', options: ['Completing the requirements of two majors', 'Taking every exam twice', 'Switching majors twice'], answer: 0 },
+      { q: 'Before you switch majors, it helps to...', options: ['Check which of your credits still count', 'Drop all your classes', 'Tell no one'], answer: 0 },
+      { q: 'A semester abroad is best planned...', options: ['Early, so the classes fit your degree plan', 'The week before you leave', 'After graduation'], answer: 0 },
+      { q: 'Asking for help early in a semester is a sign of...', options: ['Good planning', 'Weakness', 'Failing'], answer: 0 },
+      { q: 'A syllabus is...', options: ['The course plan: topics, deadlines and grading', 'A type of exam', 'A campus building'], answer: 0 },
+    ],
+  },
+  battalio: {
+    quiz: [
+      { q: 'A stock goes from $50 to $60. What’s the percentage gain?', options: ['20%', '10%', '16.7%'], answer: 0 },
+      { q: 'A stock falls 50%, then rises 50%. Compared with the start, you’re...', options: ['Down 25%', 'Back to even', 'Up 25%'], answer: 0 },
+      { q: '$1,000 earns 5% simple interest for 3 years. Interest earned?', options: ['$150', '$50', '$15'], answer: 0 },
+      { q: 'A bond pays $50 a year on a $1,000 face value. Its coupon rate is...', options: ['5%', '50%', '0.5%'], answer: 0 },
+      { q: 'Inflation is 3% and your savings earn 1%. Your buying power...', options: ['Shrinks', 'Grows', 'Stays the same'], answer: 0 },
+      { q: 'A company earns $2 a share and trades at $30. Its P/E ratio is...', options: ['15', '60', '32'], answer: 0 },
+      { q: 'Opportunity cost is...', options: ['The value of the best option you gave up', 'What you paid in cash', 'A sales discount'], answer: 0 },
+      { q: 'Supply stays the same and demand rises. The price usually...', options: ['Rises', 'Falls', 'Stays the same'], answer: 0 },
+      { q: 'Rule of 72: at 6% a year, money doubles in about...', options: ['12 years', '6 years', '72 years'], answer: 0 },
+      { q: '$100 grows 10% a year for 3 years. About how much?', options: ['$133', '$130', '$103'], answer: 0 },
+      { q: 'If a company does extremely well, who usually gains the most?', options: ['Its stockholders', 'Its bondholders', 'Its landlord'], answer: 0 },
+    ],
+  },
+  usher: {
+    convos: [
+      { line: 'Seen a lot of snow games. The students never leave. Not once.', choices: [
+        { id: 'snow', label: 'Ask about the coldest game he’s worked', fx: { happiness: 4, social: 2 }, reply: 'So cold the hot chocolate froze in the cup. Students were still doing push-ups.' },
+        { id: 'layers', label: 'Ask how many layers to wear', fx: { health: 3, happiness: 1 }, reply: 'More than you think, kid. Then one more.' } ] },
+      { line: 'Every visiting fan gets a “welcome to Notre Dame” from me. Even the loud ones.', choices: [
+        { id: 'why', label: 'Ask why', fx: { social: 4, happiness: 2 }, reply: 'Because we want them to go home and say we were good hosts. And that we won.' } ] },
+      { line: 'My first game here, I got lost in the tunnel. Now I give directions to coaches.', choices: [
+        { id: 'lost', label: 'Admit you got lost in DeBartolo yesterday', fx: { happiness: 4, social: 1 }, reply: 'Everybody does. It’s a rite of passage, like the steps.' },
+        { id: 'tour', label: 'Ask for a secret stadium fact', fx: { happiness: 3, social: 2 }, reply: 'Can’t say. If I told you, it wouldn’t be a secret. Ask me after you graduate.' } ] },
+    ],
+    quiz: [
+      { q: 'The Grotto on campus is modeled on the famous grotto at...', options: ['Lourdes, France', 'Rome, Italy', 'Dublin, Ireland'], answer: 0 },
+      { q: 'Notre Dame Stadium opened in...', options: ['1930', '1880', '1975'], answer: 0 },
+      { q: 'The church on campus is the Basilica of...', options: ['the Sacred Heart', 'St. Peter', 'St. Patrick'], answer: 0 },
+      { q: 'Notre Dame is in which state?', options: ['Indiana', 'Illinois', 'Michigan'], answer: 0 },
+      { q: 'Which city is right next to campus?', options: ['South Bend', 'Gary', 'Fort Wayne'], answer: 0 },
+      { q: 'Who founded Notre Dame?', options: ['Father Edward Sorin', 'Knute Rockne', 'Father Ted Hesburgh'], answer: 0 },
+      { q: 'The library is named for a president who led Notre Dame for 35 years. Who?', options: ['Father Ted Hesburgh', 'Father Edward Sorin', 'Father Corby'], answer: 0 },
+      { q: 'Frank Leahy coached Notre Dame to national titles in which decade?', options: ['The 1940s', 'The 1990s', 'The 1880s'], answer: 0 },
+    ],
+  },
+  ndpd: {
+    convos: [
+      { line: 'Most of our calls? Lost phones and locked-out students. You’d be amazed.', choices: [
+        { id: 'phone', label: 'Ask what to do if you lose your phone', fx: { happiness: 3, social: 1 }, reply: 'Check the last place you sat down. Then lost and found. It’s almost always the dining hall.' },
+        { id: 'locked', label: 'Admit you got locked out last week', fx: { happiness: 3 }, reply: 'Join the club. Membership is enormous.' } ] },
+      { line: 'Icy sidewalks are the most dangerous thing on campus in January. Not even close.', choices: [
+        { id: 'ice', label: 'Ask for winter walking tips', fx: { health: 3, happiness: 1 }, reply: 'Short steps, hands out of your pockets, and real boots. Not the cute ones.' } ] },
+      { line: 'If something feels off, it’s okay to call. That’s what we’re here for.', choices: [
+        { id: 'save', label: 'Save the number in your phone', fx: { happiness: 3, health: 1 }, reply: 'Good. Hope you never need it.' },
+        { id: 'friend', label: 'Ask what to do if a friend needs help', fx: { social: 3, happiness: 1 }, reply: 'Stay with them and call. You won’t get in trouble for getting someone help.' } ] },
+    ],
+  },
+  servicedog: {
+    convos: [
+      { line: 'The golden retriever is practicing a down-stay outside the library. Her tail thumps once when she sees you.', choices: [
+        { id: 'wave', label: 'Smile without distracting her', fx: { happiness: 4 }, reply: 'Her handler mouths “thank you.” The tail thumps again.' },
+        { id: 'ask', label: 'Ask the handler how training is going', fx: { happiness: 2, social: 2 }, reply: '“Six more months. Then she goes to someone who really needs her.”' } ] },
+      { line: 'The golden retriever is learning to open doors. She is very proud of this.', choices: [
+        { id: 'door', label: 'Applaud quietly', fx: { happiness: 4, social: 1 }, reply: 'She opens the door again, just to make sure you saw.' } ] },
+      { line: 'It’s raining. The golden retriever is wearing a tiny raincoat and absolutely refusing to look embarrassed.', choices: [
+        { id: 'coat', label: 'Compliment the raincoat', fx: { happiness: 5 }, reply: 'The handler laughs. “She picked the color herself. Sort of.”' } ] },
+    ],
+  },
+  uscfan: {
+    convos: [
+      { line: 'Okay, I’ll admit it. The Dome is pretty impressive in person.', choices: [
+        { id: 'tour', label: 'Point out the Basilica next door', fx: { social: 3, happiness: 2 }, reply: 'Okay, that’s also impressive. Don’t tell anyone back home I said so.' },
+        { id: 'gloat', label: 'Say “told you”', fx: { happiness: 4 }, reply: 'You did not tell me. But fine.' } ] },
+      { line: 'Is it always this cold here? It’s October!', choices: [
+        { id: 'jacket', label: 'Tell them about November', fx: { happiness: 4, social: 1 }, reply: 'You’re joking. Please tell me you’re joking.' },
+        { id: 'cocoa', label: 'Point them to hot chocolate', fx: { social: 3, happiness: 1 }, reply: 'Okay, Notre Dame hospitality is real. Thank you.' } ] },
+    ],
+  },
+  miamifan: {
+    convos: [
+      { line: 'My dad still talks about the old Notre Dame versus Miami games. Like, every Thanksgiving.', choices: [
+        { id: 'history', label: 'Say yours does too', fx: { social: 4, happiness: 2 }, reply: 'So we’re basically related now. Rivals, but related.' },
+        { id: 'peace', label: 'Offer a peace handshake', fx: { happiness: 3, social: 2 }, reply: 'Fine. Truce. Until kickoff.' } ] },
+      { line: 'Where do you even get good Cuban food around here?', choices: [
+        { id: 'food', label: 'Admit it’s a tough search', fx: { happiness: 3, social: 1 }, reply: 'I’m packing croquetas next time. For both of us.' } ] },
+    ],
+  },
+  irishguard: {
+    convos: [
+      { line: 'The Guard stands tall in kilts of Irish tartan. You ask if he’s cold.', choices: [
+        { id: 'cold', label: 'Ask how they stay warm', fx: { happiness: 4, social: 2 }, reply: '“Marching. And pride. Mostly marching.”' } ] },
+      { line: 'An Irish Guard is polishing his boots before the parade to the stadium.', choices: [
+        { id: 'boots', label: 'Ask how long it takes', fx: { happiness: 3, social: 2 }, reply: '“An hour. Every game. The band looks at our boots before our faces.”' },
+        { id: 'join', label: 'Ask how you join', fx: { social: 3, happiness: 2 }, reply: '“Tryouts happen every year. Bring good posture and patience.”' } ] },
+    ],
+  },
+  bandmember: {
+    convos: [
+      { line: 'We rehearse almost every weekday afternoon. You can hear us from the quad.', choices: [
+        { id: 'hear', label: 'Say you hum along on your walk', fx: { happiness: 4, social: 2 }, reply: 'That’s the best review we could get.' },
+        { id: 'time', label: 'Ask how they fit in classes', fx: { grades: 2, social: 2 }, reply: 'Calendars. Color-coded. Militantly.' } ] },
+      { line: 'The trumpeter is fixing a dent in her bell with gentle, careful taps.', choices: [
+        { id: 'dent', label: 'Ask how it got dented', fx: { happiness: 4, social: 1 }, reply: '“A tuba turned around too fast. Tubas always win.”' } ] },
+    ],
+    quiz: [
+      { q: 'How many lines are on a music staff?', options: ['5', '4', '6'], answer: 0 },
+      { q: 'A trumpet belongs to which instrument family?', options: ['Brass', 'Woodwinds', 'Percussion'], answer: 0 },
+      { q: 'In 4/4 time, how many beats are in a measure?', options: ['4', '3', '8'], answer: 0 },
+      { q: 'In music, “forte” means play...', options: ['Loudly', 'Softly', 'Slowly'], answer: 0 },
+      { q: 'In music, “piano” as a marking means play...', options: ['Softly', 'Loudly', 'Faster'], answer: 0 },
+      { q: 'Tempo means...', options: ['How fast the music goes', 'How loud it is', 'Which key it’s in'], answer: 0 },
+      { q: 'Which of these is a woodwind?', options: ['Clarinet', 'Trombone', 'Tuba'], answer: 0 },
+    ],
+  },
+  roommate: {
+    convos: [
+      { line: 'I labeled my food in the fridge. Somebody ate the label.', choices: [
+        { id: 'detective', label: 'Offer to investigate', fx: { happiness: 3, social: 2 }, reply: 'Finally, someone takes this seriously.' },
+        { id: 'guilty', label: 'Look guilty', fx: { happiness: 2, social: 1 }, reply: 'I KNEW it. You owe me one yogurt.' } ] },
+      { line: 'I have an orgo exam tomorrow and I’ve decided to become a different person.', choices: [
+        { id: 'quiz', label: 'Offer to quiz them', fx: { social: 3, grades: 2 }, reply: 'You’re the best. Ask me the reactions. All of them.' },
+        { id: 'snack', label: 'Bring a snack', fx: { social: 3, happiness: 2 }, reply: 'Okay, maybe I’ll stay the same person. With snacks.' } ] },
+      { line: 'Should we decorate the room for the holidays? I’m thinking tasteful. Medium tasteful.', choices: [
+        { id: 'lights', label: 'Vote for string lights', fx: { happiness: 4, social: 2 }, reply: 'String lights it is. Fire-safe ones. The RA is watching.' },
+        { id: 'min', label: 'Vote for one small plant', fx: { happiness: 3, health: 1 }, reply: 'A minimalist. I respect it. The plant needs a name.' } ] },
+      { line: 'My lab partner thinks “TA” stands for “Totally Awesome.” I didn’t correct him.', choices: [
+        { id: 'laugh', label: 'Laugh', fx: { happiness: 4, social: 1 }, reply: 'Honestly, some of them are.' } ] },
+    ],
+    quiz: [
+      { q: 'Chem trivia! What’s the symbol for gold, like on the Dome?', options: ['Au', 'Ag', 'Gd'], answer: 0 },
+      { q: 'Table salt is sodium plus...', options: ['Chlorine', 'Carbon', 'Calcium'], answer: 0 },
+      { q: 'The pH of pure water is about...', options: ['7', '1', '14'], answer: 0 },
+      { q: 'Plants take in which gas for photosynthesis?', options: ['Carbon dioxide', 'Oxygen', 'Helium'], answer: 0 },
+      { q: 'Which of these is a noble gas?', options: ['Neon', 'Nitrogen', 'Sodium'], answer: 0 },
+      { q: 'The number of protons in an atom is its...', options: ['Atomic number', 'Atomic mass', 'Charge'], answer: 0 },
+      { q: 'At sea level, water boils at...', options: ['212 °F', '100 °F', '180 °F'], answer: 0 },
+      { q: 'The Golden Dome is covered in...', options: ['Real gold leaf', 'Gold paint', 'Brass plates'], answer: 0 },
+    ],
+  },
+  footballers: {
+    convos: [
+      { line: 'Six a.m. lift, class, practice, film, homework. Then repeat. You get used to it. Sort of.', choices: [
+        { id: 'how', label: 'Ask how they keep up with class', fx: { grades: 2, social: 2 }, reply: 'Tutors on the road and planning every hour. No wasted time.' },
+        { id: 'respect', label: 'Say you couldn’t do it', fx: { happiness: 3, social: 2 }, reply: 'You could. You’d just be tired. Like us.' } ] },
+      { line: 'Coach says the season is won in the dining hall. We eat a LOT.', choices: [
+        { id: 'eat', label: 'Ask how much', fx: { happiness: 4, social: 1 }, reply: 'Let’s just say the omelet guy knows our names.' } ] },
+      { line: 'Running out of the tunnel with nearly eighty thousand people yelling? Never gets old.', choices: [
+        { id: 'feel', label: 'Ask what it feels like', fx: { happiness: 4, social: 2 }, reply: 'Like your heart is a drum. Bring that energy to the student section.' },
+        { id: 'nerves', label: 'Ask if they get nervous', fx: { happiness: 3, health: 1 }, reply: 'Every time. Nerves mean you care.' } ] },
+    ],
+    quiz: [
+      { q: 'A punt usually happens on which down?', options: ['Fourth', 'First', 'Second'], answer: 0 },
+      { q: 'Which position snaps the ball to start most plays?', options: ['The center', 'The quarterback', 'The kicker'], answer: 0 },
+      { q: 'A “pick-six” is...', options: ['An interception returned for a touchdown', 'Six penalties in a row', 'A six-yard run'], answer: 0 },
+      { q: 'A sack is...', options: ['Tackling the quarterback behind the line before he throws', 'A fumble', 'A long pass'], answer: 0 },
+      { q: 'Notre Dame has played which service academy almost every year since 1927?', options: ['Navy', 'Air Force', 'Coast Guard'], answer: 0 },
+      { q: 'Holding is a...', options: ['Penalty', 'Scoring play', 'Timeout'], answer: 0 },
+    ],
+  },
+  leprechaun: {
+    convos: [
+      { line: 'The Leprechaun does a jig on the quad. Then stops. “Yer turn.”', choices: [
+        { id: 'jig', label: 'Dance badly but proudly', fx: { happiness: 5, social: 3 }, reply: 'Terrible! Wonderful! That’s the spirit, ye are a Domer now.' },
+        { id: 'no', label: 'Clap instead', fx: { happiness: 3, social: 2 }, reply: 'A clapper! Every jig needs one.' } ] },
+      { line: '“Ye look like ye need some luck. Rub me hat. Gently, now.”', choices: [
+        { id: 'hat', label: 'Rub the hat', fx: { happiness: 5 }, reply: '“There. Ye’ll ace the next one. Probably. Study anyway.”' } ] },
+    ],
+    quiz: [
+      { q: 'What’s the capital of Ireland?', options: ['Dublin', 'Cork', 'Galway'], answer: 0 },
+      { q: 'Which three-leafed plant is a symbol of Ireland?', options: ['The shamrock', 'The thistle', 'The rose'], answer: 0 },
+      { q: 'St. Patrick’s Day falls in which month?', options: ['March', 'October', 'May'], answer: 0 },
+      { q: 'The Irish flag is orange, white and...', options: ['Green', 'Blue', 'Gold'], answer: 0 },
+      { q: 'Is every Notre Dame student “Fighting Irish,” Irish or not?', options: ['Yes, every last one', 'Only the Irish ones', 'Only on game days'], answer: 0 },
+    ],
+  },
+  rockne: {
+    convos: [
+      { line: 'They say I made the forward pass famous. I just thought: why run through them when you can throw over them?', choices: [
+        { id: 'over', label: 'Ask how that applies to your problems', fx: { happiness: 10, grades: 3 }, reply: 'Stuck? Try the other way around. The obvious play isn’t always the best one.' } ] },
+    ],
+  },
+  gipper: {
+    convos: [
+      { line: 'Washington Hall gets lonely. Thanks for stopping by.', choices: [
+        { id: 'stay', label: 'Ask if he ever leaves', fx: { happiness: 9, social: 5 }, reply: 'Game days, sometimes. You’ll hear me in the fourth quarter.' } ] },
+    ],
+  },
+  montana: {
+    convos: [
+      { line: 'Down by a lot? The game isn’t over until the clock says zero.', choices: [
+        { id: 'comeback', label: 'Ask how to come back from a bad midterm', fx: { happiness: 10, grades: 4 }, reply: 'One play at a time. One problem set at a time. Don’t try to win it all on one throw.' } ] },
+    ],
+  },
+  sorin: {
+    convos: [
+      { line: 'I planted this place in the snow. Things grow if you tend them.', choices: [
+        { id: 'tend', label: 'Ask what you should tend', fx: { happiness: 10, social: 4 }, reply: 'Your friendships, your mind and your faith in yourself. Water them often.' } ] },
+    ],
+  },
+};
+for (const more of [MORE_TALK, MORE_TALK_2]) for (const id in more) {
+  const n = NPCS[id], m = more[id];
   if (m.convos) n.convos = [...(n.convos || []), ...m.convos];
   if (m.quiz) n.quiz.bank.push(...m.quiz);
   if (m.newQuiz) n.quiz = m.newQuiz;
@@ -1327,8 +1809,12 @@ class Game {
     if (n.quiz && (!n.convos || roll < (n.quiz.chance ?? 1))) {
       const Q = n.quiz.bank[(k + this.seed + this.day) % n.quiz.bank.length], ans = Q.options[Q.answer];
       const first = n.quiz.firstRight && !this.flags.includes('quiz:' + npcId);   // a one-time reward for the first right answer
-      return { line: Q.q, quiz: true, choices: [...Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer,
-        fx: i === Q.answer ? (first ? n.quiz.firstRight : n.quiz.right) : n.quiz.wrong, reply: i === Q.answer ? (first ? n.quiz.firstRightReply : n.quiz.rightReply) : n.quiz.wrongReply(ans) })), ...this.openOffers(n)] };
+      const answers = Q.options.map((o, i) => ({ id: 'a' + i, label: o, correct: i === Q.answer,
+        fx: i === Q.answer ? (first ? n.quiz.firstRight : n.quiz.right) : n.quiz.wrong, reply: i === Q.answer ? (first ? n.quiz.firstRightReply : n.quiz.rightReply) : n.quiz.wrongReply(ans) }));
+      // Shuffle the answers for this visit (fixed while you look, different next time), so you learn the answer, not its position.
+      let h = hashText('order:' + npcId + ':' + this.seed + ':' + this.day + ':' + k);
+      for (let i = answers.length - 1; i > 0; i--) { const j = h % (i + 1); h = Math.floor(h / (i + 1)) + 7 * i; [answers[i], answers[j]] = [answers[j], answers[i]]; }
+      return { line: Q.q, quiz: true, choices: [...answers, ...this.openOffers(n)] };
     }
     const convo = n.convos[(k + this.seed) % n.convos.length];   // each semester starts somewhere different
     const offers = this.openOffers(n);

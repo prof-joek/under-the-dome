@@ -1022,7 +1022,55 @@ class World {
   setGameDay(on) {
     on = !!on; if (on === this.gameDay) return;
     this.gameDay = on; this.walkers = []; this.spawnWalkers();
+    this.planes = []; this.nextFlyby = on ? 2 : Infinity;   // the first flyover comes right away, so Saturday is hard to miss
   }
+  // Game day: two small planes cross the sky in formation, towing GAME DAY and GO IRISH banners.
+  updatePlanes(dt) {
+    if (!this.gameDay) { this.planes = []; return; }
+    this.planes = (this.planes || []).filter(p => p.x - (p.len + 22) * 2 < this.W + 20);
+    for (const p of this.planes) { p.x += p.v * dt; p.y -= p.v * .08 * dt; }
+    if ((this.nextFlyby -= dt) <= 0 && !this.planes.length && !this.noFlyby) {
+      const y = 22 + Math.random() * Math.max(10, this.H * .14);
+      for (const [i, text] of ['GAME DAY', 'GO IRISH'].entries()) {
+        const len = text.length * 4 + 8;
+        this.planes.push({ text, x: -20 - i * (len + 34) * 2, y: y + i * 26, v: 40, len, seed: i * 2.3 });
+      }
+      this.nextFlyby = 30 + Math.random() * 20;
+    }
+  }
+  drawPlanes(ctx) {
+    const K = 2;   // everything about the flyover is drawn at double size, so it reads from far away
+    for (const p of this.planes || []) {
+      const X = Math.round(p.x), Y = Math.round(p.y), t = this.time;
+      const px = (dx, dy, w, h) => ctx.fillRect(X + dx * K, Y + dy * K, w * K, h * K);
+      // the plane, flying right: body, nose, tail fin, wings, a spinning propeller
+      ctx.fillStyle = '#e9e4d6'; px(-13, -1, 13, 3); px(0, 0, 2, 1);
+      ctx.fillStyle = '#c8442f'; px(-13, -4, 2, 3); px(-6, -1, 1, 3);
+      ctx.fillStyle = '#9aa1ad'; px(-8, 1, 5, 1); px(-7, -2, 4, 1);
+      ctx.fillStyle = '#2b2f3a'; px(-13, 2, 13, 1); px(-3, -1, 1, 1);
+      if (Math.floor(t * 30) % 2) { ctx.fillStyle = 'rgba(220,220,220,.8)'; px(2, -2, 1, 5); }
+      // the tow line and the banner, rippling as it goes
+      const H = 9, bx = -13 - 8 - p.len, by = -4;
+      ctx.fillStyle = 'rgba(40,40,48,.7)'; for (let k = 0; k < 8; k++) px(-14 - k, Math.round(k * .25), 1, 1);
+      const wave = c => Math.round(Math.sin(t * 7 - c * .45 + p.seed) * (c < 2 ? 0 : 1.2));
+      for (let c = 0; c < p.len; c++) {
+        const oy = wave(c), edge = c === 0 || c === p.len - 1;
+        ctx.fillStyle = edge ? '#e2b52a' : '#0c2340'; px(bx + c, by + oy, 1, H);
+        ctx.fillStyle = '#e2b52a'; px(bx + c, by + oy, 1, 1); px(bx + c, by + oy + H - 1, 1, 1);
+      }
+      let gx = bx + 4;
+      ctx.fillStyle = '#f2c230';
+      for (const ch of p.text) {
+        if (ch === ' ') { gx += 3; continue; }
+        const g = PIX_FONT[ch] || PIX_FONT['?'];
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r][c] === '1') px(gx + c, by + 2 + r + wave(gx + c - bx), 1, 1);
+        gx += 4;
+      }
+      // its shadow, far below on the grass
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; px(-13, 40, 15, 1); px(bx, 41, p.len, 1);
+    }
+  }
+
   spawnWalkers() {
     const names = Object.keys(PATH_NODES), rnd = (() => { let s = 9; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
     const gd = this.gameDay, GREENS = [0x1f7a3a, 0x2f8f3e, 0x23864a, 0x0f6a34];
@@ -1231,6 +1279,7 @@ class World {
 
   // ---------- per-frame update (movement only; no game rules here) ----------
   update(dt, input, frozen) {
+    this.updatePlanes(dt);
     this.time += dt;
     const p = this.player;
     let mx = 0, my = 0;
@@ -1356,6 +1405,7 @@ class World {
       ctx.globalAlpha = 1;
     }
     this.drawSkyLife(ctx, W, H);
+    if (game && !game.isNight) this.drawPlanes(ctx);
     for (const q of this.particles) { const [sx, sy] = this.toScreen(q.x, q.y); ctx.globalAlpha = clamp(q.life * 1.6, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(Math.round(sx), Math.round(sy - q.z), 1, 1); }
     ctx.globalAlpha = 1;
 
