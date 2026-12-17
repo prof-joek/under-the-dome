@@ -209,6 +209,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .offer .ol{font-weight:700;font-size:14px}.offer .om{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:#3a3d45}.offer .om .op{color:#2e7d32;font-weight:700}
 .offer .on{font-size:12.5px;color:#7a4b00}.offer .pinb{align-self:flex-start;margin-top:2px}.offer .pinb.on{background:var(--gold);color:#15171c}
 .omore{font-size:13px;opacity:.85;margin-top:8px}
+.when{font:700 13px/1 var(--body);text-transform:none;letter-spacing:0;background:var(--gold);color:#15171c;padding:3px 8px;border-radius:3px;vertical-align:middle;margin-left:6px;white-space:nowrap}
 .fx .tm{background:#15171c;color:#fff}.fx .tm.free{background:#e7eef9;color:#0c2340}.fx .pr{background:#e7eef9;color:#0c2340}
 .act .sched .pix{font:700 12.5px/1 var(--body);text-transform:none;letter-spacing:0;color:#55585f;min-width:0}
 .act .tagrow{display:flex;flex-wrap:wrap;gap:4px}.act .tg{font:700 11.5px/1.2 var(--body);background:#e7eef9;color:#0c2340;border-radius:2px;padding:2px 6px}.act .tg.ai{background:#efe3ff;color:#4a1d8a}.act .tg.att{background:#e3f3e6;color:#1d5c2a}
@@ -712,7 +713,7 @@ function showReport() {
   const total = Object.fromEntries(DL.STATS.map(k => [k, R.after[k] - R.before[k]]).filter(([, v]) => v));
   const nights = game.day - R.from;
   $('panelBody').innerHTML = `<h2>${nights > 1 ? `${nights} nights later` : 'Good morning'}</h2>
-    <div class="sub">Day ${game.day} · ${game.weekday}. Here\u2019s what happened ${nights > 1 ? 'while you were away' : 'overnight'}:</div>
+    <div class="sub">Day ${game.day}, ${game.weekday}. Here\u2019s what happened ${nights > 1 ? 'while you were away' : 'overnight'}:</div>
     <ul class="night">${R.entries.map(e => `<li class="${NIGHT_KIND[e.kind] || ''}"><span>${esc(e.text)}</span>${Object.keys(e.fx || {}).length ? fxChips(e.fx) : ''}</li>`).join('')}</ul>
     <div class="nighttotal"><b>Overnight total</b>${fxChips(total)}</div>
     <div class="acts"><button class="act" data-close id="startDay"><b>Start day ${game.day}</b></button></div>`;
@@ -730,13 +731,13 @@ function openPlace(id) {
   const P = DL.PLACES[id];
   open = { type: 'place', id };
   const fi = [...$('panelBody').querySelectorAll('.act')].indexOf(document.activeElement);
-  $('panelBody').innerHTML = `<h2>${esc(P.name)}</h2><div class="sub">${esc(P.blurb)} · ${game.slotName}</div><div class="acts">` + game.actionsAt(id).map(a => {
+  $('panelBody').innerHTML = `<h2>${esc(P.name)} <span class="when">${game.slotName}</span></h2><div class="sub">${esc(P.blurb)}</div><div class="acts">` + game.actionsAt(id).map(a => {
     const why = game.blocked(id, a);
     const C = a.signup && DL.COMMITMENTS[a.signup], T = a.trip && DL.TRIPS[a.trip];
     const P = a.project && DL.PROJECTS[a.project], J = a.job && DL.JOBS[a.job];
     const info = J ? `<span class="note2">${esc(J.rhythm)}, for ${J.days} days from tomorrow</span><div class="sched"><span class="pix">Each shift</span>${fxChips(J.daily)}</div>`
       : C ? (a.price ? `<div class="sched"><span class="pix">Now</span>${fxChips({ money: -a.price })}</div>` : '') + rhythmHTML(C) + (C.injuryChance ? `<span class="note2">${Math.round(C.injuryChance * 100)}% injury risk each practice</span>` : '')
-      : T ? `<span class="note2">${T.days} days away${game.tripConflict(a.trip) ? ` · ${game.tripConflict(a.trip).name} falls during it!` : ''}</span>${fxChips(T.fx)}`
+      : T ? `<span class="note2">${T.days} days away.${game.tripConflict(a.trip) ? ` The ${game.tripConflict(a.trip).name.toLowerCase()} falls during it!` : ''}</span>${fxChips(T.fx)}`
       : P ? `<span class="note2">${esc(P.rhythm)}</span><div class="sched"><span class="pix">Each day</span>${fxChips(P.daily)}</div><div class="sched"><span class="pix">Day ${P.days}</span>${fxChips(P.finale)}</div>`
       : fxChips(game.preview(a), timeBadge(a) + prepBadge(a.key)) + tagsHTML(a.key) + (game.repeated(a) ? `<span class="note2">Again today: half the good effects</span>` : '') + (a.note && !why ? `<span class="note2">${esc(a.note)}</span>` : '');
     const price = '';

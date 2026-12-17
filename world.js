@@ -643,7 +643,9 @@ const QUAD = [500, 330];
 const LANDMARKS = [];
 const TAXI_PARK = [906, 434];
 // Where people wait outside a building: off to the sides, never in the walkway to the door.
-const SPOT_OFFSETS = [[-26, 8], [26, 8], [-42, 14], [42, 14], [-30, 26], [30, 26]];
+const SPOT_OFFSETS = [[-26, 8], [26, 8], [-46, 16], [46, 16], [-30, 30], [30, 30]];
+// Mendoza and Mendoza 101 are neighbors: Mendoza's people stand to the west of its door, Mendoza 101's to the east, so the two groups never crowd.
+const SPOT_OFFSETS_AT = { mendoza: [[-26, 8], [-50, 14], [-30, 30], [14, 12], [-58, 30], [-6, 34]], m101: [[24, 8], [46, 16], [28, 30], [50, 34], [8, 32]] };
 
 // =====================================================================
 // THE WORLD: ground, scenery, actors, camera, lighting
@@ -1098,8 +1100,8 @@ class World {
   // ---------- spots: where the systems layer says people are ----------
   spotPos(spot, index) {
     if (spot === 'quad') { const a = index * 2.1; return [QUAD[0] + Math.cos(a) * 28, QUAD[1] + 18 + Math.sin(a) * 10]; }
-    const b = BUILDINGS.find(b => b.place === spot), o = SPOT_OFFSETS[index % SPOT_OFFSETS.length];
-    let x = b.door[0] + o[0], y = b.door[1] + o[1] + Math.floor(index / SPOT_OFFSETS.length) * 12;
+    const b = BUILDINGS.find(b => b.place === spot), OFF = SPOT_OFFSETS_AT[spot] || SPOT_OFFSETS, o = OFF[index % OFF.length];
+    let x = b.door[0] + o[0], y = b.door[1] + o[1] + Math.floor(index / OFF.length) * 14;
     // never inside a wall, a tree or a lamp: step outward until the spot is open
     for (let r = 0; r < 40 && !this.walkable(x, y); r += 3) { y += 3; if (!this.walkable(x, y)) x += (o[0] >= 0 ? 3 : -3); }
     return [x, y];
@@ -1144,7 +1146,7 @@ class World {
         else {
           // the first spot near the door that nobody is already standing on
           let idx = 0, pos;
-          do { pos = this.spotPos(p.spot, idx++); } while (idx < 20 && Object.values(this.actors).some(o => !o.roam && Math.hypot(o.x - pos[0], o.y - pos[1]) < 12));
+          do { pos = this.spotPos(p.spot, idx++); } while (idx < 20 && Object.values(this.actors).some(o => !o.roam && Math.hypot(o.x - pos[0], o.y - pos[1]) < 20));
           [x, y] = pos;
         }
         const base = LOOKS[p.id] || LOOKS.roommate, look = group ? { ...base, skin: AVATAR_OPTIONS.skin[(m.i * 3 + 2) % 4], hair: AVATAR_OPTIONS.hair[m.i % 2 ? 0 : 1] } : base;
