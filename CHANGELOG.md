@@ -2,6 +2,14 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.30 · Home costs Grades; fun is harder to come by
+
+_2026-12-17 23:40_
+
+- **Changed:** The trip home is smaller and you fall behind in class: +30 Health, +25 Happiness, +8 Social, $20 and −12 Grades (was +45, +40, +15, $30 and no Grades cost).
+- **Changed:** Inviting your family to a home game gives more: +40 Happiness, +35 Social, +25 Health and +25 Energy for $80. It rewards players who earn money early.
+- **Changed:** Happiness and Social are harder to gain: every activity and late night gives 20% less of both (one number, FUN_SCALE), and everyday chats give a little less too.
+
 ## v1.29 · Weekdays, family and hidden invitations
 
 _2026-12-17 23:10_

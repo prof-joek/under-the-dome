@@ -765,7 +765,7 @@ test('Academic Honors at 93+, separate from Golden Dome', () => {
 
 test('the Basilica has choir rehearsal for a Happiness lift', () => {
   const g = new Game({ randomEvents: false, seed: 1 }); g.slot = 1; const h = g.student.stats.happiness;
-  assert.ok(g.act('basilica', 'choir').ok); assert.ok(g.student.stats.happiness >= h + 8);
+  assert.ok(g.act('basilica', 'choir').ok); assert.ok(g.student.stats.happiness >= h + 6);
 });
 
 test('legends are free and never count toward the 3-chat limit', () => {
@@ -814,7 +814,7 @@ test('nothing drops overnight while you are away on a trip', () => {
   for (const id of ['chicago', 'home']) {
     const g = new Game({ randomEvents: false, seed: 8 }); g.student.stats = { energy: 60, happiness: 30, health: 40, money: 60, social: 30, grades: 50 };
     assert.ok(g.act('taxi', id).ok); assert.strictEqual(g.day, 1 + DL.TRIPS[id].days);
-    assert.strictEqual(g.student.stats.grades, 50, id + ': Grades hold');
+    assert.strictEqual(g.student.stats.grades, 50 + (DL.TRIPS[id].fx.grades || 0), id + ': Grades move only by what the trip itself costs');
     assert.ok(g.student.stats.happiness >= 30 + DL.TRIPS[id].fx.happiness, id + ': the whole lift is kept');
     assert.ok(!g.log.some(e => e.kind === 'drift'), 'no nightly drop on the road');
   }

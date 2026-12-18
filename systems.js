@@ -112,7 +112,7 @@ const PLACES = {
     actions: [
       { id: 'chicago', label: 'Trip to Chicago', trip: 'chicago' },
       { id: 'home', label: 'Visit family back home', trip: 'home' },
-      { id: 'family', label: 'Invite your family to a home game', weekdays: ['Friday', 'Saturday'], daily: true, fx: { money: -80, happiness: 35, social: 30, health: 20, energy: 20 }, note: 'Fridays and Saturdays only. Flights, tickets and dinner are on you.' },
+      { id: 'family', label: 'Invite your family to a home game', weekdays: ['Friday', 'Saturday'], daily: true, fx: { money: -80, happiness: 40, social: 35, health: 25, energy: 25 }, note: 'Fridays and Saturdays only. Flights, tickets and dinner are on you.' },
     ] },
 };
 
@@ -122,7 +122,7 @@ const TRIPS = {
   chicago: { name: 'Chicago', place: 'Chicago', days: 2, drift: false, fx: { happiness: 40, social: 30, health: 8, energy: 10, money: -40, grades: 0 }, text: 'Deep dish, the Bean and a night on the river walk.' },
   // excused: a school trip. Each day away counts as a day of class and of exam study.
   consulting: { name: 'an impact consulting project', place: 'the field with your consulting client', days: 5, drift: false, once: true, excused: true, fx: { grades: 30, social: 24, happiness: 20, money: 15, energy: -6, health: -2 }, text: 'Five days with a client: long days, work that matters, new friends, and travel and meals covered.' },
-  home:    { name: 'home', place: 'your hometown', days: 3, drift: false, fx: { health: 45, happiness: 40, social: 15, energy: 45, money: 30 }, text: 'Three days of home cooking, your own bed and the people who know you best. Your parents slip you some cash, but campus moves on without you.' },
+  home:    { name: 'home', place: 'your hometown', days: 3, drift: false, fx: { health: 30, happiness: 25, social: 8, energy: 45, money: 20, grades: -12 }, text: 'Three days of home cooking, your own bed and the people who know you best. Your parents slip you some cash, but campus moves on without you and you fall behind in class.' },
 };
 
 // Sleep: chosen each night, wherever you are.
@@ -1520,7 +1520,9 @@ const INTERNSHIP = { shifts: 5, finale: { money: 25, social: 10, happiness: 12 }
 // on the choice: an offer like a stats session with Prof. Waddell (actions: 1) takes a time slot.
 const TALK_RULE = { usesSlot: false, freePerDay: 1, maxPerDay: 3, cost: { energy: -5 } };
 // Chats are small: the reward of an everyday chat or quiz answer is scaled by this.
-const CHAT_SCALE = 0.09;
+const CHAT_SCALE = 0.08;
+// Happiness and Social from activities and late nights are multiplied by this.
+const FUN_SCALE = 0.8;
 // Rare people's chats are bigger than everyday ones, but not free gifts either (legendary ones stay at full size).
 const RARE_CHAT_SCALE = 0.2;
 // Meeting someone for the first time this semester is worth a little extra.
@@ -2801,6 +2803,10 @@ class Game {
 
 // Positive numbers shrink by the variety factor; costs stay.
 function halveGood(fx) { const out = {}; for (const k in fx) out[k] = fx[k] > 0 ? Math.round(fx[k] * VARIETY.repeatFactor) : fx[k]; return out; }
+// Fun is scaled down a little: every activity's Happiness and Social gain is multiplied by FUN_SCALE
+// (the family home game and trips keep their full size). One number makes the whole game easier or harder.
+for (const pid in PLACES) for (const a of PLACES[pid].actions) if (a.fx && !(pid === 'taxi')) for (const k of ['happiness', 'social']) if (a.fx[k] > 0) a.fx[k] = Math.max(1, Math.round(a.fx[k] * FUN_SCALE));
+for (const p of SLEEP) for (const k of ['happiness', 'social']) if (p.fx[k] > 0) p.fx[k] = Math.max(1, Math.round(p.fx[k] * FUN_SCALE));
 // Give every activity a 'place.action' key.
 for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.' + a.id;
 
@@ -2831,6 +2837,6 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
   counted(Game.prototype, 'choosePrompt', function (cid) { const c = this.prompt && this.prompt.choices.find(c => c.id === cid); return !!c && !!c.actions; });
   counted(Commitment.prototype, 'nightly');
   const en = Game.prototype.endNight; Game.prototype.endNight = function (...a) { const was = this.student.counting; this.student.counting = false; try { return en.apply(this, a); } finally { this.student.counting = was; } }; }
-const DomerLife = { MASS_INVITE, STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
+const DomerLife = { FUN_SCALE, MASS_INVITE, STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
 if (typeof module !== 'undefined' && module.exports) module.exports = DomerLife;
 else window.DomerLife = DomerLife;

@@ -1280,6 +1280,10 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.30', when: '2026-12-17 23:40', title: 'Home costs Grades; fun is harder to come by', items: [
+    ['tune', 'The trip home is smaller and you fall behind in class: +30 Health, +25 Happiness, +8 Social, $20 and \u221212 Grades (was +45, +40, +15, $30 and no Grades cost).'],
+    ['tune', 'Inviting your family to a home game gives more: +40 Happiness, +35 Social, +25 Health and +25 Energy for $80. It rewards players who earn money early.'],
+    ['tune', 'Happiness and Social are harder to gain: every activity and late night gives 20% less of both (one number, FUN_SCALE), and everyday chats give a little less too.'] ] },
   { v: '1.29', when: '2026-12-17 23:10', title: 'Weekdays, family and hidden invitations', items: [
     ['new', 'Taxi stand: invite your family to a home game. Fridays and Saturdays only, $80, and a large lift to Energy, Happiness, Health and Social. It is also a new bucket-list item (34 in all).'],
     ['new', 'Hidden: make both Father Bob and Father Pete happy and they invite you to Sunday Mass, which then gives +10 Happiness, +8 Social and +4 Health on top.'],
