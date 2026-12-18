@@ -42,7 +42,7 @@ const PLACES = {
       { id: 'study', label: 'Study alone', fx: { grades: 4, energy: -9, happiness: -2 } },
       { id: 'group', label: 'Group study with friends', fx: { grades: 3, social: 8, happiness: 3, energy: -9 } },
       // Cramming takes the rest of your day. fx is what one action's worth gives (in the evening); each earlier action adds perAction.
-      { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -2 }, perAction: { grades: 5, social: 3, energy: -10, health: -1 } },
+      { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day, with no time left for fun or a meal. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -2 }, perAction: { grades: 5, social: 3, energy: -10, health: -1 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
     actions: [
@@ -1830,8 +1830,8 @@ const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for 
 
 // Low bars drag other bars down with them (checked every night).
 const STRESS_RULES = [
-  { stat: 'happiness', below: 25, fx: { health: -5, social: -2, grades: -2 }, text: 'Stress is wearing you down.' },
-  { stat: 'health', below: 25, fx: { grades: -4, energy: -8, happiness: -3 }, text: 'Feeling sick, you fall behind.' },
+  { stat: 'happiness', below: 25, fx: { health: -5, social: -2, grades: -2 }, text: 'Happiness is under 25. Stress is wearing you down, and your grades slip.' },
+  { stat: 'health', below: 25, fx: { grades: -4, energy: -8, happiness: -3 }, text: 'Health is under 25. Feeling sick, you fall behind in class.' },
   { stat: 'social', below: 20, fx: { happiness: -6, health: -2 }, text: 'You feel lonely.' },
   { stat: 'money', below: 15, fx: { happiness: -5, health: -2 }, text: 'Money worries keep you up at night.' },
 ];
@@ -2527,20 +2527,29 @@ class Game {
     return n ? `${n} action${n > 1 ? 's' : ''} \u00b7 ${nrg(e)} \u00b7 ${this.isNight ? 'tomorrow' : at(n)}` : `0 actions \u00b7 ${nrg(e)} \u00b7 now`;
   }
   // The one warning worth acting on before tonight: which bar will cross a stress line, and what would fix it now.
+  // What will drop tonight, and why. Works after the day is over too (a full-day cram ends the day),
+  // so the sleep screen can still warn. Also warns when a low bar will cost Grades overnight.
   nightWarning() {
-    if (this.over || this.isNight) return null;
+    if (this.over) return null;
     const need = this.needs(), missed = Object.keys(NEEDS).filter(k => !need[k]);
-    if (!missed.length) return null;
     const drop = k => k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;
-    const k = missed.reduce((a, b) => this.student.stats[b] - drop(b) < this.student.stats[a] - drop(a) ? b : a);   // the bar that would end up lowest
+    // the bars as they will stand before the stress rules run tonight
+    const after = { ...this.student.stats }; for (const k of missed) after[k] -= drop(k);
+    const stress = STRESS_RULES.filter(r => r.fx.grades && after[r.stat] < r.below);
+    const gradeLoss = stress.reduce((n, r) => n - r.fx.grades, 0) + (missed.includes('grades') ? NEGLECT.grades : 0);
+    const why = stress.length ? ` ${stress.map(r => STAT_LABEL[r.stat]).join(' and ')} will be under 25, which costs ${stress.reduce((n, r) => n - r.fx.grades, 0)} Grades tonight.` : '';
+    if (!missed.length) return stress.length ? { stat: stress[0].stat, missed, gradeLoss, text: `Even though you studied:${why}` } : null;
+    const k = missed.reduce((a, b) => after[b] < after[a] ? b : a);   // the bar that would end up lowest
     let fix = null;
-    if (this.freeActions() > 0) for (const pid in PLACES) for (const a of this.actionsAt(pid)) {
+    if (!this.isNight && this.freeActions() > 0) for (const pid in PLACES) for (const a of this.actionsAt(pid)) {
       if (a.signup || a.trip || a.job || a.project || this.blocked(pid, a)) continue;
       const v = this.preview(a)[k] || 0, ok = k === 'grades' ? ACADEMIC.includes(a.key) : v >= NEEDS[k].min;
       if (ok && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
     }
     const tail = fix ? ` ${fix.label} (${fix.place}) would prevent it.` : k === 'health' ? ' An early night (9 hours) would still prevent it.' : ' No time left today to prevent it.';
-    return { stat: k, missed, text: `${NEEDS[k].miss.replace(/ today\.$/, ' yet today')}: ${STAT_LABEL[k]} will drop ${drop(k)} tonight.${tail}` };
+    const others = missed.filter(m => m !== k).map(m => STAT_LABEL[m]);
+    const also = others.length ? ` ${others.join(' and ')} will drop too.` : '';
+    return { stat: k, missed, gradeLoss, text: `${NEEDS[k].miss.replace(/ today\.$/, this.isNight ? ' today' : ' yet today')}: ${STAT_LABEL[k]} will drop ${drop(k)} tonight.${also}${why}${tail}` };
   }
   // Tags for an activity button: what it counts toward.
   studyTags(key) {

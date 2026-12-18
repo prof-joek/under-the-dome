@@ -2,6 +2,14 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.26 · Why Grades dropped
+
+_2026-12-17 21:15_
+
+- **Bug fixed:** Grades could drop overnight even on a day you studied, with no warning. The cause: a full-day cram leaves no time for fun or a meal, so Happiness and Health each drop 25, and when either falls under 25 the stress rules take 2 and 4 Grades. The night warning disappeared as soon as the day ended, which a full-day cram does at once. It now shows at night too, and says how many Grades a low bar will cost.
+- **Changed:** The overnight messages name the cause: “Health is under 25”, “Happiness is under 25”. The cram button says it leaves no time for fun or a meal.
+- **Bug fixed:** The camera, Diary, Guide and Menu buttons overlapped the clock when it grew extra lines for a job or a project. They now always sit just under it.
+
 ## v1.25 · Quiet start
 
 _2026-12-17 12:10_
