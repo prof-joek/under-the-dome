@@ -548,7 +548,7 @@ Here is an idea that separates a quick script from a well-designed system: **kee
 
 All the numbers that define the game live in one place, as data:
 
-> **A note on the nightly drop.** The small game in this guide makes some bars drop a little every night (`NIGHTLY_DRIFT`). That's the simplest rule to code, so it's the right place to start. The real *Under the Dome* began that way too, then replaced it with a smarter rule: a bar only drops if you neglected it that day. Chapter 18 tells that story, and Appendix D asks you to build it yourself.
+> **A note on the nightly drop.** The small game in this guide makes some bars drop a little every night (`NIGHTLY_DRIFT`). That's the simplest rule to code, so it's the right place to start. The real *Under the Dome* uses the same rule today: every bar except Energy drops 5 each night. For a while it tried a cleverer rule, where a bar only dropped if you neglected it that day, and then went back. Chapter 18 tells that story, and Appendix D asks you to build the cleverer rule yourself.
 
 ```python
 START = {"energy": 70, "happiness": 50, "grades": 60, "money": 50}
@@ -799,6 +799,8 @@ if social_gained_today < 5:
 ```
 
 The first version of this rule made the game far too easy: penalties fired on only 2 to 24% of nights. Counting where the "gains" came from showed why. Sleeping and small talk were quietly counting as time with people. The fix was to count only real activities. After retuning, the right players struggled: a careful planner had a close call in **0%** of semesters (it had been 20%), while a player who only studied and patched bars at the last minute survived just **15%** of the time (it had been 42%). The new rule punishes neglect rather than everyone, and every drop now comes with a reason the player can name.
+
+Then the rule was played by real people, and it was removed. The numbers were fine, but it felt like being punished: one missed meal cost 25 Health at once, and players said they hated it. The game went back to the simple rule, with one change: **every bar except Energy drops 5 each night, and nothing drops on the last night**, so the bars at the end of Day 14 are the bars on the report. The lesson is that a simulation can tell you a rule is balanced, but only players can tell you if it is fun. Both tests count.
 
 Two lessons. A rule the player can explain is better than a rule that is merely balanced. And a new rule is never right the first time: you find out by measuring.
 
