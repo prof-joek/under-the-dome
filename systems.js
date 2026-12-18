@@ -1630,9 +1630,9 @@ const PROJECTS = {
 const RESCUES = {
   money: { text: 'Broke! A hallmate offers you a paid shift helping a professor move offices. You take it: $30 now, and it costs you your whole Saturday.', fx: { money: 30 }, costsSaturday: true,
     dayText: 'Your Saturday is gone: you spend all of it carrying boxes across God Quad, as promised.', dayFx: { energy: -15, health: -2 } },
-  social: { text: 'Lonely, you settle in to study alone again, and your RA knocks. She drags you to the hall movie night. You lose the study session, but you find your people.', fx: { social: 15, happiness: 4, grades: -4 } },
+  social: { text: 'Lonely, you settle in to study alone again, and your RA knocks. She drags you to the hall movie night. You lose a night of sleep to it, but you find your people.', fx: { social: 15, happiness: 4, energy: -8 } },
   happiness: { text: 'Burnout hits hard. Your section shows up with ice cream and a terrible movie and refuses to leave. You lose tomorrow morning, but you feel human again.', fx: { happiness: 15, social: 3, energy: -10 } },
-  health: { text: 'You end up at the health center. A nurse sends you to bed with soup and strict orders. Rest costs you a day of grades, but you\u2019re back on your feet.', fx: { health: 30, grades: -5, energy: 20 } },
+  health: { text: 'You end up at the health center. A nurse sends you to bed with soup and strict orders. It takes the fun out of your week, but you\u2019re back on your feet.', fx: { health: 30, energy: 20, happiness: -4 } },
   grades: { text: 'Academic warning. Your advisor sets up an emergency study plan and a tutor. It\u2019s humbling, but it works.', fx: { grades: 20, happiness: -6, energy: -10 } }
 };
 
@@ -1645,7 +1645,7 @@ const ITEMS = {
 
 // The bucket list: checked after every command. Each one you complete gives a small boost.
 const BUCKET_REWARD = { happiness: 1 };
-// The bucket list: 20 things a Domer does. Roughly: game day, faith and traditions, campus life, people and moments, school.
+// The bucket list: 21 things a Domer does. Roughly: game day, faith and traditions, campus life, people and moments, school.
 const BUCKET = [
   // game day
   { id: 'game', text: 'Go to a home football game', test: g => g.games.length > 0 },
@@ -1666,6 +1666,7 @@ const BUCKET = [
   // people and moments
   { id: 'legend', text: 'Meet a legend: Rockne, the Gipper, Father Sorin or Joe Montana', test: g => ['rockne', 'gipper', 'sorin', 'montana'].some(id => g.metEver.includes(id)) },
   { id: 'people', text: 'Talk to 15 different people', test: g => g.metEver.length >= 15 },
+  { id: 'hearts', text: 'Make 20 different people happy', test: g => g.madeHappy.length >= 20 },
   { id: 'quiz', text: 'Answer Prof. Battalio\u2019s question correctly', test: g => g.flags.includes('quiz:battalio') },
   { id: 'chicago', text: 'Take a trip to Chicago', test: g => g.trips.includes('chicago') },
   { id: 'tour', text: 'Lead a campus tour for visiting families', test: g => g.did('dome.tourguide') },
@@ -1784,7 +1785,7 @@ const NIGHT_EVENTS = [
 
 // Conditions last several nights and hurt a little every night.
 const CONDITIONS = {
-  flu:   { name: 'Flu', nights: 3, daily: { health: -4, energy: -6, grades: -1 } },
+  flu:   { name: 'Flu', nights: 3, daily: { health: -4, energy: -6, happiness: -1 } },
   ankle: { name: 'Sprained ankle', nights: 3, daily: { health: -2, energy: -4 } },
 };
 
@@ -1830,8 +1831,9 @@ const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for 
 
 // Low bars drag other bars down with them (checked every night).
 const STRESS_RULES = [
-  { stat: 'happiness', below: 25, fx: { health: -5, social: -2, grades: -2 }, text: 'Happiness is under 25. Stress is wearing you down, and your grades slip.' },
-  { stat: 'health', below: 25, fx: { grades: -4, energy: -8, happiness: -3 }, text: 'Health is under 25. Feeling sick, you fall behind in class.' },
+  // Grades are never touched here: they move only with studying, class, exams and academic luck.
+  { stat: 'happiness', below: 25, fx: { health: -5, social: -2, energy: -4 }, text: 'Happiness is under 25. Stress is wearing you down.' },
+  { stat: 'health', below: 25, fx: { energy: -10, happiness: -4 }, text: 'Health is under 25. Feeling run down, you wake up tired.' },
   { stat: 'social', below: 20, fx: { happiness: -6, health: -2 }, text: 'You feel lonely.' },
   { stat: 'money', below: 15, fx: { happiness: -5, health: -2 }, text: 'Money worries keep you up at night.' },
 ];
@@ -1957,6 +1959,7 @@ class Game {
     this.dorm = save.dorm || 'keenan';
     this.metCount = save.metCount || {};   // how many times you've talked to each NPC
     this.metEver = save.metEver || [];     // everyone you've ever talked to
+    this.madeHappy = save.madeHappy || []; // everyone you've had a good interaction with (the big heart)
     this.today = save.today || [];
     this.chatsToday = save.chatsToday || 0;
     this.studiedToday = save.studiedToday || 0;
@@ -2365,6 +2368,7 @@ class Game {
     this.write(`${speaker}: \u201c${choice.reply}\u201d${firstTime ? ' (First time meeting!)' : ''}`, got, npc.rare ? 'rare' : answered ? (choice.correct ? 'right' : 'wrong') : '');
     // a positive interaction: a right answer, or (not a quiz) you came away with something
     const positive = answered ? !!choice.correct : Object.values(got).some(v => v > 0) || !!(choice.grant || choice.job || choice.signup || choice.project);
+    if (positive && !this.madeHappy.includes(npcId)) this.madeHappy.push(npcId);
     if (choice.academic) { this.studied(choice.key || npcId + '.' + choice.id); this.studiedToday++; }
     if (choice.project) this.startProject(choice.project);
     if (choice.job) { this.job = { id: choice.job, startDay: this.day + 1 }; this.write(`Hired: ${JOBS[choice.job].name}. ${JOBS[choice.job].rhythm}, for ${JOBS[choice.job].days} days, starting tomorrow.`, {}, 'event'); }
@@ -2535,7 +2539,7 @@ class Game {
     const drop = k => k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;
     // the bars as they will stand before the stress rules run tonight
     const after = { ...this.student.stats }; for (const k of missed) after[k] -= drop(k);
-    const stress = STRESS_RULES.filter(r => r.fx.grades && after[r.stat] < r.below);
+    const stress = STRESS_RULES.filter(r => r.fx.grades && after[r.stat] < r.below);   // (none touch Grades now; kept so a future rule that does is still announced)
     const gradeLoss = stress.reduce((n, r) => n - r.fx.grades, 0) + (missed.includes('grades') ? NEGLECT.grades : 0);
     const why = stress.length ? ` ${stress.map(r => STAT_LABEL[r.stat]).join(' and ')} will be under 25, which costs ${stress.reduce((n, r) => n - r.fx.grades, 0)} Grades tonight.` : '';
     if (!missed.length) return stress.length ? { stat: stress[0].stat, missed, gradeLoss, text: `Even though you studied:${why}` } : null;
@@ -2779,7 +2783,7 @@ class Game {
       prompt: this.prompt && JSON.parse(JSON.stringify(this.prompt)), echoes: this.echoes.map(e => ({ ...e })), internShifts: [...this.internShifts], blessedUntil: this.blessedUntil, gained: { ...this.student.gained },
       rareSeen: [...this.rareSeen], trips: [...this.trips], items: [...this.items], games: [...this.games], snowDay: this.snowDay,
       conditions: this.conditions.map(c => ({ ...c })), job: this.job && { ...this.job }, project: this.project && { ...this.project }, rescued: [...this.rescued], lostDay: this.lostDay, lastPlace: this.lastPlace, academicToday: this.academicToday, studyCount: this.studyCount, exams: [...this.exams],
-      dorm: this.dorm, metCount: { ...this.metCount }, metEver: [...this.metEver], doneList: [...this.doneList], today: [...this.today], chatsToday: this.chatsToday, studiedToday: this.studiedToday, classLog: [...this.classLog], flags: [...this.flags], bucketDone: [...this.bucketDone], over: this.over, overReason: this.overReason, zeroStat: this.zeroStat,
+      dorm: this.dorm, metCount: { ...this.metCount }, metEver: [...this.metEver], madeHappy: [...this.madeHappy], doneList: [...this.doneList], today: [...this.today], chatsToday: this.chatsToday, studiedToday: this.studiedToday, classLog: [...this.classLog], flags: [...this.flags], bucketDone: [...this.bucketDone], over: this.over, overReason: this.overReason, zeroStat: this.zeroStat,
       history: this.history, log: this.log,
     };
   }

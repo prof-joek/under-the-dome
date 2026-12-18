@@ -2,6 +2,14 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.27 · Grades stand on their own
+
+_2026-12-17 21:35_
+
+- **Changed:** Grades no longer drop because another bar is low. Low Happiness now costs Health, People and Energy; low Health costs Energy and Happiness. The health-center and lonely-night rescues, and the flu, no longer cost Grades. Grades move only with class, studying, exams and academic luck (a pop quiz, a laptop crash, sleeping through a lecture).
+- **New:** Bucket list: Make 20 different people happy. A right answer, or anything you gain from someone, counts once per person. The list now has 21 items.
+- **New:** The balance simulation can play a cramming player and mixed strategies (run with STRAT=1).
+
 ## v1.26 · Why Grades dropped
 
 _2026-12-17 21:15_

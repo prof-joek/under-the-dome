@@ -143,6 +143,22 @@ test('doing the same fun thing twice in a day gives half the good effects', () =
   assert.ok(g.preview(DL.PLACES.library.actions[0]).grades > 0, 'studying is never halved');
 });
 
+test('bucket list: making 20 different people happy (a right answer or something gained) counts once per person', () => {
+  const g = new Game({ randomEvents: false, everyone: true, seed: 3 });
+  assert.ok(DL.BUCKET.some(b => b.id === 'hearts'));
+  g.madeHappy = Array.from({ length: 19 }, (_, i) => 'p' + i); g.checkBucket(); assert.ok(!g.bucketDone.includes('hearts'));
+  g.madeHappy.push('p19'); g.checkBucket(); assert.ok(g.bucketDone.includes('hearts'));
+});
+
+test('Grades never fall because another bar is low', () => {
+  for (const r of DL.STRESS_RULES) assert.ok(!r.fx.grades, r.stat);
+  const g = new Game({ randomEvents: false, seed: 4 });
+  g.act('library', 'study'); g.act('library', 'study');
+  Object.assign(g.student.stats, { happiness: 6, health: 6, social: 60, energy: 60, money: 50 });
+  const before = g.student.stats.grades; g.slot = DL.NIGHT; g.sleep('sleep7');
+  assert.ok(g.student.stats.grades >= before, 'grades ' + before + ' -> ' + g.student.stats.grades);
+});
+
 test('the total score adds grade points and bucket-list points', () => {
   const g = new Game({ randomEvents: false, seed: 6 });
   g.bucketDone = ['candle', 'mass']; g.over = true;
@@ -645,8 +661,8 @@ test('professors and deans take weekends off', () => {
   for (const d of [6, 7]) { g.day = d; for (let s = 0; s < DL.NIGHT; s++) { g.slot = s; g.rollSpawns(); assert.strictEqual(faculty(), 0, `${g.weekday} ${s}`); } }
 });
 
-test('the bucket list has 20 items, including people, Battalio\u2019s quiz, Chicago and a campus tour', () => {
-  assert.strictEqual(DL.BUCKET.length, 20);
+test('the bucket list has 21 items, including people, Battalio\u2019s quiz, Chicago and a campus tour', () => {
+  assert.strictEqual(DL.BUCKET.length, 21);
   const g = new Game({ randomEvents: false, everyone: true, seed: 76 }); g.student.stats.money = 90;
   g.act('dome', 'tourguide'); g.checkBucket(); assert.ok(g.bucketDone.includes('tour'));
   for (const id of ['people', 'quiz', 'chicago']) assert.ok(DL.BUCKET.some(b => b.id === id), id);

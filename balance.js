@@ -5,7 +5,7 @@
 const DL = require('./systems.js');
 const { Game, STATS, PLACES } = DL;
 const TOP = DL.SCORE.ranks[0][0];
-const N = +process.argv[2] || 400, ONLY = process.argv[3];
+const N = +process.argv[2] || 400, ONLY = process.argv[3], STRAT = process.env.STRAT;
 
 function score(s) { let v = 0; for (const k of STATS) { const x = Math.max(1, s[k]); v += k === 'grades' ? 1.6 * Math.log(x) : Math.log(x) + (x < 25 ? -2 : 0); } return v; }
 function after(s, fx) { const t = { ...s }; for (const k in fx || {}) t[k] = Math.max(0, Math.min(100, t[k] + fx[k])); return t; }
@@ -23,6 +23,7 @@ function persona(opts = {}) {
       for (const id of opts.shop || []) { const s = o.find(x => x[1].gives === id); if (s && !g.items.includes(id) && g.student.stats.money + s[1].fx.money >= 25) return [...s, true]; }
       // A bucket hunter grabs any unfinished bucket-list activity while its bars are healthy.
       if (opts.hunt) { const want = {'stadium.game':'game','stadium.tailgate':'tailgate','grotto.candle':'candle','basilica.mass':'mass','dorm.signature':'signature','dorm.observer':'observer','dome.tourguide':'tour'}; const S = g.student.stats; const okb = ['happiness','health','social','money'].every(k => S[k] >= 30) && S.energy >= 20; if (okb) { const h = o.find(x => want[x[0]+'.'+x[1].id] && !g.bucketDone.includes(want[x[0]+'.'+x[1].id]) && !(g.blocked && g.blocked(x[0], x[1]))); if (h) return [...h, true]; } }
+      if (opts.cram && g.slot === 0) { const S = g.student.stats; if (['happiness', 'health', 'social', 'money'].every(k => S[k] >= opts.cram) && S.energy >= 45) { const c = find('cram'); if (c) return c; } }
       if (opts.casual && g.rng.next() < opts.casual) { const free = o.filter(x => !x[1].signup && !x[1].trip && !x[1].gives); return free[Math.floor(g.rng.next() * free.length)] || o[0]; }
       // A grade grinder studies every slot and only fixes a bar once it is nearly empty.
       if (opts.grind) { const S = g.student.stats, panic = ['happiness', 'health', 'money', 'social'].some(k => S[k] < opts.grind) || S.energy < 15; if (!panic) { const acad = o.filter(x => DL.ACADEMIC.includes(x[0] + '.' + x[1].id)); if (acad.length) return acad.reduce((a, b) => ((g.preview(b[1]).grades || 0) > (g.preview(a[1]).grades || 0) ? b : a)); } }
@@ -134,13 +135,29 @@ const PERSONAS = {
   'bucket hunter': persona({ hunt: true, shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
   'bucket hunter + band, fundraiser': persona({ hunt: true, signup: 'band', project: 'fundraiser', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
 };
+const STRATS = {
+  'planner': persona(),
+  'bucket hunter': persona({ hunt: true, shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
+  'crammer (cram when bars >= 40)': persona({ cram: 40 }),
+  'crammer (cram when bars >= 60)': persona({ cram: 60 }),
+  'planner + AI challenge': persona({ signup: 'applyai' }),
+  'planner + AI challenge + UBAC': persona({ signup: ['applyai', 'ubac'] }),
+  'hunter + AI challenge': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
+  'hunter + UBAC': persona({ hunt: true, signup: 'ubac', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
+  'hunter + AI challenge, 4 chats': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6, talks: 4 }),
+  'hunter + AI challenge + cram at 60': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6, cram: 60 }),
+  'hunter, no Chicago, + AI challenge': persona({ hunt: true, signup: 'applyai', shop: ['shirt'] }),
+  'hunter + walk-on': persona({ hunt: true, signup: 'walkon', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
+};
+
 const usage = {}, places = {};
 console.log(`${N} semesters each`);
 console.log('persona'.padEnd(24) + 'survive'.padStart(8) + 'grade'.padStart(7) + '  A-range'.padStart(9) + ' close call'.padStart(11) + '  bedtime energy · final happy/health/money/social · min bar · score');
-for (const name in PERSONAS) { if (ONLY && !name.includes(ONLY)) continue; const why = {};
+const LIST = STRAT ? STRATS : PERSONAS;
+for (const name in LIST) { if (ONLY && !name.includes(ONLY)) continue; const why = {};
   let hon = 0, s = 0, gsum = 0, aR = 0, close = 0, mins = 0, sc = 0, bk = 0, obs = 0, col = 0, pass = 0, top = 0; const fin = {}; STATS.forEach(k => fin[k] = 0);
   for (let seed = 1; seed <= N; seed++) {
-    const r = semester(seed, PERSONAS[name], name === 'planner' ? usage : (places[name] = places[name] || {}));
+    const r = semester(seed, LIST[name], name === 'planner' ? usage : (places[name] = places[name] || {}));
     if (r.survived) { s++; gsum += r.grades; if (r.grades >= 88) aR++; STATS.forEach(k => fin[k] += r.final[k]); }
     if (r.survived && r.grades >= 55) pass++; if (r.honors) hon++; if (r.score.total >= TOP) top++;
     mins += r.minBar; sc += r.score.total; bk += r.bucket; obs += r.observer ? 1 : 0; col += r.collapses; if (r.minBar < 15) close++; if (!r.survived) why[r.reason] = (why[r.reason] || 0) + 1;

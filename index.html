@@ -1163,7 +1163,7 @@ function currentTip() {
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
   if (game.isNight) return { text: 'Only the needs you skipped today drop tonight. More sleep means more Energy tomorrow.' };
   if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
-  if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: 'New: the bucket list (top right) is the biggest way to raise your score. 20 things a Domer does, +25 each. Open it to pick a goal.' };
+  if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: `The bucket list (under your bars) is the biggest way to raise your score: ${DL.BUCKET.length} things a Domer does, +${DL.SCORE.perBucketItem} each. Open it to pick a goal.` };
   return { text: 'You\u2019ve looked after everything today, so nothing drops tonight.' };
 }
 function drawTip() {
@@ -1282,6 +1282,10 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.27', when: '2026-12-17 21:35', title: 'Grades stand on their own', items: [
+    ['tune', 'Grades no longer drop because another bar is low. Low Happiness now costs Health, People and Energy; low Health costs Energy and Happiness. The health-center and lonely-night rescues, and the flu, no longer cost Grades. Grades move only with class, studying, exams and academic luck (a pop quiz, a laptop crash, sleeping through a lecture).'],
+    ['new', 'Bucket list: Make 20 different people happy. A right answer, or anything you gain from someone, counts once per person. The list now has 21 items.'],
+    ['new', 'The balance simulation can play a cramming player and mixed strategies (run with STRAT=1).'] ] },
   { v: '1.26', when: '2026-12-17 21:15', title: 'Why Grades dropped', items: [
     ['fix', 'Grades could drop overnight even on a day you studied, with no warning. The cause: a full-day cram leaves no time for fun or a meal, so Happiness and Health each drop 25, and when either falls under 25 the stress rules take 2 and 4 Grades. The night warning disappeared as soon as the day ended, which a full-day cram does at once. It now shows at night too, and says how many Grades a low bar will cost.'],
     ['tune', 'The overnight messages name the cause: \u201cHealth is under 25\u201d, \u201cHappiness is under 25\u201d. The cram button says it leaves no time for fun or a meal.'],
