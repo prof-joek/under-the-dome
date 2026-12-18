@@ -825,8 +825,8 @@ function hud() {
   if (J) { const n = game.shiftsLeft() + (game.blockAt(J.slot) && game.slot <= J.slot ? 1 : 0); busyLines.push(`Job: ${J.name.replace('Mendoza Instagram social media manager', 'Mendoza Instagram')} · ${game.day < game.job.startDay ? 'starts tomorrow' : n + ' shift' + (n === 1 ? '' : 's') + ' left'}`); }
   if (P) busyLines.push(`${P.name}: ${game.day < game.project.startDay ? 'starts tomorrow ' + DL.SLOTS[P.slot].toLowerCase() : `day ${Math.min(P.days, (game.project.done || 0) + (game.slot <= P.slot ? 1 : 0))} of ${P.days}`}`);
   if (game.interning) busyLines.push(`Internship: ${game.internShifts.length}/${DL.INTERNSHIP.shifts} shifts${game.internShifts.includes(game.day) ? ' \u00b7 done today' : ''}`);
-  for (const c of game.commitments) if (c.def.studyGoal) busyLines.push(`${c.def.name}: ${c.progress.length}/${c.def.studyGoal.days} ${c.def.studyGoal.count === 'class' ? 'classes in a row' : 'study days'}${c.progress.includes(game.day) ? ' \u00b7 today counts' : ''}`);
-  if (game.ackPayday() && game.ackPayday() >= game.day && !game.flags.includes('ack:collected')) busyLines.push(`Prof. Ackermann owes you $15 ${game.ackPayday() === game.day ? 'TODAY' : 'on Friday'}`);
+  for (const c of game.commitments) if (c.def.studyGoal) busyLines.push(`${c.def.name}: ${c.progress.length}/${c.def.studyGoal.days} ${c.def.studyGoal.count === 'class' ? 'classes' : 'study days'}${c.progress.includes(game.day) ? ' \u00b7 today counts' : ''}`);
+  if (game.ackPayday() && game.ackPayday() >= game.day && !game.flags.includes('ack:collected')) busyLines.push(`Prof. Ackermann owes you $30 ${game.ackPayday() === game.day ? 'TODAY' : 'on Friday'}`);
   if (game.lostDay >= game.day) busyLines.push(`${DL.WEEKDAYS[(game.lostDay - 1) % 7].slice(0, 3)} (day ${game.lostDay}): promised to move boxes`);
   $('jobTxt').innerHTML = busyLines.map(esc).join('<br>');
   drawTip();
@@ -1040,10 +1040,10 @@ function drawGuide(tab) {
       'Your final grade is the Grades bar.',
       `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item. If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
     ['Every night', [
-      `Every night, Happiness, Health, Social, Money and Grades each drop ${drift}. The last night is the exception: nothing drops, so what you have at the end of Day 14 is what you keep.`,
-      'It takes something real: an activity, a club meeting or a job shift. Small talk and sleep don\u2019t count, except that an early night looks after Health.',
+      `Every night, Happiness, Health, Social, Money and Grades each drop ${drift}.`,
+      'Nothing drops while you are away on a trip. Classes meet Monday to Friday only.',
       'Sleep refills Energy: early nights help Health, late nights help friends.',
-      'A bar below 20 starts dragging the others down. Some nights bring luck, good or bad.']],
+      'A bar below 30 starts dragging the others down. Some nights bring luck, good or bad.']],
     ['Exams', [
       E.map(e => `${e.name}: day ${e.day}`).join(' \u00b7 ') + '.',
       `Go to class or study ${E[0].need} times before each one to pass. Missing one is a big Grades hit.`,
@@ -1185,7 +1185,7 @@ function drawBucketCard() {
 // The title card's "How it works", filled from the rules themselves so the numbers are always right.
 function fillHowTo() {
   const d = DL.NIGHTLY_DRIFT;
-  $('howDrift').innerHTML = `<span style="display:block;margin-top:2px">Every night each bar except Energy drops ${-d.grades}. Nothing drops on the last night.</span>`;
+  $('howDrift').innerHTML = `<span style="display:block;margin-top:2px">Every night each bar except Energy drops ${-d.grades}.</span>`;
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
   $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item</span> It\u2019s the biggest way to raise your score.`;
 }
@@ -1207,7 +1207,7 @@ function drawHow(tab) {
   if (tab) howTab = tab;
   for (const b of document.querySelectorAll('[data-htab]')) b.setAttribute('aria-selected', b.dataset.htab === howTab);
   const B = $('howBody');
-  if (howTab === 'layers') B.innerHTML = `<p>The game is built in layers, from the bottom up. Each layer only talks to the one below it. This is how most real software is built, from banking apps to airline booking.</p>
+  if (howTab === 'layers') B.innerHTML = `<p>The game is built in layers, from the bottom up. Each layer only talks to the one below it. This is how most software is built, from banking apps to airline booking.</p>
     <div class="layers">
       <div class="layer"><div class="n">1</div><div><b>Data</b><code>systems.js</code> · top half<br><span>Tables: places, activities, people, events, prices. Every number that balances the game lives here. Change a number and the game changes; no logic is touched.</span></div></div>
       <div class="layer"><div class="n">2</div><div><b>Rules</b><code>systems.js</code> · the Game class<br><span>Functions that read the data and change the state: <code>act()</code>, <code>talk()</code>, <code>sleep()</code>. They never draw anything. Tested with <code>systems.test.js</code> and balanced with <code>balance.js</code>, which plays hundreds of semesters by itself.</span></div></div>
@@ -1254,7 +1254,7 @@ function drawHow(tab) {
       "  this.write('Every bar slips a little overnight.', this.student.apply(d));",
       "}"].join('\n');
     B.innerHTML = `<p>Every night the game runs the same steps in order: your clubs and jobs, your sleep, the <b>nightly drop</b>, any exam, luck, then the <b>knock-on effects</b>. Here are the ones that matter most.</p>
-      ${idea('The nightly drop', `Every night each bar except Energy drops ${-DL.NIGHTLY_DRIFT.grades}. It is one line of data, <code>NIGHTLY_DRIFT</code>, and changing that one number changes how hard the whole game is. The last night skips it, so the final report shows exactly what you earned.`)}
+      ${idea('The nightly drop', `Every night each bar except Energy drops ${-DL.NIGHTLY_DRIFT.grades}. It is one line of data, <code>NIGHTLY_DRIFT</code>, and changing that one number changes how hard the whole game is.`)}
       ${codeBox(snippet, 'The rule, from endNight() in systems.js (lightly simplified)')}
       ${codeBox(dataView(DL.NIGHTLY_DRIFT), 'NIGHTLY_DRIFT: what every night costs')}
       ${idea('Knock-on effects (feedback loops)', 'A bar that gets low drags others down: stress hurts Health, loneliness hurts Happiness. That is a <b>reinforcing loop</b>: once things slide, they slide faster. Your actions are the <b>balancing loop</b> that pushes back.')}
@@ -1280,6 +1280,16 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.29', when: '2026-12-17 23:10', title: 'Weekdays, family and hidden invitations', items: [
+    ['new', 'Taxi stand: invite your family to a home game. Fridays and Saturdays only, $80, and a large lift to Energy, Happiness, Health and Social. It is also a new bucket-list item (34 in all).'],
+    ['new', 'Hidden: make both Father Bob and Father Pete happy and they invite you to Sunday Mass, which then gives +10 Happiness, +8 Social and +4 Health on top.'],
+    ['new', 'Hidden: make both Prof. Waddell and Prof. Battalio happy and the next time you see either one they invite you to the honors program: +3 Grades every night for the rest of the semester.'],
+    ['tune', 'Classes meet Monday to Friday only. Prof. Ke\u2019s AI challenge is now \u201cattend 7 classes\u201d (one a day counts, no need for a streak), for +12 Grades and $30 (was +16 and $40). The short version is 3 classes for +5 Grades and $10.'],
+    ['tune', 'Trips are worth taking: nothing drops overnight while you are away. Chicago gives +40 Happiness, +30 Social, +8 Health for $40. Home gives +45 Health, +40 Happiness, +15 Social and $30. Prof. Angst\u2019s consulting trip gives +30 Grades, +24 Social, +20 Happiness and $15.'],
+    ['tune', 'Prof. Ackermann pays $30 on Friday if you wait (was $15).'],
+    ['tune', 'Harder to survive. Bars start lower (Happiness 30, Health 50, Money 45, Social 30). Eating with friends, group study and everyday chats give less Social and Happiness; studying and class cost a little more Happiness. A bar under 30 (Social 25, Money 20) now drags the others down, and harder than before.'],
+    ['tune', 'Golden Dome is at 1,350 points (was 1,400), Silver at 1,150 and Bronze at 950.'],
+    ['tune', 'How-to text no longer mentions the last night, and the wording across the game was cleaned up.'] ] },
   { v: '1.28', when: '2026-12-17 21:50', title: 'Back to a nightly drop', items: [
     ['tune', 'The neglect rule and its 25-point penalty are gone. Every night Happiness, Health, Social, Money and Grades each drop 5. Energy still comes from sleep.'],
     ['tune', 'Nothing drops on the last night, and no bad luck or stress is applied, so the bars you have at the end of Day 14 are the bars on your report. A 100 stays a 100.'],
@@ -1368,7 +1378,7 @@ const CHANGELOG = [
     ['new', 'Bars no longer drop every night. A bar drops 25 only on a day you neglected it (no people, no fun, no exercise or sleep, no class or study).'],
     ['new', 'Simpler screen: Diary, Guide and Menu toolbar; developer mode; offers inside the Guide; bigger clock; tip under the bars.'],
     ['tune', 'Grades start at 42 and are earned; fun costs money.'],
-    ['fix', 'The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only real activities count now.'] ] },
+    ['fix', 'The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only activities count now.'] ] },
   { v: '1.4', when: '2026-12-17 09:09', title: 'Cleaner text', items: [
     ['tune', 'Time-of-day badges instead of extra dots; shorter labels and names ("Visiting USC fan").'],
     ['tune', '"Trip to Chicago" and "Visit family back home" replace the taxi rides.'],

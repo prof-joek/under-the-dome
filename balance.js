@@ -23,6 +23,7 @@ function persona(opts = {}) {
       for (const id of opts.shop || []) { const s = o.find(x => x[1].gives === id); if (s && !g.items.includes(id) && g.student.stats.money + s[1].fx.money >= 25) return [...s, true]; }
       // A bucket hunter grabs any unfinished bucket-list activity while its bars are healthy.
       if (opts.hunt) { const want = {'stadium.game':'game','stadium.tailgate':'tailgate','grotto.candle':'candle','basilica.mass':'mass','dorm.signature':'signature','dorm.observer':'observer','dome.tourguide':'tour'}; const S = g.student.stats; const okb = ['happiness','health','social','money'].every(k => S[k] >= 30) && S.energy >= 20; if (okb) { const h = o.find(x => want[x[0]+'.'+x[1].id] && !g.bucketDone.includes(want[x[0]+'.'+x[1].id]) && !(g.blocked && g.blocked(x[0], x[1]))); if (h) return [...h, true]; } }
+      if (opts.family && !g.did('taxi.family') && find('family')) return find('family');
       if (opts.cram && g.slot === 0) { const S = g.student.stats; if (['happiness', 'health', 'social', 'money'].every(k => S[k] >= opts.cram) && S.energy >= 45) { const c = find('cram'); if (c) return c; } }
       if (opts.casual && g.rng.next() < opts.casual) { const free = o.filter(x => !x[1].signup && !x[1].trip && !x[1].gives); return free[Math.floor(g.rng.next() * free.length)] || o[0]; }
       // A grade grinder studies every slot and only fixes a bar once it is nearly empty.
@@ -84,11 +85,11 @@ function semester(seed, st, usage) {
       if (p && g.talk(p.id, g.talkOptions(p.id).choices.find(c => c.trip === st.tripOffer).id, p.spot).ok) continue;
     }
     // A sign-up a professor offers (AIM from Reed, UBAC from Joe Ke): go talk to them for it.
-    if (!g.isNight && g.day <= 6) {
+    if (!g.isNight) {
       let joined = false;
       for (const p of g.npcsPresent()) {
         if (g.canTalk(p.id, p.spot)) continue;
-        const c = g.talkOptions(p.id).choices.find(c => ((c.signup && st.signups.includes(c.signup)) || (c.project && st.signups.includes(c.project))) && !g.choiceBlocked(c));
+        const c = g.talkOptions(p.id).choices.find(c => (c.signup === 'honors' || (g.day <= 6 && ((c.signup && st.signups.includes(c.signup)) || (c.project && st.signups.includes(c.project))))) && !g.choiceBlocked(c));
         if (c) { g.talk(p.id, c.id, p.spot); joined = true; break; }
       }
       if (joined) continue;
@@ -136,19 +137,21 @@ const PERSONAS = {
   'bucket hunter + band, fundraiser': persona({ hunt: true, signup: 'band', project: 'fundraiser', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
 };
 const STRATS = {
+  'casual (40% random)': persona({ casual: .4, talks: 2 }),
   'planner': persona(),
-  'bucket hunter': persona({ hunt: true, shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
-  'crammer (cram when bars >= 40)': persona({ cram: 40 }),
-  'crammer (cram when bars >= 60)': persona({ cram: 60 }),
+  'grinder at 20': persona({ grind: 20, talks: 2 }),
+  'crammer at 40': persona({ cram: 40 }),
   'planner + AI challenge': persona({ signup: 'applyai' }),
-  'planner + AI challenge + UBAC': persona({ signup: ['applyai', 'ubac'] }),
-  'hunter + AI challenge': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
-  'hunter + UBAC': persona({ hunt: true, signup: 'ubac', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
-  'hunter + AI challenge, 4 chats': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6, talks: 4 }),
-  'hunter + AI challenge + cram at 60': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], trip: 'chicago', tripDay: 6, cram: 60 }),
-  'hunter, no Chicago, + AI challenge': persona({ hunt: true, signup: 'applyai', shop: ['shirt'] }),
-  'hunter + walk-on': persona({ hunt: true, signup: 'walkon', shop: ['shirt'], trip: 'chicago', tripDay: 6 }),
+  'planner + Chicago': persona({ trip: 'chicago', tripDay: 5 }),
+  'planner + home': persona({ trip: 'home', tripDay: 8 }),
+  'planner + family game': persona({ family: true }),
+  'AI + family + consulting': persona({ signup: 'applyai', family: true, tripOffer: 'consulting', tripDay: 8 }),
+  'planner + consulting': persona({ tripOffer: 'consulting', tripDay: 8 }),
+  'bucket hunter': persona({ hunt: true, shop: ['shirt'], trip: 'chicago', tripDay: 5 }),
+  'hunter + AI + consulting': persona({ hunt: true, signup: 'applyai', shop: ['shirt'], tripOffer: 'consulting', tripDay: 8 }),
+  'never studies': persona({ signup: ['varsity'], noStudy: true }),
 };
+
 
 const usage = {}, places = {};
 console.log(`${N} semesters each`);
@@ -160,9 +163,9 @@ for (const name in LIST) { if (ONLY && !name.includes(ONLY)) continue; const why
     const r = semester(seed, LIST[name], name === 'planner' ? usage : (places[name] = places[name] || {}));
     if (r.survived) { s++; gsum += r.grades; if (r.grades >= 88) aR++; STATS.forEach(k => fin[k] += r.final[k]); }
     if (r.survived && r.grades >= 55) pass++; if (r.honors) hon++; if (r.score.total >= TOP) top++;
-    mins += r.minBar; sc += r.score.total; bk += r.bucket; obs += r.observer ? 1 : 0; col += r.collapses; if (r.minBar < 15) close++; if (!r.survived) why[r.reason] = (why[r.reason] || 0) + 1;
+    (why._sc = why._sc || []).push(r.score.total); mins += r.minBar; sc += r.score.total; bk += r.bucket; obs += r.observer ? 1 : 0; col += r.collapses; if (r.minBar < 15) close++; if (!r.survived) why[r.reason] = (why[r.reason] || 0) + 1;
   }
-  console.log(name.padEnd(24) + (Math.round(s / N * 100) + '%').padStart(8) + String(s ? Math.round(gsum / s) : '-').padStart(7) + (Math.round(aR / N * 100) + '%').padStart(9) + (Math.round(close / N * 100) + '%').padStart(11) + '  ' + ['energy', 'happiness', 'health', 'money', 'social'].map(k => s ? Math.round(fin[k] / s) : '-').join('/') + '  ' + Math.round(mins / N) + '  ' + Math.round(sc / N) + `  pass ${Math.round(pass / N * 100)}% · honors ${Math.round(hon / N * 100)}% · ${DL.SCORE.ranks[0][1]} ${Math.round(top / N * 100)}% · bucket ${(bk / N).toFixed(1)} · Observer ${Math.round(obs / N * 100)}% · collapses ${(col / N).toFixed(2)}`);
+  console.log(name.padEnd(24) + (Math.round(s / N * 100) + '%').padStart(8) + String(s ? Math.round(gsum / s) : '-').padStart(7) + (Math.round(aR / N * 100) + '%').padStart(9) + (Math.round(close / N * 100) + '%').padStart(11) + '  ' + ['energy', 'happiness', 'health', 'money', 'social'].map(k => s ? Math.round(fin[k] / s) : '-').join('/') + '  ' + Math.round(mins / N) + '  ' + Math.round(sc / N) + `  pass ${Math.round(pass / N * 100)}% · honors ${Math.round(hon / N * 100)}% · ${DL.SCORE.ranks[0][1]} ${Math.round(top / N * 100)}% · bucket ${(bk / N).toFixed(1)} · Observer ${Math.round(obs / N * 100)}% · collapses ${(col / N).toFixed(2)} · score p50/p75/p90 ${(q => [.5, .75, .9].map(p => q[Math.floor(p * (q.length - 1))]).join('/'))(why._sc.sort((x, y) => x - y))}`); delete why._sc;
   for (const w in why) console.log('    out: ' + w + ' ×' + why[w]);
 }
 const tot = Object.values(usage).reduce((a, b) => a + b, 0);

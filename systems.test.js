@@ -295,7 +295,7 @@ test('a fundraiser takes your evenings for 5 days, then pays off big', () => {
   g.slot = DL.NIGHT; g.sleep('sleep7');
   for (let d = 0; d < 5; d++) {
     g.student.stats = { energy: 90, happiness: 40, health: 90, money: 90, social: 40, grades: 90 };
-    g.act('mendoza', 'class'); g.act('basilica', 'quiet');
+    g.act('library', 'study'); g.act('basilica', 'quiet');
     assert.ok(g.isNight, 'the evening went to the fundraiser');
     if (d === 4) assert.ok(g.student.stats.social >= 40 + DL.PROJECTS.fundraiser.finale.social);
     g.sleep('sleep7');
@@ -482,29 +482,32 @@ test('professors keep their standing offers even when they quiz you', () => {
   }
 });
 
-test('Prof. Ke\u2019s AI challenge: class 7 days in a row from tomorrow; studying alone never counts', () => {
+test('Prof. Ke\u2019s AI challenge: attend 7 classes, one a day, weekdays only; studying alone never counts', () => {
   const fresh = () => ({ energy: 90, happiness: 90, health: 90, money: 50, social: 90, grades: 50 });
   const k = new Game({ randomEvents: false, everyone: true, seed: 82 });
   assert.ok(k.talk('joe', 'applyai', 'mendoza').ok);
-  k.student.stats = fresh(); k.act('mendoza', 'class');
-  assert.strictEqual(k.commitments.find(c => c.id === 'applyai').progress.length, 0, 'today does not count: it starts tomorrow');
+  k.student.stats = fresh(); k.act('library', 'study');
+  const prog = () => k.commitments.find(c => c.id === 'applyai').progress.length;
+  assert.strictEqual(prog(), 0, 'library study does not count');
+  k.act('mendoza', 'class'); assert.strictEqual(prog(), 1, 'a class today counts');
   k.slot = DL.NIGHT; k.sleep('sleep7');
+  k.slot = DL.NIGHT; k.sleep('sleep7');   // skip Tuesday: the challenge survives a missed day
+  assert.ok(k.commitments.some(c => c.id === 'applyai'), 'missing one day does not end it');
   let fin = null;
-  for (let d = 0; d < 7; d++) {
+  for (let d = 3; d <= 12 && !fin; d++) {
     k.student.stats = fresh();
-    k.act('library', 'study');   // studying alone: never counts
-    if (d === 0) assert.strictEqual(k.commitments.find(c => c.id === 'applyai').progress.length, 0, 'library study does not count');
-    k.act('mendoza', 'class');
-    fin = fin || k.log.find(e => /classes in a row/.test(e.text) && e.fx && e.fx.grades);
+    const r = k.act('mendoza', 'class');
+    if (k.weekend) assert.ok(!r.ok && /weekends/.test(r.why), 'no classes on weekends');
+    else { const n = prog && k.commitments.find(c => c.id === 'applyai'); if (n) { const before = n.progress.length; k.act('mendoza', 'class'); assert.strictEqual(n.progress.length, before, 'only one class a day counts'); } }
+    fin = k.log.find(e => /classes attended/.test(e.text) && e.fx && e.fx.grades);
     k.slot = DL.NIGHT; k.sleep('sleep7');
   }
-  assert.ok(fin, 'finished'); assert.strictEqual(fin.fx.grades, 16); assert.strictEqual(fin.fx.money, 40); assert.ok(k.flags.includes('aichallenge'));
-  // Miss one day of class and the streak is over.
+  assert.ok(fin, 'finished'); assert.strictEqual(fin.fx.grades, 12); assert.strictEqual(fin.fx.money, 30); assert.ok(k.flags.includes('aichallenge'));
+  // Too few class days left to reach 7: it ends with no prize.
   const h = new Game({ randomEvents: false, everyone: true, seed: 81 });
-  assert.ok(h.talk('joe', 'applyai', 'mendoza').ok); h.slot = DL.NIGHT; h.sleep('sleep7');
-  h.student.stats = fresh(); h.act('mendoza', 'class'); h.slot = DL.NIGHT; h.sleep('sleep7');
-  h.student.stats = fresh(); h.act('library', 'study'); h.slot = DL.NIGHT; h.sleep('sleep7');
-  assert.ok(!h.commitments.some(c => c.id === 'applyai') && h.log.some(e => /streak is broken/.test(e.text)));
+  assert.ok(h.talk('joe', 'applyai', 'mendoza').ok);
+  for (let d = 0; d < 4; d++) { h.student.stats = fresh(); h.slot = DL.NIGHT; h.sleep('sleep7'); }
+  assert.ok(!h.commitments.some(c => c.id === 'applyai') && h.log.some(e => /not enough class days left/.test(e.text)));
 });
 
 test('cramming takes the rest of the day: the earlier you start, the more it gives', () => {
@@ -520,7 +523,7 @@ test('cramming takes the rest of the day: the earlier you start, the more it giv
 test('CPA study: ten afternoons, then a massive grade boost', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 83 });
   assert.ok(g.talk('cdonovan', 'cpa', 'dome').ok);
-  for (let d = 0; d < 11; d++) { g.student.stats = { energy: 95, happiness: 90, health: 90, money: 90, social: 90, grades: 40 }; g.slot = DL.NIGHT; g.sleep('sleep7'); if (g.slot === 0) g.act('mendoza', 'class'); }
+  for (let d = 0; d < 11; d++) { g.student.stats = { energy: 95, happiness: 90, health: 90, money: 90, social: 90, grades: 40 }; g.slot = DL.NIGHT; g.sleep('sleep7'); if (g.slot === 0) g.act('library', 'study'); }
   assert.ok(g.log.some(e => /CPA prep pay off/.test(e.text)));
   assert.ok(!g.openOffers(DL.NPCS.cdonovan).length, 'once a semester');
 });
@@ -662,8 +665,8 @@ test('professors and deans take weekends off', () => {
   for (const d of [6, 7]) { g.day = d; for (let s = 0; s < DL.NIGHT; s++) { g.slot = s; g.rollSpawns(); assert.strictEqual(faculty(), 0, `${g.weekday} ${s}`); } }
 });
 
-test('the bucket list has 33 items, including people, Battalio\u2019s quiz, Chicago and a campus tour', () => {
-  assert.strictEqual(DL.BUCKET.length, 33);
+test('the bucket list has 34 items, including people, Battalio\u2019s quiz, Chicago and a campus tour', () => {
+  assert.strictEqual(DL.BUCKET.length, 34);
   const g = new Game({ randomEvents: false, everyone: true, seed: 76 }); g.student.stats.money = 90;
   g.act('dome', 'tourguide'); g.checkBucket(); assert.ok(g.bucketDone.includes('tour'));
   for (const id of ['people', 'quiz', 'chicago']) assert.ok(DL.BUCKET.some(b => b.id === id), id);
@@ -706,12 +709,12 @@ test('Prof. Waddell: office hours give +6 Grades now, and an optional teach-back
   assert.ok(g.chooseStory('teach').ok); assert.strictEqual(g.slot, 2); assert.ok(g.student.stats.grades > 56 && g.student.stats.grades < 61, 'teach-back shrinks with study fatigue');
 });
 
-test('Prof. Ackermann: $10 today or $15 on Friday, if you find him', () => {
+test('Prof. Ackermann: $10 today or $30 on Friday, if you find him', () => {
   const g = new Game({ randomEvents: false, everyone: true, seed: 2 }); g.student.stats.money = 50;
   assert.ok(g.talk('ackermann', 'deal', 'roam').ok); assert.ok(g.chooseStory('wait').ok); assert.strictEqual(g.ackPayday(), 5);
   const top = x => { x.student.stats = { energy: 90, happiness: 90, health: 90, money: 50, social: 90, grades: 90 }; };
   for (let d = 0; d < 4; d++) { top(g); g.slot = DL.NIGHT; g.sleep('sleep7'); }
-  assert.ok(g.npcsPresent().some(p => p.id === 'ackermann' && p.spot === 'lake'), 'fishing at the lake on Friday'); const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'lake').ok); assert.strictEqual(g.student.stats.money, m + 15);
+  assert.ok(g.npcsPresent().some(p => p.id === 'ackermann' && p.spot === 'lake'), 'fishing at the lake on Friday'); const m = g.student.stats.money; assert.ok(g.talk('ackermann', 'collect', 'lake').ok); assert.strictEqual(g.student.stats.money, m + 30);
   const h = new Game({ randomEvents: false, everyone: true, seed: 2 }); h.talk('ackermann', 'deal', 'roam'); h.chooseStory('wait');
   for (let d = 0; d < 5; d++) { top(h); h.slot = DL.NIGHT; h.sleep('sleep7'); }
   assert.ok(h.flags.includes('ack:missed'), 'missing Friday forfeits it');
@@ -786,6 +789,59 @@ test('hidden: a visit to the Grotto or the Basilica keeps bad luck away that day
   assert.ok(bad(() => {}) > 0, 'bad luck exists without a visit');
   assert.strictEqual(bad(g => g.act('grotto', 'candle')), 0);
   assert.strictEqual(bad(g => g.act('basilica', 'quiet')), 0);
+});
+
+test('classes meet Monday to Friday only', () => {
+  const g = new Game({ randomEvents: false, seed: 5 });
+  assert.ok(g.act('mendoza', 'class').ok, 'Monday: class is on');
+  g.day = 6; g.slot = 0; assert.strictEqual(g.weekday, 'Saturday');
+  const r = g.act('mendoza', 'class'); assert.ok(!r.ok && /weekends/.test(r.why));
+  assert.strictEqual(g.classDaysLeft(), 5, 'from Saturday of week 1, five class days remain');
+});
+
+test('inviting your family to a home game: Fridays and Saturdays, $80, lifts everything but Grades', () => {
+  const g = new Game({ randomEvents: false, seed: 6 }); g.student.stats = { energy: 50, happiness: 30, health: 40, money: 95, social: 30, grades: 50 };
+  assert.ok(/Fridays and Saturdays/.test(g.act('taxi', 'family').why), 'not on a Monday');
+  g.day = 5; g.slot = 0; assert.ok(g.act('taxi', 'family').ok);
+  const s = g.student.stats; assert.strictEqual(s.money, 15); assert.strictEqual(s.grades, 50);
+  assert.ok(s.happiness >= 60 && s.social >= 55 && s.health >= 55 && s.energy >= 65);
+  assert.ok(g.bucketDone.includes('family'));
+  const poor = new Game({ randomEvents: false, seed: 7 }); poor.day = 6; poor.slot = 0; poor.student.stats.money = 80;
+  assert.ok(/money/i.test(poor.act('taxi', 'family').why), 'needs more than $80');
+});
+
+test('nothing drops overnight while you are away on a trip', () => {
+  for (const id of ['chicago', 'home']) {
+    const g = new Game({ randomEvents: false, seed: 8 }); g.student.stats = { energy: 60, happiness: 30, health: 40, money: 60, social: 30, grades: 50 };
+    assert.ok(g.act('taxi', id).ok); assert.strictEqual(g.day, 1 + DL.TRIPS[id].days);
+    assert.strictEqual(g.student.stats.grades, 50, id + ': Grades hold');
+    assert.ok(g.student.stats.happiness >= 30 + DL.TRIPS[id].fx.happiness, id + ': the whole lift is kept');
+    assert.ok(!g.log.some(e => e.kind === 'drift'), 'no nightly drop on the road');
+  }
+});
+
+test('hidden: both priests happy leads to an invitation, and Sunday Mass is worth more', () => {
+  const plain = new Game({ randomEvents: false, seed: 9 }); plain.day = 7; plain.slot = 0; plain.student.stats = { energy: 60, happiness: 30, health: 40, money: 60, social: 30, grades: 50 };
+  plain.act('basilica', 'mass'); const base = plain.student.stats.happiness;
+  const g = new Game({ randomEvents: false, everyone: true, seed: 3 });
+  g.madeHappy.push('fatherpete'); assert.ok(g.talk('fatherbob', 'lunch', g.npcsPresent().find(p => p.id === 'fatherbob').spot).ok); g.chooseStory('study');
+  assert.ok(g.flags.includes('mass:invited') && g.log.some(e => /invite you to Sunday Mass/.test(e.text)));
+  g.day = 7; g.slot = 0; g.student.stats = { energy: 60, happiness: 30, health: 40, money: 60, social: 30, grades: 50 };
+  assert.ok(g.act('basilica', 'mass').ok);
+  assert.strictEqual(g.student.stats.happiness, base + DL.MASS_INVITE.happiness);
+  assert.ok(g.log.some(e => /saved you a seat/.test(e.text)));
+});
+
+test('hidden: Prof. Waddell and Prof. Battalio both happy leads to the honors program, +3 Grades a night', () => {
+  const g = new Game({ randomEvents: false, everyone: true, seed: 10 });
+  assert.ok(!g.openOffers(DL.NPCS.battalio).some(o => o.id === 'honors'), 'not offered yet');
+  g.madeHappy.push('waddell', 'battalio');
+  assert.ok(g.openOffers(DL.NPCS.battalio).some(o => o.id === 'honors') && g.openOffers(DL.NPCS.waddell).some(o => o.id === 'honors'));
+  assert.ok(g.talk('battalio', 'honors', g.npcsPresent().find(p => p.id === 'battalio').spot).ok);
+  assert.ok(!g.openOffers(DL.NPCS.waddell).some(o => o.id === 'honors'), 'once');
+  g.student.stats = { energy: 60, happiness: 60, health: 60, money: 60, social: 60, grades: 50 };
+  g.slot = DL.NIGHT; g.sleep('sleep7');
+  assert.strictEqual(g.student.stats.grades, 50 + DL.COMMITMENTS.honors.daily.grades + DL.NIGHTLY_DRIFT.grades);
 });
 
 console.log(`\n${passed} tests passed${failed ? `, ${failed} FAILED` : ''}\n`);

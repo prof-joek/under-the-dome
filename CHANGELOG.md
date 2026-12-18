@@ -2,6 +2,20 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.29 · Weekdays, family and hidden invitations
+
+_2026-12-17 23:10_
+
+- **New:** Taxi stand: invite your family to a home game. Fridays and Saturdays only, $80, and a large lift to Energy, Happiness, Health and Social. It is also a new bucket-list item (34 in all).
+- **New:** Hidden: make both Father Bob and Father Pete happy and they invite you to Sunday Mass, which then gives +10 Happiness, +8 Social and +4 Health on top.
+- **New:** Hidden: make both Prof. Waddell and Prof. Battalio happy and the next time you see either one they invite you to the honors program: +3 Grades every night for the rest of the semester.
+- **Changed:** Classes meet Monday to Friday only. Prof. Ke’s AI challenge is now “attend 7 classes” (one a day counts, no need for a streak), for +12 Grades and $30 (was +16 and $40). The short version is 3 classes for +5 Grades and $10.
+- **Changed:** Trips are worth taking: nothing drops overnight while you are away. Chicago gives +40 Happiness, +30 Social, +8 Health for $40. Home gives +45 Health, +40 Happiness, +15 Social and $30. Prof. Angst’s consulting trip gives +30 Grades, +24 Social, +20 Happiness and $15.
+- **Changed:** Prof. Ackermann pays $30 on Friday if you wait (was $15).
+- **Changed:** Harder to survive. Bars start lower (Happiness 30, Health 50, Money 45, Social 30). Eating with friends, group study and everyday chats give less Social and Happiness; studying and class cost a little more Happiness. A bar under 30 (Social 25, Money 20) now drags the others down, and harder than before.
+- **Changed:** Golden Dome is at 1,350 points (was 1,400), Silver at 1,150 and Bronze at 950.
+- **Changed:** How-to text no longer mentions the last night, and the wording across the game was cleaned up.
+
 ## v1.28 · Back to a nightly drop
 
 _2026-12-17 21:50_
@@ -185,7 +199,7 @@ _2026-12-17 09:26_
 - **New:** Bars no longer drop every night. A bar drops 25 only on a day you neglected it (no people, no fun, no exercise or sleep, no class or study).
 - **New:** Simpler screen: Diary, Guide and Menu toolbar; developer mode; offers inside the Guide; bigger clock; tip under the bars.
 - **Changed:** Grades start at 42 and are earned; fun costs money.
-- **Bug fixed:** The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only real activities count now.
+- **Bug fixed:** The first version counted sleep and small talk as looking after a need, so nothing ever dropped. Only activities count now.
 
 ## v1.4 · Cleaner text
 
