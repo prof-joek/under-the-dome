@@ -16,7 +16,7 @@
 
 const STATS = ['energy', 'happiness', 'health', 'money', 'social', 'grades'];
 const STAT_LABEL = { energy: 'Energy', happiness: 'Happiness', health: 'Health', money: 'Money', social: 'Social', grades: 'Grades' };
-const START = { energy: 75, happiness: 30, health: 70, money: 50, social: 26, grades: 22 };   // Grades start low: you earn your grade over the semester
+const START = { energy: 70, happiness: 35, health: 60, money: 50, social: 35, grades: 30 };   // Grades start low: you earn your grade over the semester
 
 const SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 const NIGHT = 3;
@@ -39,18 +39,18 @@ const PLACES = {
     ] },
   library: { name: 'Hesburgh Library', blurb: 'Fourteen floors of quiet. Mostly quiet.',
     actions: [
-      { id: 'study', label: 'Study alone', fx: { grades: 4, energy: -9, happiness: -2 } },
-      { id: 'group', label: 'Group study with friends', fx: { grades: 3, social: 8, happiness: 3, energy: -9 } },
+      { id: 'study', label: 'Study alone', fx: { grades: 8, energy: -9, happiness: -2 } },
+      { id: 'group', label: 'Group study with friends', fx: { grades: 5, social: 8, happiness: 3, energy: -9 } },
       // Cramming takes the rest of your day. fx is what one action's worth gives (in the evening); each earlier action adds perAction.
-      { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day, with no time left for fun or a meal. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -2 }, perAction: { grades: 5, social: 3, energy: -10, health: -1 } },
+      { id: 'cram', label: 'Cram with your floor until they close', restOfDay: true, note: 'Takes the rest of your day. Start earlier for a bigger payoff.', fx: { grades: 5, social: 3, energy: -22, health: -3, happiness: -3 }, perAction: { grades: 4, social: 2, energy: -10, health: -2, happiness: -1 } },
     ] },
   mendoza: { name: 'Mendoza College of Business', blurb: 'Classes, coffee and career fairs.',
     actions: [
-      { id: 'class', label: 'Go to class', fx: { grades: 3, energy: -11, happiness: -3 } },
-      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 3, social: 5, energy: -28, happiness: -3 } },
+      { id: 'class', label: 'Go to class', fx: { grades: 7, energy: -11, happiness: -3 } },
+      { id: 'rehearse', label: 'Rehearse the group presentation', fx: { grades: 6, social: 5, energy: -28, happiness: -3 } },
       { id: 'tutor', label: 'Tutor a classmate in Excel', fx: { money: 15, grades: 4, energy: -18, happiness: -3 } },
       { id: 'intern', label: 'Internship shift with Tom\u2019s team', internship: true, actions: 2, fx: { money: 12, social: 5, happiness: 4, energy: -16 } },
-      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 3, social: 1, happiness: -2, energy: -13 } },
+      { id: 'office', label: 'Office hours with your professor', slots: [0, 1], fx: { grades: 6, social: 1, happiness: -2, energy: -13 } },
     ] },
   m101: { name: 'Mendoza 101', blurb: 'A small office next to Mendoza: advisors, clubs and Maximizing Mendoza.',
     actions: [
@@ -1588,7 +1588,6 @@ const VARIETY = { repeatFactor: 0.5, exempt: ['library.study', 'library.group', 
 const SCORE = {
   perGradePoint: 10,     // final grade × 10, only if you lasted all 14 days
   perBucketItem: 25,     // every bucket-list item you checked off
-  fullBucket: 100,       // bonus for the whole list
   perDayIfOut: 10,       // if a bar hit zero: 10 per full day you lasted
   // Score ranks on the report card. Gold takes an A and most of the bucket list.
   ranks: [[1400, 'Golden Dome'], [1200, 'Silver'], [1000, 'Bronze'], [0, '']],
@@ -1645,7 +1644,8 @@ const ITEMS = {
 
 // The bucket list: checked after every command. Each one you complete gives a small boost.
 const BUCKET_REWARD = { happiness: 1 };
-// The bucket list: 21 things a Domer does. Roughly: game day, faith and traditions, campus life, people and moments, school.
+const FACULTY_IDS = ['joe', 'ackermann', 'olsen', 'reed', 'angst', 'cdonovan', 'waddell', 'wendelborn', 'battalio'];
+// The bucket list: things a Domer does. Roughly: game day, faith and traditions, campus life, people and moments, professors, school.
 const BUCKET = [
   // game day
   { id: 'game', text: 'Go to a home football game', test: g => g.games.length > 0 },
@@ -1667,6 +1667,19 @@ const BUCKET = [
   { id: 'legend', text: 'Meet a legend: Rockne, the Gipper, Father Sorin or Joe Montana', test: g => ['rockne', 'gipper', 'sorin', 'montana'].some(id => g.metEver.includes(id)) },
   { id: 'people', text: 'Talk to 15 different people', test: g => g.metEver.length >= 15 },
   { id: 'hearts', text: 'Make 20 different people happy', test: g => g.madeHappy.length >= 20 },
+  { id: 'fan', text: 'Help a visiting football fan find their way', test: g => ['uscfan', 'miamifan'].some(id => g.madeHappy.includes(id)) },
+  { id: 'player', text: 'Make friends with an Irish football player', test: g => g.madeHappy.includes('footballers') },
+  { id: 'catch', text: 'Catch Coach Freeman\u2019s football and throw it back', test: g => g.madeHappy.includes('freeman') },
+  { id: 'leprechaun', text: 'Make the Leprechaun laugh', test: g => g.madeHappy.includes('leprechaun') },
+  { id: 'gameday3', text: 'Cheer up three game-day regulars: the usher, the trumpeter, the Irish Guard, the NDPD officer or the service dog', test: g => ['usher', 'bandmember', 'irishguard', 'ndpd', 'servicedog'].filter(id => g.madeHappy.includes(id)).length >= 3 },
+  { id: 'priests', text: 'Have a good talk with both Father Bob and Father Pete', test: g => ['fatherbob', 'fatherpete'].every(id => g.madeHappy.includes(id)) },
+  { id: 'roommate', text: 'Be a good roommate to Sam three times', test: g => (g.metCount.roommate || 0) >= 3 && g.madeHappy.includes('roommate') },
+  // professors
+  { id: 'profs6', text: 'Impress six different professors', test: g => FACULTY_IDS.filter(id => g.madeHappy.includes(id)).length >= 6 },
+  { id: 'rareprofs', text: 'Impress the hard-to-find ones: Prof. Waddell and Prof. Battalio', test: g => ['waddell', 'battalio'].every(id => g.madeHappy.includes(id)) },
+  { id: 'tom', text: 'Catch Tom on a visit to Mendoza and impress him', test: g => g.madeHappy.includes('tommendoza') },
+  { id: 'ackdeal', text: 'Collect on Prof. Ackermann\u2019s deal at the lake', test: g => g.flags.includes('ack:collected') },
+  { id: 'kechallenge', text: 'Finish Prof. Ke\u2019s AI challenge', test: g => g.flags.includes('aichallenge') },
   { id: 'quiz', text: 'Answer Prof. Battalio\u2019s question correctly', test: g => g.flags.includes('quiz:battalio') },
   { id: 'chicago', text: 'Take a trip to Chicago', test: g => g.trips.includes('chicago') },
   { id: 'tour', text: 'Lead a campus tour for visiting families', test: g => g.did('dome.tourguide') },
@@ -1808,24 +1821,14 @@ const INVOLVEMENT = { maxSignups: 4 };
 // Exams: on the night of an exam day, did you go to class or study enough since the last one?
 // need: classes or study sessions since the last exam. Go to enough of them and you pass.
 const EXAMS = [
-  { day: 7, name: 'Midterm', need: 5, pass: { grades: 5, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
-  { day: 14, name: 'Final exam', need: 5, pass: { grades: 7, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
+  { day: 7, name: 'Midterm', need: 5, pass: { grades: 6, happiness: 3 }, fail: { grades: -10, happiness: -8 } },
+  { day: 14, name: 'Final exam', need: 5, pass: { grades: 8, happiness: 4 }, fail: { grades: -13, happiness: -8 } },
 ];
 
 
 // Every night life pulls every bar down. This is what makes it a struggle.
-const NIGHTLY_DRIFT = {};   // nothing drops by itself any more: see NEEDS
-// Daily needs. Nothing falls overnight unless you neglected it that day.
-// A need is covered by something you DO (an activity, an offer that takes an action, a job shift or a club meeting)
-// that gives at least `min` of that bar. Sleep and small talk don't count, except an early night for Health.
-// Miss a need and that bar drops by NEGLECT.penalty (Grades by NEGLECT.grades) overnight.
-const NEEDS = {
-  social:    { label: 'People', min: 5, miss: 'You didn\u2019t spend real time with anyone today.' },
-  happiness: { label: 'Fun',    min: 5, miss: 'You did nothing just for fun today.' },
-  health:    { label: 'Health', min: 3, miss: 'No real meal, workout or early night today.' },
-  grades:    { label: 'Study',  miss: 'No class or studying today.' },
-};
-const NEGLECT = { penalty: 25, grades: 10 };   // every night, for everyone: the life bars fall faster than Grades
+const NIGHTLY_DRIFT = { happiness: -5, health: -5, social: -5, money: -5, grades: -5 };
+// The last night is different: the semester is over, so nothing drifts and no bad luck or stress is applied.
 // Once a week, Sunday night: a little money from home.
 const WEEKLY = { Sunday: { text: 'Sunday call home. They Venmo you a little for groceries.', fx: { money: 15, happiness: 2 } } };
 
@@ -2260,11 +2263,6 @@ class Game {
   // A tired brain learns less: grades from the 2nd and 3rd study session of the day shrink (STUDY_FATIGUE).
   fatigued(fx) { const f = STUDY_FATIGUE[Math.min(this.studiedToday, STUDY_FATIGUE.length - 1)]; return fx.grades > 0 ? { ...fx, grades: Math.max(2, Math.round(fx.grades * f)) } : { ...fx }; }
   // Which needs are covered so far today. earlyNight: sleeping 9 hours covers Health.
-  needs(earlyNight) {
-    const G = this.student.gained, out = {};
-    for (const k in NEEDS) out[k] = k === 'grades' ? this.academicToday : (G[k] || 0) >= NEEDS[k].min || (k === 'health' && !!earlyNight);
-    return out;
-  }
   get blessed() { return this.day <= this.blessedUntil; }
   // Use up n time slots (stops early at night or if the semester ends).
   spend(n) { for (let i = 0; i < n && !this.over && !this.isNight; i++) { if (this.checkZero()) return; this.advance(); } }
@@ -2531,29 +2529,20 @@ class Game {
     return n ? `${n} action${n > 1 ? 's' : ''} \u00b7 ${nrg(e)} \u00b7 ${this.isNight ? 'tomorrow' : at(n)}` : `0 actions \u00b7 ${nrg(e)} \u00b7 now`;
   }
   // The one warning worth acting on before tonight: which bar will cross a stress line, and what would fix it now.
-  // What will drop tonight, and why. Works after the day is over too (a full-day cram ends the day),
-  // so the sleep screen can still warn. Also warns when a low bar will cost Grades overnight.
+  // Warns when tonight's drift would empty a bar (which ends the semester), and names something that would prevent it.
   nightWarning() {
-    if (this.over) return null;
-    const need = this.needs(), missed = Object.keys(NEEDS).filter(k => !need[k]);
-    const drop = k => k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;
-    // the bars as they will stand before the stress rules run tonight
-    const after = { ...this.student.stats }; for (const k of missed) after[k] -= drop(k);
-    const stress = STRESS_RULES.filter(r => r.fx.grades && after[r.stat] < r.below);   // (none touch Grades now; kept so a future rule that does is still announced)
-    const gradeLoss = stress.reduce((n, r) => n - r.fx.grades, 0) + (missed.includes('grades') ? NEGLECT.grades : 0);
-    const why = stress.length ? ` ${stress.map(r => STAT_LABEL[r.stat]).join(' and ')} will be under 25, which costs ${stress.reduce((n, r) => n - r.fx.grades, 0)} Grades tonight.` : '';
-    if (!missed.length) return stress.length ? { stat: stress[0].stat, missed, gradeLoss, text: `Even though you studied:${why}` } : null;
-    const k = missed.reduce((a, b) => after[b] < after[a] ? b : a);   // the bar that would end up lowest
+    if (this.over || this.day >= DAYS_IN_GAME) return null;
+    const S = this.student.stats, risk = Object.keys(NIGHTLY_DRIFT).filter(k => S[k] + NIGHTLY_DRIFT[k] <= 0);
+    if (!risk.length) return null;
+    const k = risk.reduce((a, b) => S[b] < S[a] ? b : a);
     let fix = null;
     if (!this.isNight && this.freeActions() > 0) for (const pid in PLACES) for (const a of this.actionsAt(pid)) {
       if (a.signup || a.trip || a.job || a.project || this.blocked(pid, a)) continue;
-      const v = this.preview(a)[k] || 0, ok = k === 'grades' ? ACADEMIC.includes(a.key) : v >= NEEDS[k].min;
-      if (ok && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
+      const v = this.preview(a)[k] || 0;
+      if (v > 0 && (!fix || v > fix.v)) fix = { v, label: a.label, place: PLACES[pid].name };
     }
-    const tail = fix ? ` ${fix.label} (${fix.place}) would prevent it.` : k === 'health' ? ' An early night (9 hours) would still prevent it.' : ' No time left today to prevent it.';
-    const others = missed.filter(m => m !== k).map(m => STAT_LABEL[m]);
-    const also = others.length ? ` ${others.join(' and ')} will drop too.` : '';
-    return { stat: k, missed, gradeLoss, text: `${NEEDS[k].miss.replace(/ today\.$/, this.isNight ? ' today' : ' yet today')}: ${STAT_LABEL[k]} will drop ${drop(k)} tonight.${also}${why}${tail}` };
+    const tail = fix ? ` ${fix.label} (${fix.place}) would prevent it.` : this.isNight ? ' It is too late to fix today.' : ' Find something that raises it before you sleep.';
+    return { stat: k, missed: risk, text: `${STAT_LABEL[k]} is at ${Math.round(S[k])} and every bar drops ${-NIGHTLY_DRIFT[k]} tonight: it would hit zero.${tail}` };
   }
   // Tags for an activity button: what it counts toward.
   studyTags(key) {
@@ -2690,15 +2679,16 @@ class Game {
     if (!away && ['Friday', 'Saturday', 'Sunday'].includes(this.weekday)) this.write(`${this.dormInfo.name} weekend spirit.`, this.student.apply(this.dormInfo.nightly));   // dorm life peaks on weekends
     if (WEEKLY[this.weekday]) this.write(WEEKLY[this.weekday].text, this.student.apply(WEEKLY[this.weekday].fx), 'good');
     if (plan) {
-      this.write(plan.label + '.', this.student.apply(plan.fx));
+      const pfx = { ...plan.fx }; if (this.day >= DAYS_IN_GAME && pfx.grades < 0) delete pfx.grades;   // the last night cannot cost Grades
+      this.write(plan.label + '.', this.student.apply(pfx));
       if (plan.academic) { this.academicToday = true; this.studyCount++; }
     }
     // Away on a trip, your grades hold still (no class to miss), but everything else drifts.
     // Neglect: each need you didn't cover today costs you tonight. (Not on trips: a trip's effects are its own.)
-    if (!noDrift && !away) {
-      const need = this.needs(plan && plan.id === 'sleep9'), missed = Object.keys(NEEDS).filter(k => !need[k]);
-      if (!missed.length) this.write('You looked after everything today, so nothing dropped overnight.', {}, 'drift');
-      for (const k of missed) this.write(NEEDS[k].miss, this.student.apply({ [k]: -(k === 'grades' ? NEGLECT.grades : NEGLECT.penalty) }), 'drift');
+    const lastNight = this.day >= DAYS_IN_GAME;
+    if (!noDrift && !lastNight) {
+      const d = { ...NIGHTLY_DRIFT }; if (away) delete d.grades;   // no class to miss while you are away
+      this.write('Another day gone: every bar slips a little overnight.', this.student.apply(d), 'drift');
     }
     for (const c of this.conditions) { const C = CONDITIONS[c.id]; this.write(`${C.name}: still recovering.`, this.student.apply(C.daily), 'bad'); c.nightsLeft--; }
     this.conditions = this.conditions.filter(c => c.nightsLeft > 0);
@@ -2711,8 +2701,8 @@ class Game {
       this.studyCount = 0;
     }
     if (this.checkZero()) { this.history.push({ day: this.day, ...this.student.stats }); return; }
-    if (!away && this.randomEvents) for (const ev of NIGHT_EVENTS) if (this.rng.next() < ev.chance * EVENT_RATE * 1.5) { if (this.blessed && badLuck(ev)) break; if (ev.safe && ev.safe(this)) { this.write(ev.dodge, {}, 'good'); break; } this.write(ev.text, this.student.apply(ev.fx), Object.values(ev.fx).reduce((a, v) => a + v, 0) < 0 ? 'unlucky' : 'luck'); break; }
-    for (const r of STRESS_RULES) if (this.student.stats[r.stat] < r.below) this.write(r.text, this.student.apply(r.fx), 'bad');
+    if (!away && this.randomEvents && !lastNight) for (const ev of NIGHT_EVENTS) if (this.rng.next() < ev.chance * EVENT_RATE * 1.5) { if (this.blessed && badLuck(ev)) break; if (ev.safe && ev.safe(this)) { this.write(ev.dodge, {}, 'good'); break; } this.write(ev.text, this.student.apply(ev.fx), Object.values(ev.fx).reduce((a, v) => a + v, 0) < 0 ? 'unlucky' : 'luck'); break; }
+    if (!lastNight) for (const r of STRESS_RULES) if (this.student.stats[r.stat] < r.below) this.write(r.text, this.student.apply(r.fx), 'bad');
     this.history.push({ day: this.day, ...this.student.stats });
     if (this.checkZero()) return;
     if (this.day >= DAYS_IN_GAME) {
@@ -2763,11 +2753,11 @@ class Game {
       const level = LEVELS.find(([min]) => s[k] >= min)[1];
       return { stat: k, label: STAT_LABEL[k], value: s[k], level, note: s[k] < 25 ? LOW_NOTES[k] : '' };
     });
-    const bucket = this.bucketDone.length, full = bucket === BUCKET.length;
+    const bucket = this.bucketDone.length;
     const score = {
       grade: survived ? s.grades * SCORE.perGradePoint : 0,
       days: survived ? 0 : (this.day - 1) * SCORE.perDayIfOut,
-      bucket: bucket * SCORE.perBucketItem + (full ? SCORE.fullBucket : 0),
+      bucket: bucket * SCORE.perBucketItem,
     };
     score.total = score.grade + score.days + score.bucket;
     const honors = survived && s.grades >= ACADEMIC_HONORS;
@@ -2821,6 +2811,6 @@ for (const pid in PLACES) for (const a of PLACES[pid].actions) a.key = pid + '.'
   counted(Game.prototype, 'choosePrompt', function (cid) { const c = this.prompt && this.prompt.choices.find(c => c.id === cid); return !!c && !!c.actions; });
   counted(Commitment.prototype, 'nightly');
   const en = Game.prototype.endNight; Game.prototype.endNight = function (...a) { const was = this.student.counting; this.student.counting = false; try { return en.apply(this, a); } finally { this.student.counting = was; } }; }
-const DomerLife = { NEEDS, NEGLECT, STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
+const DomerLife = { STRESS_RULES, ACADEMIC_HONORS, SIGNATURES, FOLLOW_UPS, AI_STUDY, INTERNSHIP, ECHOES, talkKey, FIRST_MEET, FULL_CHAT_SCALE, STORIES, STUDY_FATIGUE, WEEKLY, CHAT_SCALE, PROJECTS, RESCUES, MON_FRI, INVOLVEMENT, VARIETY, SCORE, STATS, STAT_LABEL, START, SLOTS, NIGHT, WEEKDAYS, DAYS_IN_GAME, SPOTS, PLACES, TRIPS, SLEEP, NPCS, TALK_RULE, JOBS, TIERS, tierOf, EVENT_RATE, NIGHT_EVENTS, CONDITIONS, ACADEMIC, EXAMS, DORMS, ITEMS, BUCKET, COMMITMENTS, RARE_EVENTS, FIRST_SNOW, FOOTBALL, NIGHTLY_DRIFT, STRESS_RULES, ZERO_ENDINGS, GRADE_SCALE, PROFILES, Random, Student, Commitment, Game };
 if (typeof module !== 'undefined' && module.exports) module.exports = DomerLife;
 else window.DomerLife = DomerLife;

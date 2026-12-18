@@ -389,7 +389,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           <b>How it works</b>
           <ol class="steps4">
             <li><b>14 days, 3 activities a day.</b> Keep every bar above zero.</li>
-            <li><b>Bars only drop when you neglect them.</b> <span id="howDrift"></span></li>
+            <li><b>Every bar drops a little each night.</b> <span id="howDrift"></span></li>
             <li><b>Pass two exams.</b> <span id="howClass"></span></li>
             <li><b>Your score = grade × 10 + the bucket list.</b> <span id="howScore"></span></li>
           </ol>
@@ -964,7 +964,7 @@ function openSleep() {
   open = { type: 'sleep' };
   $('panelBody').innerHTML = `<h2>Night ${game.day}</h2><div class="sub">How much sleep tonight?</div><div class="acts">` +
     game.sleepOptions().map(p => `<button class="act${p.when ? ' special' : ''}" data-sleep="${p.id}"><b>${esc(p.label)}</b>${fxChips(p.fx)}${p.note ? `<span class="note2">${esc(p.note)}</span>` : ''}</button>`).join('') +
-    `</div><p class="sub" style="margin-top:10px">${(() => { const n = game.needs(), miss = Object.keys(DL.NEEDS).filter(k => !n[k]); return miss.length ? 'Neglected today, so dropping tonight: ' + miss.map(k => DL.STAT_LABEL[k]).join(', ') + '.' + (miss.includes('health') ? ' An early night would save Health.' : '') : 'You looked after everything today. Nothing drops tonight.'; })()}</p>`;
+    `</div><p class="sub" style="margin-top:10px">${game.day >= DL.DAYS_IN_GAME ? 'Last night of the semester: nothing drops tonight. Your bars stay as they are.' : `Every bar except Energy drops ${-DL.NIGHTLY_DRIFT.grades} tonight.`}</p>`;
   $('panel').hidden = false;
 }
 // ---------- taxi trips: animate, then run the command ----------
@@ -1038,9 +1038,9 @@ function drawGuide(tab) {
     ['The goal', [
       `Last ${DL.DAYS_IN_GAME} days without any bar (except Energy) hitting zero.`,
       'Your final grade is the Grades bar.',
-      `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item (+${S.fullBucket} for all). If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
+      `Score = grade \u00d7 ${S.perGradePoint} + ${S.perBucketItem} per bucket-list item. If a bar hits zero, you get ${S.perDayIfOut} per day lasted instead of grade points. Golden Dome at ${S.ranks[0][0].toLocaleString()}.`]],
     ['Every night', [
-      `Nothing drops by itself. But go a whole day with no time with people, no fun, no real meal or exercise, or no class or studying, and that bar falls ${DL.NEGLECT.penalty} overnight (Grades ${DL.NEGLECT.grades}).`,
+      `Every night, Happiness, Health, Social, Money and Grades each drop ${drift}. The last night is the exception: nothing drops, so what you have at the end of Day 14 is what you keep.`,
       'It takes something real: an activity, a club meeting or a job shift. Small talk and sleep don\u2019t count, except that an early night looks after Health.',
       'Sleep refills Energy: early nights help Health, late nights help friends.',
       'A bar below 20 starts dragging the others down. Some nights bring luck, good or bad.']],
@@ -1157,14 +1157,14 @@ const LOW_TIPS = {
 function currentTip() {
   const s = game.student.stats, d = -DL.NIGHTLY_DRIFT.grades;
   const w = game.nightWarning(); if (w) return { warn: true, text: w.text };
-  const low = DL.STATS.filter(k => s[k] < (k === 'grades' ? 45 : k === 'energy' ? 20 : 25)).sort((a, b) => s[a] - s[b])[0];
+  const low = DL.STATS.filter(k => s[k] < (k === 'energy' ? 20 : k === 'grades' ? 20 : 25)).sort((a, b) => s[a] - s[b])[0];
   if (low) return { warn: true, text: LOW_TIPS[low] };
   const ex = game.nextExam;
   if (ex && ex.day - game.day <= 2 && game.studyCount < ex.need) return { warn: true, text: `${ex.name} ${ex.day === game.day ? 'is tonight' : `in ${ex.day - game.day} day${ex.day - game.day > 1 ? 's' : ''}`}: you\u2019ve been to class or studied ${game.studyCount} of the ${ex.need} times you need.` };
-  if (game.isNight) return { text: 'Only the needs you skipped today drop tonight. More sleep means more Energy tomorrow.' };
+  if (game.isNight) return { text: game.day >= DL.DAYS_IN_GAME ? 'Last night: nothing drops. Sleep well.' : `Every bar except Energy drops ${d} tonight. More sleep means more Energy tomorrow.` };
   if (game.day === 1 && ex) { const a = game.freeActions(); return { text: `Your first goal: ${ex.name} on Day ${ex.day} \u00b7 Prep ${game.studyCount}/${ex.need} \u00b7 ${a} action${a === 1 ? '' : 's'} left today. Class and library study count.` }; }
   if (game.day === 2 || (!game.bucketDone.length && game.day >= 2)) return { text: `The bucket list (under your bars) is the biggest way to raise your score: ${DL.BUCKET.length} things a Domer does, +${DL.SCORE.perBucketItem} each. Open it to pick a goal.` };
-  return { text: 'You\u2019ve looked after everything today, so nothing drops tonight.' };
+  return { text: game.day >= DL.DAYS_IN_GAME ? 'Last day: nothing drops tonight. Finish strong.' : `Every bar except Energy drops ${d} tonight. Keep them all well above zero.` };
 }
 function drawTip() {
   const el = $('tip'); el.hidden = !tipsOn || !game || game.over; if (el.hidden) return;
@@ -1178,16 +1178,16 @@ function drawBucketCard() {
   if (wasHidden && !card.hidden) { card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
   const done = game.bucketDone, next = DL.BUCKET.find(b => !done.includes(b.id) && !['deans', 'midterms', 'pushups', 'legend', 'quiz', 'snow', 'observer'].includes(b.id));   // only things you can go do
   $('bucketNum').innerHTML = `${done.length}<span style="font-size:15px">/${DL.BUCKET.length}</span><small>+${DL.SCORE.perBucketItem} each</small>`;
-  $('bucketNext').textContent = next ? `Biggest score boost. Next: ${next.text}` : 'All done! +' + DL.SCORE.fullBucket + ' bonus';
+  $('bucketNext').textContent = next ? `Biggest score boost. Next: ${next.text}` : 'All done!';
   if (bucketSeen >= 0 && done.length > bucketSeen) { const c = $('bucketCard'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   bucketSeen = done.length;
 }
 // The title card's "How it works", filled from the rules themselves so the numbers are always right.
 function fillHowTo() {
   const d = DL.NIGHTLY_DRIFT;
-  $('howDrift').innerHTML = `<span style="display:block;margin-top:2px">Go a whole day without friends, fun, a real meal or studying, and that bar falls overnight. Do a little of each and nothing drops.</span>`;
+  $('howDrift').innerHTML = `<span style="display:block;margin-top:2px">Every night each bar except Energy drops ${-d.grades}. Nothing drops on the last night.</span>`;
   $('howClass').textContent = `${DL.EXAMS.map(e => `${e.name} on day ${e.day}`).join(', ')}. Go to class or study ${DL.EXAMS[0].need} times before each to pass.`;
-  $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item, +${DL.SCORE.fullBucket} for all</span> It\u2019s the biggest way to raise your score.`;
+  $('howScore').innerHTML = `<span class="bucketline">Bucket list: +${DL.SCORE.perBucketItem} per item</span> It\u2019s the biggest way to raise your score.`;
 }
 
 // ---------- Developer mode: "Under the hood", a guided tour of how the game works ----------
@@ -1246,19 +1246,17 @@ function drawHow(tab) {
       ${idea('Some rules are secret', 'Not everything is in this list. Read <code>systems.js</code> carefully and you may find a rule that changes your luck.')}`;
   } else if (howTab === 'rules') {
     const snippet = [
-      "// Which needs did you look after today? (An early night counts for Health.)",
-      "const need = this.needs(plan && plan.id === 'sleep9');",
-      "const missed = Object.keys(NEEDS).filter(k => !need[k]);",
-      "",
-      "// Every need you skipped costs you tonight.",
-      "for (const k of missed) {",
-      "  const drop = k === 'grades' ? NEGLECT.grades : NEGLECT.penalty;",
-      "  this.write(NEEDS[k].miss, this.student.apply({ [k]: -drop }));",
+"// Every night but the last, each bar slips a little.",
+      "const lastNight = this.day >= DAYS_IN_GAME;",
+      "if (!lastNight) {",
+      "  const d = { ...NIGHTLY_DRIFT };      // { happiness: -5, health: -5, ... }",
+      "  if (away) delete d.grades;           // no class to miss on a trip",
+      "  this.write('Every bar slips a little overnight.', this.student.apply(d));",
       "}"].join('\n');
-    B.innerHTML = `<p>Every night the game runs the same steps in order: your clubs and jobs, your sleep, the <b>neglect rule</b>, any exam, luck, then the <b>knock-on effects</b>. Here are the ones that matter most.</p>
-      ${idea('The neglect rule', `Nothing drops by itself. A bar falls ${DL.NEGLECT.penalty} overnight only if you did nothing for it that day: no time with people, no fun, no real meal or exercise. No class or studying costs ${DL.NEGLECT.grades} Grades. An early night covers Health.`)}
+    B.innerHTML = `<p>Every night the game runs the same steps in order: your clubs and jobs, your sleep, the <b>nightly drop</b>, any exam, luck, then the <b>knock-on effects</b>. Here are the ones that matter most.</p>
+      ${idea('The nightly drop', `Every night each bar except Energy drops ${-DL.NIGHTLY_DRIFT.grades}. It is one line of data, <code>NIGHTLY_DRIFT</code>, and changing that one number changes how hard the whole game is. The last night skips it, so the final report shows exactly what you earned.`)}
       ${codeBox(snippet, 'The rule, from endNight() in systems.js (lightly simplified)')}
-      ${codeBox(dataView(Object.fromEntries(Object.entries(DL.NEEDS).map(([k, n]) => [k, { needs: n.min ? '+' + n.min + ' ' + DL.STAT_LABEL[k] + ' from something you do' : 'a class or study session' }]))), 'What counts as looking after each bar')}
+      ${codeBox(dataView(DL.NIGHTLY_DRIFT), 'NIGHTLY_DRIFT: what every night costs')}
       ${idea('Knock-on effects (feedback loops)', 'A bar that gets low drags others down: stress hurts Health, loneliness hurts Happiness. That is a <b>reinforcing loop</b>: once things slide, they slide faster. Your actions are the <b>balancing loop</b> that pushes back.')}
       ${codeBox(dataView(DL.STRESS_RULES), 'STRESS_RULES')}
       ${idea('One safety net', 'The first time any bar hits zero, you are rescued once. The second time, the semester ends. Grades only count if you finish all 14 days.')}`;
@@ -1282,6 +1280,13 @@ function drawHow(tab) {
 }
 // The game's change log. Newest first. kind: new (a feature), fix (a bug fixed), tune (balance or wording changed).
 const CHANGELOG = [
+  { v: '1.28', when: '2026-12-17 21:50', title: 'Back to a nightly drop', items: [
+    ['tune', 'The neglect rule and its 25-point penalty are gone. Every night Happiness, Health, Social, Money and Grades each drop 5. Energy still comes from sleep.'],
+    ['tune', 'Nothing drops on the last night, and no bad luck or stress is applied, so the bars you have at the end of Day 14 are the bars on your report. A 100 stays a 100.'],
+    ['tune', 'Study pays more to keep up with the drop: study alone +8, class +7, office hours and rehearsal +6, group study +5. Exams give +6 and +8. Bars start at Energy 70, Happiness 35, Health 60, Money 50, Social 35, Grades 30.'],
+    ['tune', 'Cramming is weaker: +5 Grades plus 4 for each earlier action (+13 from the morning, was +15), and it costs more Health and Happiness. Three separate study sessions now beat it.'],
+    ['new', 'Twelve new bucket-list items about people: help a visiting fan, befriend a football player, catch Coach Freeman\u2019s football, make the Leprechaun laugh, cheer up game-day regulars, both priests, your roommate, six professors, the hard-to-find professors, Tom, Prof. Ackermann\u2019s deal and Prof. Ke\u2019s challenge. The list has 33 items.'],
+    ['tune', 'The 100-point bonus for finishing the whole bucket list is removed. Every item is worth 25.'] ] },
   { v: '1.27', when: '2026-12-17 21:35', title: 'Grades stand on their own', items: [
     ['tune', 'Grades no longer drop because another bar is low. Low Happiness now costs Health, People and Energy; low Health costs Energy and Happiness. The health-center and lonely-night rescues, and the flu, no longer cost Grades. Grades move only with class, studying, exams and academic luck (a pop quiz, a laptop crash, sleeping through a lecture).'],
     ['new', 'Bucket list: Make 20 different people happy. A right answer, or anything you gain from someone, counts once per person. The list now has 21 items.'],
@@ -1413,13 +1418,13 @@ function simSemester(seed, kind) {
   const by = (o, f) => o.filter(([p, a]) => f(g.preview(a) || {}, p + '.' + a.id));
   while (!g.over && guard++ < 400) {
     if (g.currentStory) { const c = g.currentStory.choices.find(c => !c.actions) || g.currentStory.choices[0]; g.chooseStory(c.id); continue; }
-    if (g.isNight) { g.sleep(kind === 'balanced' && !g.needs().health ? 'sleep9' : 'sleep7'); continue; }
+    if (g.isNight) { g.sleep(kind === 'balanced' && g.student.stats.health < 40 ? 'sleep9' : 'sleep7'); continue; }
     const o = open(); if (!o.length) { g.slot = DL.NIGHT; continue; }
     let pick, S = g.student.stats, low = ['happiness', 'health', 'social', 'money'].find(k => S[k] < 15);
     if (kind === 'random') pick = o[Math.floor(g.rng.next() * o.length)];
     else if (S.energy < 20) pick = by(o, fx => fx.energy > 0)[0];
     else if (kind === 'grinder') pick = low ? by(o, fx => fx[low] > 0)[0] : by(o, (fx, k) => DL.ACADEMIC.includes(k)).sort((a, b) => (g.preview(b[1]).grades || 0) - (g.preview(a[1]).grades || 0))[0];
-    else { const n = g.needs(); pick = (!n.grades && by(o, (fx, k) => DL.ACADEMIC.includes(k))[0]) || (!n.social && by(o, fx => fx.social >= 5)[0]) || (!n.happiness && by(o, fx => fx.happiness >= 5)[0]) || (!n.health && by(o, fx => fx.health >= 3)[0]) || (low && by(o, fx => fx[low] > 0)[0]) || by(o, (fx, k) => DL.ACADEMIC.includes(k))[0]; }
+    else { const weak = ['happiness', 'health', 'social', 'money'].filter(k => S[k] < 40).sort((a, b) => S[a] - S[b])[0]; pick = (weak && by(o, fx => fx[weak] > 0).sort((a, b) => (g.preview(b[1])[weak] || 0) - (g.preview(a[1])[weak] || 0))[0]) || by(o, (fx, k) => DL.ACADEMIC.includes(k)).sort((a, b) => (g.preview(b[1]).grades || 0) - (g.preview(a[1]).grades || 0))[0]; }
     pick = pick || o[0]; g.act(pick[0], pick[1].id);
   }
   return g.report();
@@ -1476,11 +1481,6 @@ function drawOffers() {
     </div>`).join('') : '<p>No offers yet. Talk to people: most of them have something to offer.</p>')
     ;   // offers from people you haven't met stay hidden until you meet them
 }
-// Today's four needs: which are covered, which will cost you tonight.
-function needsHTML(inPanel) {
-  const n = game.needs();
-  return `<div class="needs${inPanel ? ' inp' : ''}">` + Object.keys(DL.NEEDS).map(k => `<span class="${n[k] ? 'ok' : 'no'}" title="${n[k] ? 'Covered today' : esc(DL.NEEDS[k].miss)}">${n[k] ? '\u2713' : '\u2717'} ${DL.NEEDS[k].label}</span>`).join('') + '</div>';
-}
 // Developer mode: the tools for looking inside the game (Inspect, How it's built) stay out of the way until you want them.
 // Developer mode starts off every time the game loads (add ?dev=1 to the address to start with it on).
 let devOn = /[?&]dev=1\b/.test(location.search);
@@ -1491,7 +1491,7 @@ function setDev(on) { devOn = on; $('devBtn').textContent = 'Developer mode: ' +
 setDev(devOn);
 function drawBucket() {
   $('bucketList').innerHTML = DL.BUCKET.map(b => `<li class="${game.bucketDone.includes(b.id) ? 'done' : ''}"><span>${game.bucketDone.includes(b.id) ? '\u2713' : ''}</span>${esc(b.text)}</li>`).join('');
-  $('bucketCount').textContent = `${game.bucketDone.length} of ${DL.BUCKET.length} done. Each one gives +3 Happiness now and +${DL.SCORE.perBucketItem} points on your final score (+${DL.SCORE.fullBucket} for all ${DL.BUCKET.length}).`;
+  $('bucketCount').textContent = `${game.bucketDone.length} of ${DL.BUCKET.length} done. Each one is worth +${DL.SCORE.perBucketItem} points on your final score.`;
 }
 // ---------- class leaderboard (a Google Sheet behind an Apps Script web app) ----------
 // Each finished semester is sent once; the board shows each player's best. Pages served by
@@ -1586,7 +1586,7 @@ function showEnd() {
     <div class="endtop"><div class="big">${r.letter}</div><div><h2>${esc(r.title)}</h2><p class="endtxt">${esc(r.survived ? r.text : r.reason)}</p></div></div>
     <div class="score"><div><span class="pix">Total score</span><b>${r.score.total.toLocaleString()}</b>${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1], next = [...DL.SCORE.ranks].reverse().find(([m]) => m > r.score.total); return `<span class="pix">${rank ? rank + ' rank' : 'No rank yet'}${next ? ` · ${next[1]} at ${next[0].toLocaleString()}` : ''}</span>`; })()}</div><ul>
       ${r.survived ? `<li><span>Grade ${r.grades} × ${DL.SCORE.perGradePoint}</span><b>${r.score.grade}</b></li>` : `<li><span>${r.daysCompleted} days lasted × ${DL.SCORE.perDayIfOut} (no grade points: a bar hit zero)</span><b>${r.score.days}</b></li>`}
-      <li><span>Bucket list ${r.bucket} of ${r.bucketTotal} × ${DL.SCORE.perBucketItem}${r.bucket === r.bucketTotal ? ` + ${DL.SCORE.fullBucket} full-list bonus` : ''}</span><b>${r.score.bucket}</b></li></ul></div>
+      <li><span>Bucket list ${r.bucket} of ${r.bucketTotal} × ${DL.SCORE.perBucketItem}</span><b>${r.score.bucket}</b></li></ul></div>
     <div class="honors">${r.honors ? `<span class="hon on">Academic Honors \u00b7 final grade ${r.grades}</span>` : `<span class="hon">Academic Honors needs a final grade of ${DL.ACADEMIC_HONORS}+${r.survived ? ` (you had ${r.grades})` : ''}</span>`}${(() => { const rank = DL.SCORE.ranks.find(([m]) => r.score.total >= m)[1]; return rank === 'Golden Dome' ? '<span class="hon on gold">Golden Dome \u00b7 campus life</span>' : `<span class="hon">Golden Dome needs ${DL.SCORE.ranks[0][0].toLocaleString()} points (you had ${r.score.total.toLocaleString()})</span>`; })()}</div>
     <div class="lbend"><b>Class leaderboard</b>
       ${lbName() ? '' : `<div class="lbname"><label for="lbNameEnd">Your name on the leaderboard</label><div style="display:flex;gap:8px"><input id="lbNameEnd" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="e.g. Joe K."><button class="btn sm" id="lbSendBtn">Send score</button></div></div>`}

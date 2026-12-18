@@ -2,6 +2,17 @@
 
 Every version of Under the Dome: Domer Simulator, newest first. Times are Eastern (Notre Dame) time. The same log is in the game under Menu > Developer mode > Under the hood > Changes.
 
+## v1.28 · Back to a nightly drop
+
+_2026-12-17 21:50_
+
+- **Changed:** The neglect rule and its 25-point penalty are gone. Every night Happiness, Health, Social, Money and Grades each drop 5. Energy still comes from sleep.
+- **Changed:** Nothing drops on the last night, and no bad luck or stress is applied, so the bars you have at the end of Day 14 are the bars on your report. A 100 stays a 100.
+- **Changed:** Study pays more to keep up with the drop: study alone +8, class +7, office hours and rehearsal +6, group study +5. Exams give +6 and +8. Bars start at Energy 70, Happiness 35, Health 60, Money 50, Social 35, Grades 30.
+- **Changed:** Cramming is weaker: +5 Grades plus 4 for each earlier action (+13 from the morning, was +15), and it costs more Health and Happiness. Three separate study sessions now beat it.
+- **New:** Twelve new bucket-list items about people: help a visiting fan, befriend a football player, catch Coach Freeman’s football, make the Leprechaun laugh, cheer up game-day regulars, both priests, your roommate, six professors, the hard-to-find professors, Tom, Prof. Ackermann’s deal and Prof. Ke’s challenge. The list has 33 items.
+- **Changed:** The 100-point bonus for finishing the whole bucket list is removed. Every item is worth 25.
+
 ## v1.27 · Grades stand on their own
 
 _2026-12-17 21:35_
